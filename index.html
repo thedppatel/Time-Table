@@ -897,7 +897,7 @@
     let logbookClassSel = "";
     let logbookDateSel = "";
     let logbookDaySel = "સોમવાર";
-    let logbookPerPageCount = 2;
+    let logbookPerPageCount = 3;
 
     function getTodayIsoDate() {
       const d = new Date();
@@ -1744,8 +1744,7 @@
       const htmlContent = buildLogbookPrintableHtml();
       openPrintWindowWithHtml(htmlContent, 'portrait', 'આચાર્ય લોગબુક - ' + (appData.schoolName || ''));
     }
-  </script>
-  <script>
+
     const EXP_TABLE_SIZE = 16384;
     const expTableInt = new Int32Array(EXP_TABLE_SIZE);
     for (let i = 0; i < EXP_TABLE_SIZE; i++) {
@@ -2640,9 +2639,9 @@
 
       const styleEl = doc.createElement('style');
       styleEl.textContent =
-        '@page { size: A4 ' + orient + '; margin: 6mm; } ' +
+        '@page { size: A4 ' + orient + '; margin: 5mm; } ' +
         '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } ' +
-        'html, body { color-scheme: light only !important; margin: 0; padding: 6px; font-family: "Hind Vadodara", sans-serif; background: #FFFFFF !important; color: #1E293B !important; } ' +
+        'html, body { color-scheme: light only !important; margin: 0; padding: 4px; font-family: "Hind Vadodara", sans-serif; background: #FFFFFF !important; color: #1E293B !important; } ' +
         '.num { font-family: "Roboto", sans-serif !important; } ' +
         '.print-toolbar { display: flex; justify-content: center; gap: 10px; padding: 10px; margin-bottom: 12px; background: #F1F5F9; border-radius: 8px; border: 1px solid #CBD5E1; } ' +
         '.print-toolbar button { border: none; border-radius: 6px; padding: 8px 16px; font-family: "Hind Vadodara", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; } ' +
@@ -2664,10 +2663,13 @@
         '.tt-suvichar-cell { padding: 8px !important; vertical-align: middle !important; text-align: center !important; } ' +
         '.tt-suvichar-text { color: #800000; font-size: 13px; font-weight: 700; line-height: 1.45; white-space: pre-wrap; } ' +
         '.tt-suvichar-img { max-width: 100%; max-height: 170px; object-fit: contain; display: block; margin: 0 auto; } ' +
-        '.tt-sig-row { display: flex; justify-content: space-between; padding: 38px 45px 6px; font-size: 13.5px; font-weight: 700; } ' +
-        '.lb-print-page { page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; } ' +
-        '.lb-print-page:last-child { page-break-after: auto; break-after: auto; } ' +
-        '.lb-print-obs-box { border: 1.5px solid #334155; border-radius: 7px; padding: 7px 10px; margin-bottom: 8px; background: #FFFFFF; font-size: 11.5px; line-height: 1.38; page-break-inside: avoid; break-inside: avoid; } ' +
+        '.tt-sig-row { display: flex; justify-content: space-between; padding: 24px 36px 4px; font-size: 12.5px; font-weight: 700; } ' +
+        '.lb-a4-page { width: 100%; min-height: 284mm; max-height: 286mm; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid #1E293B; border-radius: 6px; padding: 8px 10px; background: #FFFFFF; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; overflow: hidden; } ' +
+        '.lb-a4-page:last-child { page-break-after: auto; break-after: auto; } ' +
+        '.lb-entries-stack { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; } ' +
+        '.lb-per-3-card { flex: 1; border: 1.5px solid #334155; border-radius: 5px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; line-height: 1.34; } ' +
+        '.lb-per-2-card { flex: 1; border: 1.75px solid #1E293B; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12.5px; line-height: 1.45; } ' +
+        '.lb-per-1-card { flex: 1; border: 2px solid #0F172A; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; line-height: 1.62; } ' +
         '@media print { body { padding: 0; } .print-toolbar { display: none !important; } }';
       doc.head.appendChild(styleEl);
 
@@ -3113,7 +3115,7 @@
   </script>
 
   <script>
-    (function setupMultiClassLogbookWithPerPeriodRemark() {
+    (function setupThreeDistinctFullPageLogbookLayouts() {
       const CUSTOM_SUGG_KEY = 'GH_TT_CUSTOM_LOGBOOK_SUGGESTIONS_V1';
       const SCRIPT_URL_KEY = 'GH_TT_APPS_SCRIPT_URL_V1';
       const GH_REGISTRY_KEY = 'GH_TT_SCHOOLS_REGISTRY_V1';
@@ -3340,7 +3342,7 @@
       };
 
       window.onLogbookPerPageChange = function(val) {
-        logbookPerPageCount = parseInt(val, 10) || 2;
+        logbookPerPageCount = parseInt(val, 10) || 3;
         const rec = getCurrentLogbookRecord();
         rec.perPage = logbookPerPageCount;
         renderLogbookView();
@@ -3400,11 +3402,11 @@
             '<select id="lbDaySelect" style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookDayChange(this.value)">' +
               DAYS.map(d => '<option value="' + d + '"' + (d === logbookDaySel ? ' selected' : '') + '>' + d + '</option>').join('') +
             '</select>' +
-            '<span style="font-weight:700; font-size:13px;">📄 1 પેજમાં:</span>' +
+            '<span style="font-weight:700; font-size:13px;">📄 A4 પેજ લેઆઉટ:</span>' +
             '<select style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookPerPageChange(this.value)">' +
-              '<option value="1"' + (logbookPerPageCount === 1 ? ' selected' : '') + '>1 નોંધ / પેજ</option>' +
-              '<option value="2"' + (logbookPerPageCount === 2 ? ' selected' : '') + '>2 નોંધ / પેજ</option>' +
-              '<option value="3"' + (logbookPerPageCount === 3 ? ' selected' : '') + '>3 નોંધ / પેજ</option>' +
+              '<option value="1"' + (logbookPerPageCount === 1 ? ' selected' : '') + '>1 નોંધ / પેજ (વિગતવાર)</option>' +
+              '<option value="2"' + (logbookPerPageCount === 2 ? ' selected' : '') + '>2 નોંધ / પેજ (મધ્યમ)</option>' +
+              '<option value="3"' + (logbookPerPageCount === 3 ? ' selected' : '') + '>3 નોંધ / પેજ (કોમ્પેક્ટ)</option>' +
             '</select>' +
           '</div>' +
           '<div class="live-control-group">' +
@@ -3540,7 +3542,7 @@
           '<div class="card" style="border:2px solid ' + tc.BORDER_CLR + ';">' +
             '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:10px 14px; border-radius:8px; text-align:center; margin-bottom:12px;">' +
               '<div style="font-size:18px; font-weight:700;">⭐ આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-              '<div style="font-size:12.5px; opacity:0.92;">શાળા: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • 1 પેજમાં ' + logbookPerPageCount + ' નોંધ</div>' +
+              '<div style="font-size:12.5px; opacity:0.92;">શાળા: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • A4 પેજમાં ' + logbookPerPageCount + ' નોંધ લેઆઉટ</div>' +
             '</div>' +
 
             '<div class="no-print" style="background:#EEF2FF; border:1px solid #C7D2FE; border-radius:8px; padding:10px; margin-bottom:14px;">' +
@@ -3632,7 +3634,7 @@
         const topSh = appData.shifts[topSk];
         const tc = THEMES[topSh?.themeKey] || THEMES.Theme1;
         const record = getCurrentLogbookRecord();
-        const perPage = parseInt(record.perPage || logbookPerPageCount || 2, 10);
+        const perPage = parseInt(record.perPage || logbookPerPageCount || 3, 10);
 
         const entries = record.entries && record.entries.length > 0 ? record.entries : [];
         const pages = [];
@@ -3643,37 +3645,107 @@
 
         return pages.map((pageEntries, pPageIdx) => {
           const cardsHtml = pageEntries.map((ent, idxInPage) => {
-            return '<div class="lb-print-obs-box" style="border-color:' + tc.BORDER_CLR + ';">' +
-              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 8px; border-radius:4px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:5px;">' +
-                '<span>#' + (pPageIdx * perPage + idxInPage + 1) + ' • ધોરણ/વર્ગ: ' + escHtml(ent.clsName || '-') + ' &nbsp;|&nbsp; તાસ: <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + ' &nbsp;|&nbsp; વિષય: ' + escHtml(ent.subject || '-') + '</span>' +
+            const globalNum = pPageIdx * perPage + idxInPage + 1;
+            const regStr = ent.regCount || "-";
+            const presStr = ent.presentCount || "-";
+            const unitStr = ent.unitName || "-";
+            const topicStr = ent.topicPoints || "-";
+            const tlmStr = ent.tlmUsed || "-";
+            const techStr = ent.techUsed || "-";
+            const diaryStr = ent.diaryStatus || "-";
+            const rmkStr = ent.remark || "";
+            const ovStr = ent.overallRemark || "";
+
+            if (perPage === 1) {
+              return '<div class="lb-per-1-card" style="border-color:' + tc.BORDER_CLR + ';">' +
+                '<div>' +
+                  '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:7px 12px; border:1.5px solid #1E293B; border-radius:4px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:10px; font-size:14.5px;">' +
+                    '<span>નોંધ #' + globalNum + ' • ધોરણ / વર્ગ: ' + escHtml(ent.clsName || '-') + ' • તાસ: <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + '</span>' +
+                    '<span>વિષય: ' + escHtml(ent.subject || '-') + ' | શિક્ષક: ' + escHtml(ent.teacher || '-') + '</span>' +
+                  '</div>' +
+                  '<table style="width:100%; border-collapse:collapse; border:1.5px solid #1E293B; margin-bottom:12px; font-size:13.5px;">' +
+                    '<tr>' +
+                      '<td style="border:1px solid #334155; padding:7px 10px; background:#F8FAFC;"><strong>રજી. સંખ્યા:</strong> <span class="num">' + escHtml(regStr) + '</span></td>' +
+                      '<td style="border:1px solid #334155; padding:7px 10px; background:#F8FAFC;"><strong>હાજર સંખ્યા:</strong> <span class="num">' + escHtml(presStr) + '</span></td>' +
+                      '<td style="border:1px solid #334155; padding:7px 10px; background:#F8FAFC;"><strong>TLM ઉપયોગ:</strong> ' + escHtml(tlmStr) + '</td>' +
+                    '</tr>' +
+                    '<tr>' +
+                      '<td style="border:1px solid #334155; padding:7px 10px;"><strong>ટેકનોલોજી:</strong> ' + escHtml(techStr) + '</td>' +
+                      '<td colspan="2" style="border:1px solid #334155; padding:7px 10px;"><strong>પૂર્વ તૈયારી / રોજનીશી:</strong> ' + escHtml(diaryStr) + '</td>' +
+                    '</tr>' +
+                    '<tr>' +
+                      '<td colspan="3" style="border:1px solid #334155; padding:8px 10px; background:#F8FAFC;"><strong>એકમ / પાઠનું નામ:</strong> ' + escHtml(unitStr) + '</td>' +
+                    '</tr>' +
+                    '<tr>' +
+                      '<td colspan="3" style="border:1px solid #334155; padding:8px 10px;"><strong>વિષયવસ્તુના મુખ્ય મુદ્દા:</strong> ' + escHtml(topicStr) + '</td>' +
+                    '</tr>' +
+                  '</table>' +
+                  '<div style="border:1.5px solid #1E293B; border-radius:5px; padding:10px 12px; margin-bottom:12px; min-height:68px;">' +
+                    '<div style="font-weight:700; margin-bottom:4px; text-decoration:underline;">આચાર્યના વર્ગ નિરીક્ષણ અને સૂચનો:</div>' +
+                    '<div>' + escHtml(rmkStr) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="border:1.5px solid #0F172A; border-left:5px solid #0F172A; border-radius:5px; padding:10px 12px; background:#F8FAFC; min-height:54px;">' +
+                  '<strong>આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(ovStr) +
+                '</div>' +
+              '</div>';
+            }
+
+            if (perPage === 2) {
+              return '<div class="lb-per-2-card" style="border-color:' + tc.BORDER_CLR + ';">' +
+                '<div>' +
+                  '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; border:1px solid #1E293B; border-radius:4px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:7px;">' +
+                    '<span>#' + globalNum + ' • ધોરણ/વર્ગ: ' + escHtml(ent.clsName || '-') + ' • તાસ: <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + '</span>' +
+                    '<span>વિષય: ' + escHtml(ent.subject || '-') + ' | શિક્ષક: ' + escHtml(ent.teacher || '-') + '</span>' +
+                  '</div>' +
+                  '<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; border:1px solid #334155; padding:6px 8px; border-radius:4px; margin-bottom:7px; background:#F8FAFC;">' +
+                    '<div><strong>રજી. સંખ્યા:</strong> <span class="num">' + escHtml(regStr) + '</span> &nbsp;|&nbsp; <strong>હાજર:</strong> <span class="num">' + escHtml(presStr) + '</span></div>' +
+                    '<div><strong>TLM:</strong> ' + escHtml(tlmStr) + ' &nbsp;|&nbsp; <strong>ટેકનોલોજી:</strong> ' + escHtml(techStr) + '</div>' +
+                    '<div><strong>એકમ/પાઠ:</strong> ' + escHtml(unitStr) + '</div>' +
+                    '<div><strong>રોજનીશી:</strong> ' + escHtml(diaryStr) + ' &nbsp;|&nbsp; <strong>મુદ્દા:</strong> ' + escHtml(topicStr) + '</div>' +
+                  '</div>' +
+                  '<div style="border:1px solid #334155; border-radius:4px; padding:6px 9px; margin-bottom:7px; min-height:36px;">' +
+                    '<strong>નિરીક્ષણ / સૂચનો:</strong> ' + escHtml(rmkStr) +
+                  '</div>' +
+                '</div>' +
+                '<div style="border:1.25px solid #0F172A; border-left:4px solid #0F172A; border-radius:4px; padding:6px 10px; background:#F8FAFC;">' +
+                  '<strong>આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(ovStr) +
+                '</div>' +
+              '</div>';
+            }
+
+            return '<div class="lb-per-3-card" style="border-color:' + tc.BORDER_CLR + ';">' +
+              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 8px; border:1px solid #334155; border-radius:3px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:4px;">' +
+                '<span>#' + globalNum + ' • ' + escHtml(ent.clsName || '-') + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + ' • વિષય: ' + escHtml(ent.subject || '-') + '</span>' +
                 '<span>શિક્ષક: ' + escHtml(ent.teacher || '-') + '</span>' +
               '</div>' +
-              '<div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:4px;">' +
-                '<span><strong>રજી. સંખ્યા:</strong> <span class="num">' + escHtml(ent.regCount || '-') + '</span></span>' +
-                '<span><strong>હાજર સંખ્યા:</strong> <span class="num">' + escHtml(ent.presentCount || '-') + '</span></span>' +
-                '<span><strong>એકમ/પાઠ:</strong> ' + escHtml(ent.unitName || '-') + '</span>' +
-                '<span><strong>મુદ્દા:</strong> ' + escHtml(ent.topicPoints || '-') + '</span>' +
+              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:3px; padding:0 2px;">' +
+                '<span><strong>રજી.:</strong> <span class="num">' + escHtml(regStr) + '</span> | <strong>હાજર:</strong> <span class="num">' + escHtml(presStr) + '</span></span>' +
+                '<span><strong>એકમ:</strong> ' + escHtml(unitStr) + '</span>' +
+                '<span><strong>મુદ્દા:</strong> ' + escHtml(topicStr) + '</span>' +
               '</div>' +
-              '<div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:4px;">' +
-                '<span><strong>TLM:</strong> ' + escHtml(ent.tlmUsed || '-') + '</span>' +
-                '<span><strong>ટેકનોલોજી:</strong> ' + escHtml(ent.techUsed || '-') + '</span>' +
-                '<span><strong>રોજનીશી:</strong> ' + escHtml(ent.diaryStatus || '-') + '</span>' +
+              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:3px; padding:0 2px;">' +
+                '<span><strong>TLM:</strong> ' + escHtml(tlmStr) + '</span>' +
+                '<span><strong>ટેકનોલોજી:</strong> ' + escHtml(techStr) + '</span>' +
+                '<span><strong>રોજનીશી:</strong> ' + escHtml(diaryStr) + '</span>' +
               '</div>' +
-              '<div style="margin-bottom:4px;"><strong>આચાર્યના સૂચનો / નિરીક્ષણ:</strong> ' + escHtml(ent.remark || '') + '</div>' +
-              '<div style="background:#FFFBEB; border-top:1px dashed #CBD5E1; padding-top:4px; margin-top:4px; color:#78350F;">' +
-                '<strong>આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(ent.overallRemark || '') +
+              '<div style="margin-bottom:3px; padding:0 2px;"><strong>સૂચનો / નિરીક્ષણ:</strong> ' + escHtml(rmkStr) + '</div>' +
+              '<div style="border-top:1.5px solid #334155; padding-top:3px; font-weight:700; background:#F8FAFC; padding:3px 6px; border-radius:3px;">' +
+                '<span>આચાર્યનો અભિપ્રાય:</span> <span style="font-weight:600;">' + escHtml(ovStr) + '</span>' +
               '</div>' +
             '</div>';
           }).join('');
 
-          return '<div class="tt-page-card lb-print-page" style="border:2px solid ' + tc.BORDER_CLR + '; border-radius:8px; padding:10px;">' +
-            '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:8px 10px; font-weight:700; font-size:16px; text-align:center; border-radius:6px 6px 0 0;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-            '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; font-size:12px; font-weight:700; display:flex; justify-content:space-between; border:1px solid ' + tc.BORDER_CLR + '; margin-bottom:8px;">' +
-              '<span>શાળા:- ' + escHtml(appData.schoolName || '') + (currentSession ? ' (ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>)' : '') + '</span>' +
-              '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
+          return '<div class="lb-a4-page" style="border-color:' + tc.BORDER_CLR + ';">' +
+            '<div>' +
+              '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:6px 10px; font-weight:700; font-size:15px; text-align:center; border:1px solid #0F172A; border-radius:4px 4px 0 0;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 10px; font-size:11.5px; font-weight:700; display:flex; justify-content:space-between; border:1px solid #334155; border-top:none; margin-bottom:7px;">' +
+                '<span>શાળા:- ' + escHtml(appData.schoolName || '') + (currentSession ? ' (ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>)' : '') + '</span>' +
+                '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • <span class="num">' + perPage + '</span>/પેજ • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
+              '</div>' +
             '</div>' +
-            cardsHtml +
-            '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:34px;">' +
+            '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
+            '<div class="tt-sig-row" style="color:#0F172A; padding-top:26px;">' +
               '<span>શિક્ષકની સહી</span>' +
               '<span>આચાર્યની સહી / સિક્કો</span>' +
             '</div>' +
