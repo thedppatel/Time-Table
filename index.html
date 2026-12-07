@@ -2,62 +2,3787 @@
 <html lang="gu">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Time Table</title>
-  
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1e1b4b">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2800/2800209.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <title>એડવાન્સ શાળા સમયપત્રક - Multi-School Web App</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background-color: #1e1b4b; }
-    iframe { width: 100vw; height: 100vh; border: none; display: block; }
-    #loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; color: #ffffff; font-family: sans-serif; font-size: 14px; }
+    :root {
+      --primary: #1E1B4B;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #1E293B;
+      --muted: #64748B;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Vadodara', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .num { font-family: 'Roboto', sans-serif !important; }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #0F4C75 100%);
+    }
+    .login-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.35);
+      border: 1.5px solid #E2E8F0;
+    }
+    .login-header { text-align: center; margin-bottom: 20px; }
+    .login-header h2 { margin: 6px 0 4px; font-size: 21px; color: #1E1B4B; }
+    .login-header p { margin: 0; font-size: 13px; color: #64748B; }
+    .login-alert {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 18px; line-height: 1.2; font-weight: 700; color: #FFFFFF; }
+    .brand small { display: block; font-size: 12px; color: #C7D2FE; }
+    .action-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: 'Hind Vadodara', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+    .btn-save { background: #2563EB; color: #FFFFFF; }
+    .btn-ver { background: #7C3AED; color: #FFFFFF; }
+    .btn-load { background: #0D9488; color: #FFFFFF; }
+    .btn-gen { background: #F59E0B; color: #1E1B4B; }
+    .btn-excel { background: #16A34A; color: #FFFFFF; }
+    .btn-pdf { background: #DC2626; color: #FFFFFF; }
+    .btn-admin { background: #FBBF24; color: #1E1B4B; border: 1.5px solid #FEF08A; }
+    .btn-logout { background: #475569; color: #FFFFFF; }
+    .btn-light { background: #E2E8F0; color: #1E293B; }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; padding: 4px 8px; font-size: 12px; }
+
+    .nav-tabs {
+      background: #FFFFFF;
+      border-bottom: 2px solid #E2E8F0;
+      position: sticky;
+      top: 60px;
+      z-index: 90;
+      overflow-x: auto;
+    }
+    .nav-tabs-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px 0;
+      min-width: max-content;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      font-family: 'Hind Vadodara', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      border-radius: 8px 8px 0 0;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #EEF2FF; }
+
+    .container { max-width: 1280px; margin: 16px auto 50px; padding: 0 12px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #EEF2FF;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 768px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .nav-tabs { top: 0; position: relative; }
+      .topbar { position: relative; }
+    }
+
+    .field-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 7px;
+      font-family: 'Hind Vadodara', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #FFFFFF;
+    }
+
+    .saved-versions-bar {
+      background: #FFFBEB;
+      border: 1.5px solid #F59E0B;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .ver-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .ver-item {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ver-item.active-ver {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+    }
+
+    .shift-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: #F8FAFC;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+    }
+    .shift-pill {
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: 'Hind Vadodara', sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .shift-pill.active { background: #1E1B4B; color: #FFFFFF; border-color: #1E1B4B; }
+
+    .photo-preview-box {
+      border: 2px dashed #94A3B8;
+      border-radius: 8px;
+      padding: 10px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .photo-preview-box img { max-height: 110px; max-width: 100%; border-radius: 6px; object-fit: contain; border: 1px solid #CBD5E1; }
+
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table.setup-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      border: 2px solid #334155;
+      font-size: 13.5px;
+    }
+    table.setup-table th {
+      background: #E0E7FF;
+      color: #312E81;
+      padding: 8px 6px;
+      border: 1px solid #94A3B8;
+      font-weight: 700;
+      text-align: center;
+    }
+    table.setup-table td { padding: 5px; border: 1px solid #CBD5E1; text-align: center; vertical-align: middle; }
+    table.setup-table tbody tr:nth-child(even) { background: #F8FAFC; }
+    table.setup-table input, table.setup-table select { padding: 5px 6px; font-size: 13px; }
+
+    .badge-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: #E2E8F0; color: #1E293B; }
+    .badge.ok { background: #DCFCE7; color: #166534; }
+    .badge.warn { background: #FEF9C3; color: #854D0E; }
+    .badge.err { background: #FEE2E2; color: #991B1B; }
+
+    .live-control-bar {
+      background: #FFFFFF;
+      border: 1.5px solid #C7D2FE;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(30, 27, 75, 0.06);
+    }
+    .live-control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .tt-page-card {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      overflow-x: auto;
+    }
+    table.tt-table, table.master-table, table.audit-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      border: 2.5px solid #334155;
+      table-layout: fixed;
+    }
+    table.tt-table th, table.tt-table td,
+    table.master-table th, table.master-table td,
+    table.audit-table th, table.audit-table td {
+      border: 1px solid #334155;
+      text-align: center;
+      vertical-align: middle;
+      padding: 6px 4px;
+      word-wrap: break-word;
+    }
+    .tt-title-row td { font-size: 17px; font-weight: 700; padding: 8px; border-bottom: 1.5px solid #334155; }
+    .tt-sub-row td { font-size: 13.5px; font-weight: 700; padding: 6px 10px; border-bottom: 2.5px solid #334155; }
+    .tt-gap-row td { height: 5px; padding: 0 !important; background: #FFFFFF !important; border-left: 2.5px solid #334155; border-right: 2.5px solid #334155; border-top: 2px solid #334155; border-bottom: 2px solid #334155; }
+    .tt-head-row th { font-size: 13px; font-weight: 700; padding: 7px 4px; }
+    .tt-time-cell { font-family: 'Roboto', sans-serif; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .tt-period-cell { background: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+    .tt-period-sub { display: block; font-size: 11px; font-weight: 600; opacity: 0.88; margin-top: 2px; }
+    .tt-recess-cell { font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; }
+    .tt-suvichar-cell { padding: 8px !important; vertical-align: middle !important; text-align: center !important; }
+    .tt-suvichar-text { color: #800000; font-size: 13.5px; font-weight: 700; line-height: 1.5; white-space: pre-wrap; }
+    .tt-suvichar-img { max-width: 100%; max-height: 175px; object-fit: contain; display: block; margin: 0 auto; border-radius: 4px; }
+    .tt-sig-row { display: flex; justify-content: space-between; padding: 54px 55px 8px; font-size: 14px; font-weight: 700; }
+    table.audit-table { min-width: 420px; table-layout: auto; margin-bottom: 14px; font-size: 13px; }
+
+    /* PRINCIPAL OBSERVATION LOGBOOK STYLES */
+    .logbook-card {
+      background: #FFFFFF;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .logbook-header-box {
+      background: #1E1B4B;
+      color: #FFFFFF;
+      padding: 12px 14px;
+      border-radius: 8px 8px 0 0;
+      text-align: center;
+    }
+    .logbook-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border: 1.5px solid #334155;
+      border-top: none;
+      background: #F8FAFC;
+    }
+    .logbook-meta-cell {
+      padding: 7px 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 13.5px;
+    }
+    table.logbook-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #334155;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    table.logbook-table th {
+      background: #E0E7FF;
+      color: #1E1B4B;
+      border: 1px solid #334155;
+      padding: 8px 6px;
+      font-weight: 700;
+      text-align: center;
+    }
+    table.logbook-table td {
+      border: 1px solid #334155;
+      padding: 6px;
+      vertical-align: middle;
+    }
+    table.logbook-table tbody tr:nth-child(even) { background: #F8FAFC; }
+    .logbook-remark-input {
+      width: 100%;
+      border: 1px solid #94A3B8;
+      border-radius: 5px;
+      padding: 5px 7px;
+      font-family: 'Hind Vadodara', sans-serif;
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+    .preset-chip {
+      background: #EEF2FF;
+      color: #1E1B4B;
+      border: 1px solid #A5B4FC;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-chip:hover { background: #E0E7FF; }
+
+    .empty-state { background: #FFFFFF; border: 2px dashed #CBD5E1; border-radius: 12px; padding: 40px 20px; text-align: center; color: var(--muted); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .overlay.show { display: flex; }
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .admin-modal-box {
+      max-width: 920px;
+      text-align: left;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .progress-track { width: 100%; height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4F46E5, #F59E0B); transition: width 0.15s ease; }
+    .print-opt-row { margin-bottom: 12px; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-30px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1200;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    :root, html, body {
+      color-scheme: light only !important;
+      color: #1E293B !important;
+      background-color: #F1F5F9 !important;
+    }
+    .card, .card p, .card strong, .card details, .card summary,
+    .card label:not(.btn), .card label:not(.btn) span,
+    .shift-switcher, .shift-switcher label:not(.btn), .shift-switcher span,
+    .saved-versions-bar, .saved-versions-bar strong, .saved-versions-bar span, .ver-item, .ver-item strong, .ver-item span,
+    .modal-box, .modal-box label:not(.btn), .live-control-bar, .live-control-bar span, .login-card, .logbook-card, .logbook-meta-cell {
+      color: #1E293B !important;
+    }
+    table.setup-table tbody td, table.audit-table tbody td, table.logbook-table tbody td { color: #1E293B; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select, textarea { color: #1E293B !important; background-color: #FFFFFF !important; }
+    .btn-save, .btn-ver, .btn-load, .btn-excel, .btn-pdf, .btn-logout, .shift-pill.active, .toast { color: #FFFFFF !important; }
+    .btn-gen, .btn-admin { color: #1E1B4B !important; }
+    .btn-light { color: #1E293B !important; }
+    .btn-danger { color: #B91C1C !important; }
   </style>
 </head>
 <body>
 
-  <div id="loading-box">
-    <div style="font-size: 16px; font-weight: bold; margin-bottom: 8px;">Time Table</div>
-    <div style="color: #cbd5e1;">શાળા ડેટા લોડ થઈ રહ્યો છે...</div>
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div style="font-size:44px;">🏫</div>
+        <h2>એડવાન્સ શાળા સમયપત્રક સિસ્ટમ</h2>
+        <p>સુરક્ષિત મલ્ટી-સ્કૂલ પોર્ટલ • રજિસ્ટર્ડ Gmail અને Secret PIN થી લૉગિન કરો</p>
+      </div>
+
+      <div id="loginErrorBox" class="login-alert"></div>
+
+      <div style="margin-bottom:14px;">
+        <label class="field-label">📧 શાળાનો રજિસ્ટર્ડ Gmail ID</label>
+        <input type="email" id="loginEmail" placeholder="દા.ત. school@gmail.com" onkeydown="if(event.key==='Enter') submitSchoolLogin()">
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label class="field-label">🔑 Secret PIN</label>
+        <input type="password" id="loginPin" class="num" placeholder="તમારો Secret PIN નાખો" onkeydown="if(event.key==='Enter') submitSchoolLogin()">
+      </div>
+
+      <div style="margin-bottom:18px; display:flex; align-items:center; justify-content:space-between;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="rememberLoginChk" checked style="width:16px; height:16px;">
+          <span>આ ડિવાઇસમાં લૉગિન યાદ રાખો</span>
+        </label>
+      </div>
+
+      <button id="btnLoginSubmit" class="btn btn-save" style="width:100%; justify-content:center; padding:11px; font-size:15px;" onclick="submitSchoolLogin()">
+        🔓 લૉગિન કરો
+      </button>
+
+      <div style="margin-top:16px; text-align:center; font-size:12px; color:#64748B;">
+        નવી શાળાનું રજિસ્ટ્રેશન અથવા PIN મેળવવા માટે એડમિનનો સંપર્ક કરો.
+      </div>
+    </div>
   </div>
 
-  <iframe id="app-frame" style="display:none;" allow="clipboard-read; clipboard-write"></iframe>
+  <div id="mainAppShell" style="display:none;">
+    <div class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span style="font-size:26px;">🏫</span>
+          <div>
+            <h1 id="topbarSchoolTitle">એડવાન્સ શાળા સમયપત્રક</h1>
+            <small id="topbarSubInfo">યુનિવર્સલ • બંને પાળી એક ક્લિકે • ૧-સેકન્ડ Excel &amp; Print-Ready PDF</small>
+          </div>
+        </div>
+        <div class="action-btns">
+          <button id="btnAdminPanel" class="btn btn-admin" style="display:none;" onclick="openAdminModal()">🛡️ એડમિન પેનલ</button>
+          <button id="btnSaveSetup" class="btn btn-save" onclick="syncAllToCloud('💾 બધો સેટઅપ ડેટા સેવ થઈ ગયો!')">💾 સેટઅપ સેવ કરો</button>
+          <button id="btnSaveVersion" class="btn btn-ver" onclick="saveCurrentAsVersion()">📌 આ સમયપત્રક સેવ કરો</button>
+          <button id="btnLoadCloud" class="btn btn-load" onclick="loadFromCloudManual()">📂 ડેટા લાવો</button>
+          <select id="aiEffortMode" title="AI પ્રયાસ મોડ" style="width:auto; padding:6px 8px; font-size:12.5px; font-weight:700; border-radius:8px; border:2px solid #F59E0B; background:#FFFBEB !important; color:#1E1B4B !important; cursor:pointer;">
+            <option value="fast">⚡ ઝડપી (1.5 કરોડ)</option>
+            <option value="medium" selected>🚀 મધ્યમ (3.2 કરોડ)</option>
+            <option value="ultra">🔥 અલ્ટ્રા (6 કરોડ)</option>
+          </select>
+          <button class="btn btn-gen" onclick="startGeneration()">⚡ સમયપત્રક જનરેટ કરો</button>
+          <button id="btnExcelDownload" class="btn btn-excel" onclick="downloadHighQualityExcel()">📥 Excel ડાઉનલોડ</button>
+          <button class="btn btn-pdf" onclick="openPrintModal()">🖨️ PDF પ્રિન્ટ</button>
+          <button class="btn btn-logout" onclick="logoutSchool()">🚪 લૉગઆઉટ</button>
+        </div>
+      </div>
+    </div>
 
+    <div class="nav-tabs no-print">
+      <div class="nav-tabs-inner">
+        <button class="tab-btn active" data-tab="setup" onclick="switchTab('setup')">⚙️ ૧. સેટઅપ અને ડેટા</button>
+        <button class="tab-btn" data-tab="master" onclick="switchTab('master')">📊 ૨. માસ્ટર સમયપત્રક</button>
+        <button class="tab-btn" data-tab="class" onclick="switchTab('class')">🏫 ૩. ધોરણનું સમયપત્રક</button>
+        <button class="tab-btn" data-tab="teacher" onclick="switchTab('teacher')">👨‍🏫 ૪. શિક્ષકોનું સમયપત્રક</button>
+        <button class="tab-btn" data-tab="verify" onclick="switchTab('verify')">✅ ૫. વેરિફિકેશન રિપોર્ટ</button>
+        <button class="tab-btn" data-tab="logbook" onclick="switchTab('logbook')">📓 ૬. આચાર્ય લોગબુક</button>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <div id="savedVersionsPanel" class="saved-versions-bar no-print" style="display:none;"></div>
+
+      <div id="tab-setup" class="tab-pane active">
+        <div class="card">
+          <div class="card-title">
+            <span>🏛️ શાળાની વિગત અને ડેટા સિંક</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnImportSheet" class="btn btn-light btn-sm" onclick="importFromSheets()">🔄 Google Sheet માંથી લાવો</button>
+              <button class="btn btn-light btn-sm" onclick="loadDemoData()">📋 ડેમો ડેટા ભરો</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">શાળાનું નામ</label>
+              <input type="text" id="schoolName" placeholder="દા.ત. ઝાણું પ્રાથમિક શાળા" oninput="onSchoolInfoChange()">
+            </div>
+            <div>
+              <label class="field-label">શૈક્ષણિક વર્ષ</label>
+              <input type="text" id="academicYear" class="num" placeholder="2026-27" oninput="onSchoolInfoChange()">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🕒 પાળી (Shift), થીમ અને ફોટો / સુવિચાર સેટિંગ</span>
+            <span id="activeShiftsIndicator" class="badge ok" style="font-size:12px;"></span>
+          </div>
+
+          <div class="shift-switcher">
+            <button id="pill-morning" class="shift-pill active" onclick="selectActiveShift('morning')">☀️ સવારની પાળી</button>
+            <button id="pill-afternoon" class="shift-pill" onclick="selectActiveShift('afternoon')">🌤️ બપોરની પાળી</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer; margin-left:auto;">
+              <input type="checkbox" id="shiftEnabledChk" onchange="toggleShiftEnabled()" style="width:18px; height:18px;">
+              <span id="shiftEnabledLabel">આ પાળી ચાલુ રાખો</span>
+            </label>
+          </div>
+
+          <div id="shiftConfigBody">
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div>
+                <label class="field-label">🎨 આ પાળીની કલર થીમ (૧૫ થીમ્સ - લાઈવ અપડેટ)</label>
+                <select id="shiftThemeSelect" onchange="onShiftThemeChange()"></select>
+                <div id="themeSwatchBar" style="display:flex; gap:4px; margin-top:8px; height:14px; border-radius:6px; overflow:hidden; border:1px solid #CBD5E1;"></div>
+              </div>
+
+              <div>
+                <label class="field-label">🖼️ શનિવાર નીચેના બોક્સમાં શું મૂકવું છે? (લાઈવ અપડેટ)</label>
+                <div style="display:flex; gap:14px; margin-bottom:8px;">
+                  <label style="display:inline-flex; align-items:center; gap:5px; font-weight:600; cursor:pointer;">
+                    <input type="radio" name="boxMode" value="text" onchange="onBoxModeChange('text')"> ✍️ સુવિચાર (મરૂન અક્ષર)
+                  </label>
+                  <label style="display:inline-flex; align-items:center; gap:5px; font-weight:600; cursor:pointer;">
+                    <input type="radio" name="boxMode" value="photo" onchange="onBoxModeChange('photo')"> 📷 ફોટો અપલોડ
+                  </label>
+                </div>
+
+                <div id="boxTextContainer">
+                  <textarea id="shiftSuvichar" rows="2" placeholder="અહીં સુવિચાર લખો..." oninput="onSuvicharChange()"></textarea>
+                </div>
+
+                <div id="boxPhotoContainer" style="display:none;">
+                  <div class="photo-preview-box">
+                    <img id="shiftPhotoPreview" src="" style="display:none;" alt="Preview">
+                    <div id="shiftPhotoPlaceholder" style="font-size:13px; color:#64748B;">કોઈ ફોટો પસંદ કરેલ નથી</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                      <label class="btn btn-save btn-sm" style="cursor:pointer;">
+                        📤 ફોટો પસંદ કરો
+                        <input type="file" id="shiftPhotoInput" accept="image/*" style="display:none;" onchange="onPhotoUpload(event)">
+                      </label>
+                      <button class="btn btn-danger btn-sm" onclick="clearShiftPhoto()">🗑️ ફોટો કાઢો</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <details style="margin-bottom:14px; border:2px solid #818CF8; border-radius:10px; padding:12px; background:#EEF2FF;">
+              <summary style="cursor:pointer; font-weight:700; color:#1E1B4B; font-size:15px;">
+                ⚡ ઝડપી વર્ગ-વિષય એન્ટ્રી સહાયક (કોઈ પણ વર્ગ માટે — તમે વિષય-શિક્ષક નક્કી કરો, તાસ ઓટો બેલેન્સ થશે)
+              </summary>
+              <div style="margin-top:12px; background:#FFFFFF; border-radius:8px; padding:12px; border:1px solid #C7D2FE;">
+                <div class="grid-3" style="margin-bottom:10px;">
+                  <div>
+                    <label class="field-label">૧. વર્ગ / ધોરણનું નામ (ગમે તે લખી શકાય)</label>
+                    <input type="text" id="quickClassName" placeholder="દા.ત. બાલવાટિકા અ, ધોરણ 6 અ, ધો. 9, ધોરણ 3 અ, 4 અ">
+                  </div>
+                  <div>
+                    <label class="field-label">૨. વર્ગશિક્ષકનું નામ</label>
+                    <input type="text" id="quickClassTeacher" list="teacherSuggestions" placeholder="વર્ગશિક્ષક પસંદ કરો / લખો">
+                  </div>
+                  <div>
+                    <label class="field-label">૩. વિષયો (અલ્પવિરામ ',' થી અલગ લખો)</label>
+                    <input type="text" id="quickSubjectsList" value="ગુજરાતી, ગણિત, પર્યાવરણ/વિજ્ઞાન, સા.વિજ્ઞાન, અંગ્રેજી, હિન્દી, ચિત્ર, બાલસભા/સંગીત" placeholder="વિષયો લખો">
+                  </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                  <span style="font-size:12.5px; color:#475569;">💡 બટન દબાવતા જ નીચેના ટેબલમાં આ વર્ગના બધા વિષયો પાળીની તાસ મર્યાદા મુજબ આપમેળે ગોઠવાઈ જશે — પછી તમે દરેક વિષય સામે શિક્ષક પસંદ કરી શકો છો!</span>
+                  <button class="btn btn-gen btn-sm" onclick="addUniversalClassSubjects()">➕ આ વર્ગના વિષયો ટેબલમાં ઉમેરો</button>
+                </div>
+              </div>
+            </details>
+
+            <details style="margin-bottom:14px; border:1px solid #CBD5E1; border-radius:8px; padding:10px; background:#F8FAFC;">
+              <summary style="cursor:pointer; font-weight:700; color:#1E1B4B; font-size:14.5px;">
+                ⏱️ સોમ-શુક્ર અને શનિવારના સમયનું સેટિંગ જોવા/બદલવા અહીં ક્લિક કરો
+              </summary>
+              <div class="grid-2" style="margin-top:12px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong>સોમ થી શુક્ર સમય</strong>
+                    <button class="btn btn-light btn-sm" onclick="addTimingRow('mf')">+ ઉમેરો</button>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="setup-table" style="min-width:300px;">
+                      <thead><tr><th style="width:90px;">પ્રકાર</th><th>સમય</th><th style="width:110px;">વિગત/ક્રમ</th><th style="width:40px;">✖</th></tr></thead>
+                      <tbody id="mfTimingsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong>શનિવારનો સમય</strong>
+                    <button class="btn btn-light btn-sm" onclick="addTimingRow('sat')">+ ઉમેરો</button>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="setup-table" style="min-width:300px;">
+                      <thead><tr><th style="width:90px;">પ્રકાર</th><th>સમય</th><th style="width:110px;">વિગત/ક્રમ</th><th style="width:40px;">✖</th></tr></thead>
+                      <tbody id="satTimingsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <strong style="font-size:15px; color:#1E1B4B;">📚 ધોરણ - વિષય - શિક્ષક ફાળવણી ટેબલ (કોઈ પણ વર્ગ/ધોરણ ઉમેરી શકાય છે)</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-load btn-sm" onclick="autoBalanceClassPeriods()">⚖️ દરેક વર્ગના તાસ ઓટો-બેલેન્સ કરો</button>
+                <button class="btn btn-save btn-sm" onclick="addAllocationRow()">➕ નવી લાઇન ઉમેરો</button>
+                <button class="btn btn-danger btn-sm" onclick="clearShiftRows()">🗑️ બધી લાઇન સાફ કરો</button>
+              </div>
+            </div>
+
+            <div id="classSummaryBadges" class="badge-strip"></div>
+            <div id="teacherSummaryBadges" class="badge-strip"></div>
+
+            <div class="table-scroll">
+              <table class="setup-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px;">#</th>
+                    <th style="width:130px;">ધોરણ / વર્ગ</th>
+                    <th>વિષય</th>
+                    <th>શિક્ષકનું નામ</th>
+                    <th style="width:80px;">તાસ</th>
+                    <th style="width:85px;">સળંગ</th>
+                    <th style="width:95px;">વર્ગશિક્ષક</th>
+                    <th style="width:76px;">ક્રિયા</th>
+                  </tr>
+                </thead>
+                <tbody id="allocationBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-master" class="tab-pane">
+        <div id="masterLiveBar" class="live-control-bar no-print" style="display:none;"></div>
+        <div id="masterOutput"></div>
+      </div>
+
+      <div id="tab-class" class="tab-pane">
+        <div id="classLiveBar" class="live-control-bar no-print" style="display:none;"></div>
+        <div id="classOutput"></div>
+      </div>
+
+      <div id="tab-teacher" class="tab-pane">
+        <div id="teacherLiveBar" class="live-control-bar no-print" style="display:none;"></div>
+        <div id="teacherOutput"></div>
+      </div>
+
+      <div id="tab-verify" class="tab-pane">
+        <div id="verifyOutput"></div>
+      </div>
+
+      <!-- TAB 6: PRINCIPAL CLASSROOM OBSERVATION LOGBOOK -->
+      <div id="tab-logbook" class="tab-pane">
+        <div id="logbookControlsBar" class="live-control-bar no-print" style="margin-bottom:14px;"></div>
+        <div id="logbookOutput"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminModal" class="overlay">
+    <div class="modal-box admin-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #E2E8F0; padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:#1E1B4B;">🛡️ સુપર એડમિન પેનલ — શાળાઓ એલોટ અને મેનેજ કરો</h3>
+        <button class="btn btn-light btn-sm" onclick="closeAdminModal()">✖ બંધ કરો</button>
+      </div>
+
+      <div style="background:#EEF2FF; border:1.5px solid #818CF8; border-radius:10px; padding:12px; margin-bottom:16px;">
+        <div style="font-weight:700; color:#1E1B4B; margin-bottom:10px;" id="adminFormTitle">➕ નવી શાળા ઉમેરો / વિગત સુધારો</div>
+        <input type="hidden" id="admOriginalDise" value="">
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">DISE કોડ *</label>
+            <input type="text" id="admDise" class="num" placeholder="દા.ત. 24070607602">
+          </div>
+          <div>
+            <label class="field-label">શાળાનું નામ *</label>
+            <input type="text" id="admSchoolName" placeholder="દા.ત. કણભા પ્રાથમિક શાળા">
+          </div>
+          <div>
+            <label class="field-label">શાળાનો Gmail ID *</label>
+            <input type="email" id="admEmail" placeholder="school@gmail.com">
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">Secret PIN *</label>
+            <input type="text" id="admPin" class="num" placeholder="દા.ત. 4589">
+          </div>
+          <div>
+            <label class="field-label">સબ્સ્ક્રિપ્શન એક્સપાયરી તારીખ</label>
+            <input type="date" id="admExpiry" class="num" value="2027-06-30">
+          </div>
+          <div>
+            <label class="field-label">એક્સેસ સ્ટેટસ</label>
+            <select id="admStatus">
+              <option value="Active">✅ Active (ચાલુ)</option>
+              <option value="Suspended">⛔ Suspended (બંધ)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn btn-light btn-sm" onclick="resetAdminForm()">🔄 ફોર્મ સાફ કરો</button>
+          <button id="btnSaveAdminSchool" class="btn btn-save btn-sm" onclick="saveAdminSchool()">💾 શાળા સેવ કરો</button>
+        </div>
+      </div>
+
+      <div style="font-weight:700; color:#1E1B4B; margin-bottom:8px;">📋 રજિસ્ટર્ડ શાળાઓની યાદી:</div>
+      <div class="table-scroll">
+        <table class="setup-table" style="min-width:740px;">
+          <thead>
+            <tr>
+              <th>DISE કોડ</th>
+              <th>શાળાનું નામ</th>
+              <th>Gmail ID</th>
+              <th>PIN</th>
+              <th>Expiry</th>
+              <th>Status</th>
+              <th>ક્રિયા / WhatsApp લિંક</th>
+            </tr>
+          </thead>
+          <tbody id="adminSchoolsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="progressOverlay" class="overlay">
+    <div class="modal-box">
+      <div style="font-size:34px;">⚡</div>
+      <h3 style="margin:6px 0 4px; color:#1E1B4B;" id="progressTitle">AI એન્જિન ગણતરી ચાલુ છે...</h3>
+      <div id="progressSub" style="font-size:13.5px; color:#475569;">ક્લેશ-ફ્રી સમયપત્રક તૈયાર થઈ રહ્યું છે</div>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="progressPct" class="num" style="font-weight:700; color:#1E1B4B;">0%</div>
+    </div>
+  </div>
+
+  <div id="printModal" class="overlay">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="margin:0 0 12px; color:#1E1B4B; text-align:center;">🖨️ ગૂગલ શીટ જેવી Print-Ready PDF</h3>
+      <div class="print-opt-row">
+        <label class="field-label">શું પ્રિન્ટ / PDF સેવ કરવું છે?</label>
+        <select id="printScopeSelect" onchange="onPrintScopeChange()">
+          <option value="class">🏫 ધોરણનું સમયપત્રક (૧ પેજ પર ૧ ધોરણ)</option>
+          <option value="teacher">👨‍🏫 શિક્ષકોનું સમયપત્રક (૧ પેજ પર ૧ શિક્ષક)</option>
+          <option value="master">📊 માસ્ટર સમયપત્રક</option>
+          <option value="verify">✅ વેરિફિકેશન રિપોર્ટ (પેજ ૧: ઓડિટ, પેજ ૨: તારીજ)</option>
+          <option value="logbook">📓 આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (A4 ઊભું)</option>
+        </select>
+      </div>
+      <div class="print-opt-row">
+        <label class="field-label">પેજની દિશા (A4 Page Orientation)</label>
+        <select id="printOrientSelect">
+          <option value="landscape">📄 A4 આડું (Landscape)</option>
+          <option value="portrait">📃 A4 ઊભું (Portrait)</option>
+        </select>
+      </div>
+      <div style="background:#FEF3C7; color:#92400E; padding:8px 10px; border-radius:8px; font-size:12.5px; margin:12px 0;">
+        💡 <b>ટિપ:</b> પ્રિન્ટ પ્રિવ્યૂ ખૂલે એટલે <b>"Save as PDF"</b> પસંદ કરો અને More Settings માં <b>"Background graphics"</b> ચાલુ રાખજો.
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-light" onclick="closePrintModal()">રદ કરો</button>
+        <button class="btn btn-pdf" onclick="executeNativePrint()">🖨️ પ્રિન્ટ પ્રિવ્યૂ ખોલો</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="teacherSuggestions"></datalist>
+  <div id="toastBox" class="toast"></div>
+
+  <!-- SCRIPT BLOCK 1: AUTHENTICATION, ADMIN PANEL, UNIVERSAL SETUP, LOGBOOK & VERSION MANAGER -->
   <script>
-    // 🌟 અહીં તમારી Google Apps Script ની મૂળ /exec URL પેસ્ટ કરવી
-    const SCRIPT_BASE_URL = "https://script.google.com/macros/s/AKfycbym8yequSQfzUHf0FsJ4khjwnckaxMeRsXSB2i89hSZdB5759QZvltRc5O82GgysmOd/exec";
+    const DAYS = ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'];
+    const LIGHT_KEYWORDS = [
+      "ચિત્ર", "શારીરિક", "શિક્ષણ", "કાર્યાનુભવ", "બાલસભા", "સંગીત",
+      "રમત", "ગમત", "ભગવદ્", "ગીતા", "કોમ્પ્યુટર", "વાંચન",
+      "computer", "music", "pt", "p.t", "drawing", "રમે તેની રમત"
+    ];
 
-    // URL માંથી શાળાનો કોડ મેળવવો
-    const urlParams = new URLSearchParams(window.location.search);
-    let school = urlParams.get('school');
+    const LOGBOOK_PRESET_REMARKS = [
+      "શૈક્ષણિક કાર્ય સંતોષકારક છે.",
+      "TLM નો અસરકારક ઉપયોગ કરવો.",
+      "બાળકોના લેખન કાર્યની નિયમિત ચકાસણી કરવી.",
+      "ધીમી ગતિએ શીખતા બાળકો પર વિશેષ ધ્યાન આપવું.",
+      "પ્રવૃત્તિલક્ષી અને રસપ્રદ અધ્યાપન કાર્ય."
+    ];
 
-    // જો સીધી એપ આઈકનથી ખોલે અને URL માં કોડ ન હોય, તો ફોનમાં સેવ કરેલો કોડ લેવો
-    if (!school) {
-      school = localStorage.getItem('SAVED_SCHOOL_CODE') || '24070607601';
-    } else {
-      localStorage.setItem('SAVED_SCHOOL_CODE', school);
-    }
-
-    const frame = document.getElementById('app-frame');
-    const loading = document.getElementById('loading-box');
-
-    frame.src = SCRIPT_BASE_URL + "?school=" + encodeURIComponent(school);
-
-    frame.onload = function() {
-      loading.style.display = 'none';
-      frame.style.display = 'block';
+    const THEMES = {
+      "Theme1":  { NAME: "❄️ લેવેન્ડર-બ્લુ (Theme 1)", MAIN_BG: "#1E1B4B", MAIN_TXT: "#FFFFFF", SUB_BG: "#E0E7FF", SUB_TXT: "#312E81", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#CCFBF1", RECESS_TXT: "#0F766E", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme2":  { NAME: "👑 પ્લેટિનમ-સેફાયર (Theme 2)", MAIN_BG: "#1A365D", MAIN_TXT: "#FFFFFF", SUB_BG: "#E2E8F0", SUB_TXT: "#0F172A", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#FEF2F2", RECESS_TXT: "#991B1B", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme3":  { NAME: "🌊 ઓશન-સનરાઇઝ (Theme 3)", MAIN_BG: "#0F4C75", MAIN_TXT: "#FFFFFF", SUB_BG: "#E0F2FE", SUB_TXT: "#0369A1", CARD_BG: "#FFFFFF", CARD_TXT: "#0F172A", RECESS_BG: "#FFF7ED", RECESS_TXT: "#C2410C", ALT_BG: "#F8FAFC", BORDER_CLR: "#1E293B" },
+      "Theme4":  { NAME: "🌲 નેચરલ ફોરેસ્ટ અને સેજ (Theme 4)", MAIN_BG: "#14532D", MAIN_TXT: "#FFFFFF", SUB_BG: "#D1FAE5", SUB_TXT: "#064E3B", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#FEF9C3", RECESS_TXT: "#713F12", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme5":  { NAME: "🌅 ઓટમ સનસેટ અને પીચ (Theme 5)", MAIN_BG: "#7F1D1D", MAIN_TXT: "#FFFFFF", SUB_BG: "#FFEDD5", SUB_TXT: "#9A3412", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#FCE7F3", RECESS_TXT: "#9D174D", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme6":  { NAME: "🏢 કોર્પોરેટ સ્લેટ અને સિલ્વર (Theme 6)", MAIN_BG: "#334155", MAIN_TXT: "#FFFFFF", SUB_BG: "#F1F5F9", SUB_TXT: "#0F172A", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#E0F2FE", RECESS_TXT: "#0369A1", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme7":  { NAME: "🔮 રોયલ પર્પલ અને લેવેન્ડર (Theme 7)", MAIN_BG: "#4C1D95", MAIN_TXT: "#FFFFFF", SUB_BG: "#EDE9FE", SUB_TXT: "#5B21B6", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#FEF08A", RECESS_TXT: "#854D0E", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme8":  { NAME: "☕ એસ્પ્રેશો અને ક્રીમ (Theme 8)", MAIN_BG: "#451A03", MAIN_TXT: "#FFFFFF", SUB_BG: "#FEF3C7", SUB_TXT: "#78350F", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#D1FAE5", RECESS_TXT: "#064E3B", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme9":  { NAME: "🦚 ડીપ ટીલ અને એક્વા (Theme 9)", MAIN_BG: "#134E4A", MAIN_TXT: "#FFFFFF", SUB_BG: "#CCFBF1", SUB_TXT: "#0F766E", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#DBEAFE", RECESS_TXT: "#1E3A8A", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme10": { NAME: "🍷 બર્ગન્ડી મરૂન અને બ્લશ પિંક (Theme 10)", MAIN_BG: "#831843", MAIN_TXT: "#FFFFFF", SUB_BG: "#FCE7F3", SUB_TXT: "#9D174D", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#FFEDD5", RECESS_TXT: "#9A3412", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme11": { NAME: "🌌 નાઇટ સ્કાય અને લેમન (Theme 11)", MAIN_BG: "#1E3A8A", MAIN_TXT: "#FFFFFF", SUB_BG: "#E0F2FE", SUB_TXT: "#0369A1", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#FEF08A", RECESS_TXT: "#854D0E", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme12": { NAME: "🍂 અર્થ ટોન અને સેન્ડ (Theme 12)", MAIN_BG: "#9A3412", MAIN_TXT: "#FFFFFF", SUB_BG: "#FFEDD5", SUB_TXT: "#7F1D1D", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#DCFCE7", RECESS_TXT: "#14532D", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme13": { NAME: "🌺 વાઇબ્રન્ટ મેજેન્ટા અને ફ્યુશિયા (Theme 13)", MAIN_BG: "#9D174D", MAIN_TXT: "#FFFFFF", SUB_BG: "#FDF4FF", SUB_TXT: "#86198F", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#CFFAFE", RECESS_TXT: "#164E63", ALT_BG: "#F8FAFC", BORDER_CLR: "#334155" },
+      "Theme14": { NAME: "👔 એક્ઝિક્યુટિવ ચારકોલ અને ગોલ્ડ (Theme 14)", MAIN_BG: "#1F2937", MAIN_TXT: "#FFFFFF", SUB_BG: "#FEF08A", SUB_TXT: "#854D0E", CARD_BG: "#FFFFFF", CARD_TXT: "#1E293B", RECESS_BG: "#E5E7EB", RECESS_TXT: "#374151", ALT_BG: "#F8FAFC", BORDER_CLR: "#374151" },
+      "Theme15": { NAME: "💎 રોયલ સેફાયર અને કોરલ (Theme 15)", MAIN_BG: "#0C4A6E", MAIN_TXT: "#FFFFFF", SUB_BG: "#FFE4E6", SUB_TXT: "#9F1239", CARD_BG: "#FFFFFF", CARD_TXT: "#0F172A", RECESS_BG: "#E0F2FE", RECESS_TXT: "#0369A1", ALT_BG: "#F8FAFC", BORDER_CLR: "#0F172A" }
     };
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js');
+    let currentSession = null;
+    let adminSchoolsCache = [];
+
+    let appData = {
+      schoolName: "શાળાનું નામ",
+      academicYear: "2026-27",
+      shifts: { morning: makeDefaultShift("morning"), afternoon: makeDefaultShift("afternoon") }
+    };
+    let activeShiftKey = "morning";
+    let activeTab = "setup";
+    let generatedState = null;
+    let savedVersions = [];
+    let currentVersionId = "";
+    let filterClassVal = "ALL";
+    let filterTeacherVal = "ALL";
+
+    // Logbook state
+    let savedLogbooks = {}; // key: "shiftKey||className||yyyy-mm-dd" -> { date, day, shiftKey, className, remarks: {}, overallRemark }
+    let logbookClassSel = "";
+    let logbookDateSel = "";
+    let logbookDaySel = "સોમવાર";
+
+    function getTodayIsoDate() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return yyyy + '-' + mm + '-' + dd;
+    }
+
+    function formatDdMmYyyy(isoStr) {
+      if (!isoStr || isoStr.indexOf('-') === -1) return isoStr || "";
+      const p = isoStr.split('-');
+      return p[2] + '/' + p[1] + '/' + p[0];
+    }
+
+    function getGujaratiDayFromIso(isoStr) {
+      if (!isoStr) return "સોમવાર";
+      const parts = isoStr.split('-').map(Number);
+      if (parts.length !== 3) return "સોમવાર";
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const dayIdx = dt.getDay(); // 0=Sun, 1=Mon..6=Sat
+      if (dayIdx >= 1 && dayIdx <= 6) return DAYS[dayIdx - 1];
+      return "સોમવાર";
+    }
+
+    function escHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = (str == null ? '' : String(str));
+      return d.innerHTML.split(String.fromCharCode(34)).join(String.fromCharCode(38) + 'quot;');
+    }
+
+    function makeDefaultShift(key) {
+      const mf = (key === "afternoon") ? [
+        { type: "રિશેષ", time: "12.00 to 12.20", label: "પ્રાર્થના સંમેલન" },
+        { type: "તાસ", time: "12.20 to 12.55", label: "1" },
+        { type: "તાસ", time: "12.55 to 01.30", label: "2" },
+        { type: "રિશેષ", time: "01.30 to 01.40", label: "નાની રીશેષ" },
+        { type: "તાસ", time: "01.40 to 02.15", label: "3" },
+        { type: "તાસ", time: "02.15 to 02.50", label: "4" },
+        { type: "રિશેષ", time: "02.50 to 03.30", label: "મોટી રીશેષ" },
+        { type: "તાસ", time: "03.30 to 04.05", label: "5" },
+        { type: "તાસ", time: "04.05 to 04.40", label: "6" },
+        { type: "રિશેષ", time: "04.40 to 04.50", label: "નાની રીશેષ" },
+        { type: "તાસ", time: "04.50 to 05.25", label: "7" },
+        { type: "તાસ", time: "05.25 to 06.00", label: "8" },
+        { type: "રિશેષ", time: "06.00 to 06.15", label: "દફતરી કાર્ય" }
+      ] : [
+        { type: "રિશેષ", time: "11.00 to 11.20", label: "પ્રાર્થના સંમેલન" },
+        { type: "તાસ", time: "11.20 to 11.55", label: "1" },
+        { type: "તાસ", time: "11.55 to 12.30", label: "2" },
+        { type: "રિશેષ", time: "12.30 to 12.40", label: "નાની રીશેષ" },
+        { type: "તાસ", time: "12.40 to 01.15", label: "3" },
+        { type: "તાસ", time: "01.15 to 01.50", label: "4" },
+        { type: "રિશેષ", time: "01.50 to 02.30", label: "મોટી રીશેષ" },
+        { type: "તાસ", time: "02.30 to 03.05", label: "5" },
+        { type: "તાસ", time: "03.05 to 03.40", label: "6" },
+        { type: "રિશેષ", time: "03.40 to 03.50", label: "નાની રીશેષ" },
+        { type: "તાસ", time: "03.50 to 04.25", label: "7" },
+        { type: "તાસ", time: "04.25 to 05.00", label: "8" },
+        { type: "રિશેષ", time: "05.00 to 05.15", label: "દફતરી કાર્ય" }
+      ];
+      const sat = [
+        { type: "રિશેષ", time: "07.30 to 07.50", label: "પ્રાર્થના સંમેલન" },
+        { type: "તાસ", time: "07.50 to 08.25", label: "1" },
+        { type: "તાસ", time: "08.25 to 09.00", label: "2" },
+        { type: "રિશેષ", time: "09.00 to 09.20", label: "નાની રીશેષ" },
+        { type: "તાસ", time: "09.20 to 10.00", label: "3" },
+        { type: "તાસ", time: "10.00 to 10.40", label: "4" },
+        { type: "તાસ", time: "10.40 to 11.20", label: "5" },
+        { type: "રિશેષ", time: "11.20 to 11.30", label: "દફતરી કાર્ય" }
+      ];
+      return {
+        enabled: key === "morning",
+        themeKey: "Theme1",
+        boxMode: "text",
+        suvichar: "શિક્ષણ એ સૌથી શક્તિશાળી શસ્ત્ર છે, જેનાથી તમે દુનિયા બદલી શકો છો.",
+        photoBase64: "",
+        mfTimings: mf,
+        satTimings: sat,
+        rows: []
+      };
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      logbookDateSel = getTodayIsoDate();
+      logbookDaySel = getGujaratiDayFromIso(logbookDateSel);
+
+      const sel = document.getElementById('shiftThemeSelect');
+      sel.innerHTML = "";
+      Object.keys(THEMES).forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = THEMES[k].NAME;
+        sel.appendChild(opt);
+      });
+      if (typeof renderEmptyOutputs === 'function') renderEmptyOutputs();
+      if (typeof renderLogbookView === 'function') renderLogbookView();
+
+      try {
+        const savedAuth = localStorage.getItem('TT_MULTISCHOOL_AUTH');
+        if (savedAuth) {
+          const parsed = JSON.parse(savedAuth);
+          if (parsed && parsed.email && parsed.pin) {
+            document.getElementById('loginEmail').value = parsed.email;
+            document.getElementById('loginPin').value = parsed.pin;
+            submitSchoolLogin(true);
+            return;
+          }
+        }
+      } catch (e) {}
+    });
+
+    function showLoginError(msg) {
+      const box = document.getElementById('loginErrorBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function submitSchoolLogin(isAuto) {
+      const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+      const pin = (document.getElementById('loginPin').value || '').trim();
+      const errBox = document.getElementById('loginErrorBox');
+      errBox.style.display = 'none';
+
+      if (!email || !pin) {
+        if (!isAuto) showLoginError("⚠️ કૃપા કરીને Gmail ID અને Secret PIN બંને લખો.");
+        return;
+      }
+
+      const btn = document.getElementById('btnLoginSubmit');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ ચકાસણી ચાલુ છે...";
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+            if (res && res.success && res.school) {
+              if (document.getElementById('rememberLoginChk').checked) {
+                try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
+              }
+              onLoginSuccess(res, email);
+            } else {
+              try { localStorage.removeItem('TT_MULTISCHOOL_AUTH'); } catch (e) {}
+              showLoginError((res && res.message) ? res.message : "❌ લૉગિન નિષ્ફળ ગયું.");
+            }
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+            showLoginError("❌ સર્વર એરર: " + err.message);
+          })
+          .authenticateSchool(email, pin);
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        showLoginError("⚠️ આ એપ Google Apps Script વેબ એપમાં જ ચાલે છે.");
+      }
+    }
+
+    function onLoginSuccess(res, loginEmail) {
+      currentSession = {
+        dise: res.school.dise,
+        schoolName: res.school.schoolName,
+        email: loginEmail,
+        isAdmin: !!res.isAdmin,
+        appUrl: res.appUrl || window.location.href,
+        expiryDate: res.school.expiryDate || ""
+      };
+
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('mainAppShell').style.display = 'block';
+
+      document.getElementById('topbarSchoolTitle').textContent = currentSession.schoolName;
+      document.getElementById('topbarSubInfo').textContent =
+        "DISE: " + currentSession.dise + (currentSession.isAdmin ? " • 🛡️ Super Admin Mode" : (" • Valid till: " + currentSession.expiryDate));
+
+      document.getElementById('btnAdminPanel').style.display = currentSession.isAdmin ? 'inline-flex' : 'none';
+
+      appData = {
+        schoolName: currentSession.schoolName,
+        academicYear: "2026-27",
+        shifts: { morning: makeDefaultShift("morning"), afternoon: makeDefaultShift("afternoon") }
+      };
+      generatedState = null;
+      savedVersions = [];
+      savedLogbooks = {};
+      currentVersionId = "";
+
+      if (res.payload && (res.payload.appData || res.payload.shifts)) {
+        const msg = res.payload.savedSource === "sheet"
+          ? "✅ Google Sheet માંથી ડેટા લોડ થઈ ગયો!"
+          : "✅ '" + currentSession.schoolName + "' નો સેવ કરેલો ડેટા લોડ થઈ ગયો!";
+        applyLoadedPayload(res.payload, msg);
+      } else {
+        renderSetupUI();
+        renderSavedVersionsBar();
+        if (typeof renderEmptyOutputs === 'function') renderEmptyOutputs();
+        if (typeof renderLogbookView === 'function') renderLogbookView();
+        showToast("👋 સ્વાગત છે, " + currentSession.schoolName + "!", 3500);
+      }
+    }
+
+    function logoutSchool() {
+      if (!confirm("શું તમે લૉગઆઉટ કરવા માંગો છો?")) return;
+      try { localStorage.removeItem('TT_MULTISCHOOL_AUTH'); } catch (e) {}
+      currentSession = null;
+      generatedState = null;
+      savedVersions = [];
+      savedLogbooks = {};
+      document.getElementById('loginPin').value = "";
+      document.getElementById('mainAppShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function openAdminModal() {
+      if (!currentSession || !currentSession.isAdmin) return;
+      document.getElementById('adminModal').classList.add('show');
+      resetAdminForm();
+      loadAdminSchools();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('show');
+    }
+
+    function resetAdminForm() {
+      document.getElementById('adminFormTitle').textContent = "➕ નવી શાળા ઉમેરો / વિગત સુધારો";
+      document.getElementById('admOriginalDise').value = "";
+      document.getElementById('admDise').value = "";
+      document.getElementById('admSchoolName').value = "";
+      document.getElementById('admEmail').value = "";
+      document.getElementById('admPin').value = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('admExpiry').value = "2027-06-30";
+      document.getElementById('admStatus').value = "Active";
+    }
+
+    function loadAdminSchools() {
+      const tbody = document.getElementById('adminSchoolsBody');
+      tbody.innerHTML = '<tr><td colspan="7" style="padding:14px;">⏳ શાળાઓની યાદી લોડ થાય છે...</td></tr>';
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            if (res.appUrl) currentSession.appUrl = res.appUrl;
+            adminSchoolsCache = res.schools || [];
+            renderAdminSchoolsTable();
+          } else {
+            alert(res ? res.message : "એરર");
+          }
+        })
+        .withFailureHandler(err => alert("એરર: " + err.message))
+        .getAdminSchoolsList(currentSession.email);
+    }
+
+    function renderAdminSchoolsTable() {
+      const tbody = document.getElementById('adminSchoolsBody');
+      if (!adminSchoolsCache || adminSchoolsCache.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">કોઈ શાળા રજિસ્ટર્ડ નથી.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = adminSchoolsCache.map((s, idx) => {
+        const isActive = (s.status || "Active") === "Active";
+        const badge = isActive
+          ? '<span class="badge ok">✅ Active</span>'
+          : '<span class="badge err">⛔ Suspended</span>';
+        return '<tr>' +
+          '<td class="num" style="font-weight:700;">' + escHtml(s.dise) + '</td>' +
+          '<td style="font-weight:700; text-align:left;">' + escHtml(s.schoolName) + '</td>' +
+          '<td class="num" style="font-size:12.5px;">' + escHtml(s.email) + '</td>' +
+          '<td class="num" style="font-weight:700; color:#2563EB;">' + escHtml(s.pin) + '</td>' +
+          '<td class="num">' + escHtml(s.expiryDate || '') + '</td>' +
+          '<td>' + badge + '</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<button class="btn btn-light btn-sm" title="એડિટ કરો" onclick="editAdminSchool(' + idx + ')">✏️</button> ' +
+            '<button class="btn btn-excel btn-sm" title="WhatsApp મેસેજ કોપી કરો" onclick="copySchoolInvite(' + idx + ')">📋 લિંક</button> ' +
+            (s.dise !== '24070607601' ? '<button class="btn btn-danger" title="ડિલીટ" onclick="deleteAdminSchool(\'' + escHtml(s.dise) + '\')">🗑️</button>' : '') +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function editAdminSchool(idx) {
+      const s = adminSchoolsCache[idx];
+      if (!s) return;
+      document.getElementById('adminFormTitle').textContent = "✏️ શાળાની વિગત સુધારો: " + s.schoolName;
+      document.getElementById('admOriginalDise').value = s.dise;
+      document.getElementById('admDise').value = s.dise;
+      document.getElementById('admSchoolName').value = s.schoolName;
+      document.getElementById('admEmail').value = s.email;
+      document.getElementById('admPin').value = s.pin;
+      document.getElementById('admExpiry').value = s.expiryDate || "2027-06-30";
+      document.getElementById('admStatus').value = s.status || "Active";
+    }
+
+    function saveAdminSchool() {
+      const origDise = document.getElementById('admOriginalDise').value;
+      const obj = {
+        dise: document.getElementById('admDise').value.trim(),
+        schoolName: document.getElementById('admSchoolName').value.trim(),
+        email: document.getElementById('admEmail').value.trim().toLowerCase(),
+        pin: document.getElementById('admPin').value.trim(),
+        expiryDate: document.getElementById('admExpiry').value,
+        status: document.getElementById('admStatus').value
+      };
+      if (!obj.dise || !obj.schoolName || !obj.email || !obj.pin) {
+        alert("⚠️ બધી ફરજિયાત વિગતો ભરો.");
+        return;
+      }
+      const btn = document.getElementById('btnSaveAdminSchool');
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = "⏳ સેવ થાય છે...";
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false; btn.innerHTML = orig;
+          if (res && res.success) {
+            adminSchoolsCache = res.schools || [];
+            renderAdminSchoolsTable();
+            resetAdminForm();
+            showToast(res.message, 3500);
+          } else {
+            alert(res ? res.message : "એરર");
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false; btn.innerHTML = orig;
+          alert("એરર: " + err.message);
+        })
+        .saveAdminSchoolRecord(currentSession.email, obj, origDise);
+    }
+
+    function deleteAdminSchool(dise) {
+      if (!confirm("શું તમે ખરેખર DISE " + dise + " વાળી શાળા રજિસ્ટ્રીમાંથી દૂર કરવા માંગો છો?")) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            adminSchoolsCache = res.schools || [];
+            renderAdminSchoolsTable();
+            showToast(res.message);
+          } else {
+            alert(res ? res.message : "એરર");
+          }
+        })
+        .deleteAdminSchoolRecord(currentSession.email, dise);
+    }
+
+    function copySchoolInvite(idx) {
+      const s = adminSchoolsCache[idx];
+      if (!s) return;
+      const url = currentSession.appUrl || window.location.href;
+      const msg =
+        "🏫 *એડવાન્સ શાળા સમયપત્રક વેબ એપ*\n" +
+        "શાળા: *" + s.schoolName + "* (DISE: " + s.dise + ")\n" +
+        "🔗 લિંક: " + url + "\n" +
+        "📧 Gmail ID: " + s.email + "\n" +
+        "🔑 Secret PIN: *" + s.pin + "*\n" +
+        "📅 માન્યતા: " + (s.expiryDate || "");
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast("📋 '" + s.schoolName + "' નો લૉગિન મેસેજ કોપી થઈ ગયો! WhatsApp માં પેસ્ટ કરો.", 4500);
+      }).catch(() => {
+        prompt("આ મેસેજ કોપી કરો:", msg);
       });
     }
+
+    function renderSavedVersionsBar() {
+      const panel = document.getElementById('savedVersionsPanel');
+      if (!panel) return;
+      if (!savedVersions || savedVersions.length === 0) {
+        panel.style.display = 'none';
+        panel.innerHTML = '';
+        return;
+      }
+      panel.style.display = 'block';
+      let cards = savedVersions.map((v) => {
+        const isActive = (v.id === currentVersionId);
+        const clashes = v.generatedState ? (v.generatedState.totalClashesFound || 0) : 0;
+        const statusBadge = clashes === 0
+          ? '<span class="badge ok">✅ 0 ક્લેશ</span>'
+          : '<span class="badge warn">⚠️ ' + clashes + ' ક્લેશ</span>';
+        return '<div class="ver-item' + (isActive ? ' active-ver' : '') + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+            '<strong style="font-size:14px;">📁 ' + escHtml(v.name) + '</strong>' + statusBadge +
+          '</div>' +
+          '<div style="font-size:12px; color:#64748B;">🕒 ' + escHtml(v.savedAt || '') + '</div>' +
+          '<div style="display:flex; gap:6px; margin-top:4px;">' +
+            '<button class="btn btn-save btn-sm" style="flex:1; justify-content:center;" onclick="selectSavedVersion(\'' + escHtml(v.id) + '\')">👁️ આ પસંદ કરો</button>' +
+            '<button class="btn btn-danger" title="ડિલીટ કરો" onclick="deleteSavedVersion(\'' + escHtml(v.id) + '\')">🗑️ ડિલીટ</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      panel.innerHTML =
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
+          '<strong style="font-size:14.5px;">📚 તમારી શાળામાં સેવ થયેલા સમયપત્રકો (' + savedVersions.length + ') — સરખાવીને શ્રેષ્ઠ પસંદ કરો:</strong>' +
+          '<span style="font-size:12px; color:#78350F;">કોઈ પણ વર્ઝન પસંદ કરશો એટલે ચારેય ટેબ તરત બદલાઈ જશે.</span>' +
+        '</div>' +
+        '<div class="ver-card-grid">' + cards + '</div>';
+    }
+
+    function saveCurrentAsVersion() {
+      if (!generatedState) {
+        showToast("⚠️ પહેલા '⚡ સમયપત્રક જનરેટ કરો' દબાવો, પછી સેવ કરો!");
+        return;
+      }
+      const defaultName = "સમયપત્રક વર્ઝન " + (savedVersions.length + 1) + " (" + (generatedState.totalClashesFound === 0 ? "0 ક્લેશ" : generatedState.totalClashesFound + " ક્લેશ") + ")";
+      const verName = prompt("આ સમયપત્રકને શું નામ આપવું છે?", defaultName);
+      if (verName === null) return;
+
+      const cleanName = verName.trim() || defaultName;
+      const nowStr = new Date().toLocaleString('gu-IN', { hour12: true });
+      const newVer = {
+        id: 'ver_' + Date.now(),
+        name: cleanName,
+        savedAt: nowStr,
+        appData: JSON.parse(JSON.stringify(appData)),
+        generatedState: JSON.parse(JSON.stringify(generatedState))
+      };
+
+      savedVersions.unshift(newVer);
+      currentVersionId = newVer.id;
+      renderSavedVersionsBar();
+      syncAllToCloud("📌 '" + cleanName + "' સેવ થઈ ગયું!");
+    }
+
+    function selectSavedVersion(verId) {
+      const found = savedVersions.find(v => v.id === verId);
+      if (!found) return;
+      currentVersionId = found.id;
+      appData = JSON.parse(JSON.stringify(found.appData));
+      generatedState = JSON.parse(JSON.stringify(found.generatedState));
+      filterClassVal = "ALL";
+      filterTeacherVal = "ALL";
+      renderSetupUI();
+      if (typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+      renderSavedVersionsBar();
+      switchTab('class');
+      showToast("✅ '" + found.name + "' લોડ થઈ ગયું!");
+    }
+
+    function deleteSavedVersion(verId) {
+      const found = savedVersions.find(v => v.id === verId);
+      if (!found) return;
+      if (!confirm("શું તમે ખરેખર '" + found.name + "' ને કાયમ માટે ડિલીટ કરવા માંગો છો?")) return;
+
+      savedVersions = savedVersions.filter(v => v.id !== verId);
+      if (currentVersionId === verId) currentVersionId = "";
+      renderSavedVersionsBar();
+      syncAllToCloud("🗑️ '" + found.name + "' ડિલીટ થઈ ગયું!");
+    }
+
+    function syncAllToCloud(customMsg) {
+      if (!currentSession || !currentSession.dise) {
+        showToast("⚠️ પહેલા શાળાનું લૉગિન કરો.");
+        return;
+      }
+      const payloadObj = {
+        appData: appData,
+        generatedState: generatedState,
+        savedVersions: savedVersions,
+        savedLogbooks: savedLogbooks
+      };
+      const jsonStr = JSON.stringify(payloadObj);
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        const btn = document.getElementById('btnSaveSetup');
+        const orig = btn ? btn.innerHTML : "";
+        if (btn) { btn.disabled = true; btn.innerHTML = "⏳ સેવ થાય છે..."; }
+        google.script.run
+          .withSuccessHandler(res => {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            showToast(customMsg || (res && res.message) || "✅ સેવ થઈ ગયું!", 4000);
+          })
+          .withFailureHandler(err => {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            alert("❌ સેવ એરર: " + err.message);
+          })
+          .saveAppData(currentSession.dise, jsonStr);
+      }
+    }
+
+    function applyLoadedPayload(payload, toastText) {
+      if (!payload) return;
+      const incomingApp = payload.appData ? payload.appData : payload;
+      if (incomingApp && incomingApp.shifts) {
+        appData = incomingApp;
+        if ((appData.shifts.morning.rows || []).length > 0 && appData.shifts.morning.enabled) activeShiftKey = 'morning';
+        else if ((appData.shifts.afternoon.rows || []).length > 0) activeShiftKey = 'afternoon';
+        renderSetupUI();
+      }
+      if (Array.isArray(payload.savedVersions)) {
+        savedVersions = payload.savedVersions;
+        renderSavedVersionsBar();
+      }
+      if (payload.savedLogbooks && typeof payload.savedLogbooks === 'object') {
+        savedLogbooks = payload.savedLogbooks;
+      }
+      if (payload.generatedState && payload.generatedState.shiftKeys) {
+        generatedState = payload.generatedState;
+        filterClassVal = "ALL";
+        filterTeacherVal = "ALL";
+        if (typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+      } else if (typeof renderLogbookView === 'function') {
+        renderLogbookView();
+      }
+      if (toastText) showToast(toastText, 4000);
+    }
+
+    function loadFromCloudManual() {
+      if (!currentSession || !currentSession.dise) return;
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        const btn = document.getElementById('btnLoadCloud');
+        const orig = btn ? btn.innerHTML : "";
+        if (btn) { btn.disabled = true; btn.innerHTML = "⏳ ડેટા આવે છે..."; }
+        showToast("📂 તમારી શાળાનો સેવ કરેલો ડેટા લાવી રહ્યા છીએ...");
+        google.script.run
+          .withSuccessHandler(res => {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            if (res && res.success && res.payload) applyLoadedPayload(res.payload, res.message);
+            else alert("⚠️ " + (res ? res.message : "સેવ કરેલો ડેટા મળ્યો નથી."));
+          })
+          .withFailureHandler(err => {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            alert("❌ લોડ એરર: " + err.message);
+          })
+          .loadSavedFromDriveOnly(currentSession.dise);
+      }
+    }
+
+    function showToast(msg, duration = 3500) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.remove('show'), duration);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'logbook' && typeof renderLogbookView === 'function') {
+        renderLogbookView();
+      }
+    }
+
+    function updateActiveShiftsIndicator() {
+      const ind = document.getElementById('activeShiftsIndicator');
+      if (!ind) return;
+      const mHas = (appData.shifts.morning.rows || []).length > 0;
+      const aHas = (appData.shifts.afternoon.rows || []).length > 0;
+      if (mHas && aHas) ind.textContent = "☀️ સવાર + 🌤️ બપોર બંને પાળીનો ડેટા તૈયાર (એક ક્લિકે બંને બનશે)";
+      else if (mHas) ind.textContent = "☀️ સવારની પાળીનો ડેટા તૈયાર";
+      else if (aHas) ind.textContent = "🌤️ બપોરની પાળીનો ડેટા તૈયાર";
+      else ind.textContent = "ડેટા ભરવાનો બાકી";
+    }
+
+    function renderSetupUI() {
+      document.getElementById('schoolName').value = appData.schoolName || "";
+      document.getElementById('academicYear').value = appData.academicYear || "";
+      selectActiveShift(activeShiftKey);
+      updateActiveShiftsIndicator();
+    }
+
+    function selectActiveShift(key) {
+      activeShiftKey = key;
+      document.getElementById('pill-morning').classList.toggle('active', key === 'morning');
+      document.getElementById('pill-afternoon').classList.toggle('active', key === 'afternoon');
+
+      const sh = appData.shifts[key];
+      document.getElementById('shiftEnabledChk').checked = !!sh.enabled;
+      document.getElementById('shiftEnabledLabel').textContent = (key === 'morning' ? "સવારની" : "બપોરની") + " પાળી ચાલુ રાખો";
+      document.getElementById('shiftConfigBody').style.opacity = sh.enabled ? "1" : "0.45";
+      document.getElementById('shiftConfigBody').style.pointerEvents = sh.enabled ? "auto" : "none";
+
+      document.getElementById('shiftThemeSelect').value = sh.themeKey || "Theme1";
+      renderThemeSwatches(sh.themeKey || "Theme1");
+
+      const mode = sh.boxMode || "text";
+      document.querySelectorAll('input[name="boxMode"]').forEach(r => r.checked = (r.value === mode));
+      document.getElementById('boxTextContainer').style.display = (mode === 'text') ? 'block' : 'none';
+      document.getElementById('boxPhotoContainer').style.display = (mode === 'photo') ? 'block' : 'none';
+      document.getElementById('shiftSuvichar').value = sh.suvichar || "";
+
+      const imgEl = document.getElementById('shiftPhotoPreview');
+      const phEl = document.getElementById('shiftPhotoPlaceholder');
+      if (sh.photoBase64) {
+        imgEl.src = sh.photoBase64;
+        imgEl.style.display = 'block';
+        phEl.style.display = 'none';
+      } else {
+        imgEl.src = "";
+        imgEl.style.display = 'none';
+        phEl.style.display = 'block';
+      }
+
+      renderTimingsTable('mf');
+      renderTimingsTable('sat');
+      renderAllocationTable();
+      updateActiveShiftsIndicator();
+    }
+
+    function toggleShiftEnabled() {
+      appData.shifts[activeShiftKey].enabled = document.getElementById('shiftEnabledChk').checked;
+      selectActiveShift(activeShiftKey);
+    }
+
+    function onSchoolInfoChange() {
+      appData.schoolName = document.getElementById('schoolName').value;
+      appData.academicYear = document.getElementById('academicYear').value;
+      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+      if (typeof renderLogbookView === 'function') renderLogbookView();
+    }
+
+    function renderThemeSwatches(themeKey) {
+      const tc = THEMES[themeKey] || THEMES.Theme1;
+      document.getElementById('themeSwatchBar').innerHTML =
+        '<div style="flex:2; background:' + tc.MAIN_BG + ';"></div>' +
+        '<div style="flex:2; background:' + tc.SUB_BG + ';"></div>' +
+        '<div style="flex:2; background:' + tc.RECESS_BG + ';"></div>' +
+        '<div style="flex:1; background:' + tc.ALT_BG + ';"></div>' +
+        '<div style="flex:1; background:' + tc.BORDER_CLR + ';"></div>';
+    }
+
+    function onShiftThemeChange() {
+      const val = document.getElementById('shiftThemeSelect').value;
+      appData.shifts[activeShiftKey].themeKey = val;
+      renderThemeSwatches(val);
+      if (generatedState && typeof renderAllGeneratedViews === 'function') {
+        renderAllGeneratedViews();
+        showToast("🎨 " + THEMES[val].NAME + " લાઈવ અપડેટ થઈ ગઈ!");
+      }
+      if (typeof renderLogbookView === 'function') renderLogbookView();
+    }
+
+    function onBoxModeChange(mode) {
+      appData.shifts[activeShiftKey].boxMode = mode;
+      document.getElementById('boxTextContainer').style.display = (mode === 'text') ? 'block' : 'none';
+      document.getElementById('boxPhotoContainer').style.display = (mode === 'photo') ? 'block' : 'none';
+      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+    }
+
+    function onSuvicharChange() {
+      appData.shifts[activeShiftKey].suvichar = document.getElementById('shiftSuvichar').value;
+      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+    }
+
+    function onPhotoUpload(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width, h = img.height;
+          if (w > 400 || h > 400) {
+            const ratio = Math.min(400 / w, 400 / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          appData.shifts[activeShiftKey].photoBase64 = canvas.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85);
+          appData.shifts[activeShiftKey].boxMode = "photo";
+          selectActiveShift(activeShiftKey);
+          if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+          showToast("📷 ફોટો અપલોડ થઈ ગયો!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = "";
+    }
+
+    function clearShiftPhoto() {
+      appData.shifts[activeShiftKey].photoBase64 = "";
+      selectActiveShift(activeShiftKey);
+      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+    }
+
+    function renderTimingsTable(which) {
+      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
+      const tbody = document.getElementById(which === 'mf' ? 'mfTimingsBody' : 'satTimingsBody');
+      tbody.innerHTML = "";
+      list.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><select onchange="updateTiming(\'' + which + '\',' + idx + ',\'type\',this.value)">' +
+          '<option value="તાસ"' + (item.type === 'તાસ' ? ' selected' : '') + '>તાસ</option>' +
+          '<option value="રિશેષ"' + (item.type === 'રિશેષ' ? ' selected' : '') + '>રિશેષ</option></select></td>' +
+          '<td><input type="text" class="num" value="' + escHtml(item.time) + '" oninput="updateTiming(\'' + which + '\',' + idx + ',\'time\',this.value)"></td>' +
+          '<td><input type="text" value="' + escHtml(item.label) + '" oninput="updateTiming(\'' + which + '\',' + idx + ',\'label\',this.value)"></td>' +
+          '<td><button class="btn btn-danger" onclick="deleteTiming(\'' + which + '\',' + idx + ')">✖</button></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateTiming(which, idx, field, val) {
+      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
+      list[idx][field] = val;
+      if (field === 'type') renderClassBadges();
+    }
+
+    function addTimingRow(which) {
+      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
+      list.push({ type: "તાસ", time: "", label: "" });
+      renderTimingsTable(which);
+      renderClassBadges();
+    }
+
+    function deleteTiming(which, idx) {
+      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
+      list.splice(idx, 1);
+      renderTimingsTable(which);
+      renderClassBadges();
+    }
+
+    function updateTeacherDatalist() {
+      const dl = document.getElementById('teacherSuggestions');
+      if (!dl) return;
+      const set = new Set();
+      ['morning', 'afternoon'].forEach(k => {
+        (appData.shifts[k].rows || []).forEach(r => {
+          if (r.teacher && r.teacher.trim()) set.add(r.teacher.trim());
+        });
+      });
+      dl.innerHTML = Array.from(set).map(t => '<option value="' + escHtml(t) + '">').join('');
+    }
+
+    function renderAllocationTable() {
+      updateTeacherDatalist();
+      const sh = appData.shifts[activeShiftKey];
+      const rows = sh.rows;
+      const maxSlots = getShiftWeeklySlots(sh);
+
+      const tTotals = {};
+      rows.forEach(r => {
+        const t = (r.teacher || "").trim();
+        if (t) tTotals[t] = (tTotals[t] || 0) + (parseInt(r.periods, 10) || 0);
+      });
+
+      const tbody = document.getElementById('allocationBody');
+      tbody.innerHTML = "";
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="padding:20px; color:#64748B;">કોઈ એન્ટ્રી નથી. ઉપરથી <b>"➕ નવી લાઇન ઉમેરો"</b>, <b>"⚡ ઝડપી વર્ગ-વિષય એન્ટ્રી સહાયક"</b> અથવા <b>"🔄 Google Sheet માંથી લાવો"</b> પર ક્લિક કરો.</td></tr>';
+      } else {
+        rows.forEach((r, idx) => {
+          const tName = (r.teacher || "").trim();
+          const isOver = tName && (tTotals[tName] || 0) > maxSlots;
+          const overStyle = isOver ? ' style="background:#FEE2E2 !important; color:#B91C1C !important; border-color:#DC2626 !important; font-weight:700;"' : '';
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="num" style="font-weight:600; color:#64748B;">' + (idx + 1) + '</td>' +
+            '<td><input type="text" value="' + escHtml(r.cls) + '" placeholder="વર્ગ / ધોરણ" oninput="updateRow(' + idx + ',\'cls\',this.value)"></td>' +
+            '<td><input type="text" value="' + escHtml(r.subject) + '" placeholder="વિષય" oninput="updateRow(' + idx + ',\'subject\',this.value)"></td>' +
+            '<td><input type="text" list="teacherSuggestions" class="tchr-inp"' + overStyle + ' value="' + escHtml(r.teacher) + '" placeholder="શિક્ષક પસંદ કરો / લખો" oninput="updateRow(' + idx + ',\'teacher\',this.value)"></td>' +
+            '<td><input type="number" class="num" min="1" max="60" value="' + (r.periods || '') + '" oninput="updateRow(' + idx + ',\'periods\',parseInt(this.value,10)||0)"></td>' +
+            '<td><select onchange="updateRow(' + idx + ',\'consec\',this.value)"><option value="ના"' + (r.consec !== 'હા' ? ' selected' : '') + '>ના</option><option value="હા"' + (r.consec === 'હા' ? ' selected' : '') + '>હા</option></select></td>' +
+            '<td><select onchange="updateRow(' + idx + ',\'isCT\',this.value)"><option value="ના"' + (r.isCT !== 'હા' ? ' selected' : '') + '>ના</option><option value="હા"' + (r.isCT === 'હા' ? ' selected' : '') + '>હા</option></select></td>' +
+            '<td><button class="btn btn-light btn-sm" style="padding:4px 6px;" onclick="duplicateRow(' + idx + ')">📋</button> <button class="btn btn-danger" onclick="deleteRow(' + idx + ')">✖</button></td>';
+          tbody.appendChild(tr);
+        });
+      }
+      renderClassBadges();
+      updateActiveShiftsIndicator();
+    }
+
+    function updateRow(idx, field, val) {
+      appData.shifts[activeShiftKey].rows[idx][field] = val;
+      if (field === 'teacher') { updateTeacherDatalist(); renderClassBadges(); }
+      else if (field === 'cls' || field === 'periods') renderClassBadges();
+    }
+
+    function addAllocationRow() {
+      const rows = appData.shifts[activeShiftKey].rows;
+      const lastCls = rows.length > 0 ? rows[rows.length - 1].cls : "";
+      rows.push({ cls: lastCls, subject: "", teacher: "", periods: 6, consec: "ના", isCT: "ના" });
+      appData.shifts[activeShiftKey].enabled = true;
+      renderAllocationTable();
+    }
+
+    function duplicateRow(idx) {
+      const rows = appData.shifts[activeShiftKey].rows;
+      rows.splice(idx + 1, 0, { ...rows[idx] });
+      renderAllocationTable();
+    }
+
+    function deleteRow(idx) {
+      appData.shifts[activeShiftKey].rows.splice(idx, 1);
+      renderAllocationTable();
+    }
+
+    function clearShiftRows() {
+      if (!confirm("શું તમે આ પાળીની બધી જ એન્ટ્રી કાઢી નાખવા માંગો છો?")) return;
+      appData.shifts[activeShiftKey].rows = [];
+      renderAllocationTable();
+    }
+
+    function addUniversalClassSubjects() {
+      const clsName = (document.getElementById('quickClassName')?.value || '').trim();
+      const ctName = (document.getElementById('quickClassTeacher')?.value || '').trim();
+      const subjRaw = (document.getElementById('quickSubjectsList')?.value || '').trim();
+
+      if (!clsName) { showToast("⚠️ કૃપા કરીને વર્ગ / ધોરણનું નામ લખો!"); return; }
+      if (!subjRaw) { showToast("⚠️ કૃપા કરીને ઓછામાં ઓછો એક વિષય લખો!"); return; }
+
+      const subjects = subjRaw.split(',').map(s => s.trim()).filter(Boolean);
+      if (subjects.length === 0) return;
+
+      const sh = appData.shifts[activeShiftKey];
+      sh.enabled = true;
+      const targetSlots = getShiftWeeklySlots(sh);
+
+      const baseP = Math.floor(targetSlots / subjects.length);
+      let rem = targetSlots % subjects.length;
+
+      subjects.forEach((sub, idx) => {
+        const pCount = baseP + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        const isLight = LIGHT_KEYWORDS.some(k => sub.toLowerCase().indexOf(k) !== -1);
+        sh.rows.push({
+          cls: clsName,
+          subject: sub,
+          teacher: idx === 0 ? ctName : "",
+          periods: Math.max(1, pCount),
+          consec: (!isLight && pCount >= 7) ? "હા" : "ના",
+          isCT: (idx === 0 && ctName) ? "હા" : "ના"
+        });
+      });
+
+      document.getElementById('quickClassName').value = "";
+      renderSetupUI();
+      showToast('✅ "' + clsName + '" ના ' + subjects.length + ' વિષયો (કુલ ' + targetSlots + ' તાસ) ઉમેરાઈ ગયા! હવે શિક્ષક પસંદ કરો.', 4500);
+    }
+
+    function autoBalanceClassPeriods() {
+      const sh = appData.shifts[activeShiftKey];
+      const maxSlots = getShiftWeeklySlots(sh);
+      const classGroups = {};
+      sh.rows.forEach((r, idx) => {
+        const c = (r.cls || "").trim();
+        if (c) {
+          if (!classGroups[c]) classGroups[c] = [];
+          classGroups[c].push(idx);
+        }
+      });
+
+      const clsNames = Object.keys(classGroups);
+      if (clsNames.length === 0) { showToast("⚠️ ટેબલમાં કોઈ વર્ગ નથી."); return; }
+
+      clsNames.forEach(c => {
+        const indices = classGroups[c];
+        let sum = indices.reduce((acc, i) => acc + (parseInt(sh.rows[i].periods, 10) || 1), 0);
+        let ptr = 0;
+        while (sum < maxSlots) {
+          const rIdx = indices[ptr % indices.length];
+          sh.rows[rIdx].periods = (parseInt(sh.rows[rIdx].periods, 10) || 0) + 1;
+          sum++; ptr++;
+        }
+        while (sum > maxSlots && sum > indices.length) {
+          const rIdx = indices[ptr % indices.length];
+          if ((parseInt(sh.rows[rIdx].periods, 10) || 0) > 1) {
+            sh.rows[rIdx].periods--;
+            sum--;
+          }
+          ptr++;
+        }
+      });
+
+      renderAllocationTable();
+      showToast("⚖️ બધા જ વર્ગોના તાસ આપમેળે " + maxSlots + " મુજબ બેલેન્સ થઈ ગયા!", 4000);
+    }
+
+    function getShiftWeeklySlots(sh) {
+      const mfP = sh.mfTimings.filter(t => t.type === "તાસ").length;
+      const satP = sh.satTimings.filter(t => t.type === "તાસ").length;
+      return (mfP * 5) + satP;
+    }
+
+    function renderClassBadges() {
+      const sh = appData.shifts[activeShiftKey];
+      const maxSlots = getShiftWeeklySlots(sh);
+      const clsTotals = {}, tchrTotals = {};
+
+      sh.rows.forEach(r => {
+        const c = (r.cls || "").trim(), t = (r.teacher || "").trim(), p = parseInt(r.periods, 10) || 0;
+        if (c) clsTotals[c] = (clsTotals[c] || 0) + p;
+        if (t) tchrTotals[t] = (tchrTotals[t] || 0) + p;
+      });
+
+      const box = document.getElementById('classSummaryBadges');
+      let html = '<span class="badge num">🏫 ધોરણ સ્લોટ (મર્યાદા ' + maxSlots + '):</span>';
+      Object.keys(clsTotals).forEach(c => {
+        const t = clsTotals[c];
+        const cls = t === maxSlots ? 'ok' : (t > maxSlots ? 'err' : 'warn');
+        const icon = t === maxSlots ? '✅' : (t > maxSlots ? '❌' : '⚠️');
+        html += '<span class="badge ' + cls + ' num">' + escHtml(c) + ': ' + t + '/' + maxSlots + ' ' + icon + '</span>';
+      });
+      box.innerHTML = html;
+
+      const tBox = document.getElementById('teacherSummaryBadges');
+      if (tBox) {
+        let tHtml = '<span class="badge num">👨‍🏫 શિક્ષક તાસ (મહત્તમ ' + maxSlots + '):</span>';
+        Object.keys(tchrTotals).forEach(t => {
+          const cnt = tchrTotals[t];
+          const isOver = cnt > maxSlots;
+          tHtml += '<span class="badge ' + (isOver ? 'err' : 'ok') + ' num">' + escHtml(t) + ': ' + cnt + '/' + maxSlots + (isOver ? ' ❌ વધુ તાસ!' : ' ✅') + '</span>';
+        });
+        tBox.innerHTML = tHtml;
+      }
+
+      document.querySelectorAll('#allocationBody tr').forEach(tr => {
+        const inp = tr.querySelector('.tchr-inp');
+        if (!inp) return;
+        const tName = inp.value.trim();
+        if (tName && (tchrTotals[tName] || 0) > maxSlots) {
+          inp.style.setProperty('background', '#FEE2E2', 'important');
+          inp.style.setProperty('color', '#B91C1C', 'important');
+          inp.style.setProperty('border-color', '#DC2626', 'important');
+          inp.style.fontWeight = '700';
+        } else {
+          inp.style.removeProperty('background');
+          inp.style.removeProperty('color');
+          inp.style.removeProperty('border-color');
+          inp.style.fontWeight = '';
+        }
+      });
+    }
+
+    function importFromSheets(sheetUrlOrId) {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        alert("⚠️ આ સુવિધા Google Apps Script વેબ એપમાં જ ચાલે છે.");
+        return;
+      }
+      const btn = document.getElementById('btnImportSheet');
+      const origText = btn ? btn.innerHTML : "";
+      if (btn) { btn.disabled = true; btn.innerHTML = "⏳ ડેટા આવી રહ્યો છે..."; }
+      showToast("🔄 Google Sheet માંથી ડેટા લાવી રહ્યા છીએ...");
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+          if (res && res.success && res.data) {
+            ['morning', 'afternoon'].forEach(k => {
+              if (appData.shifts[k] && appData.shifts[k].photoBase64 && !res.data.shifts[k].photoBase64) {
+                res.data.shifts[k].photoBase64 = appData.shifts[k].photoBase64;
+                if (appData.shifts[k].boxMode === 'photo') res.data.shifts[k].boxMode = 'photo';
+              }
+            });
+            appData = res.data;
+            if (currentSession && currentSession.schoolName && (!appData.schoolName || appData.schoolName === "શાળાનું નામ")) {
+              appData.schoolName = currentSession.schoolName;
+            }
+            if ((appData.shifts.morning.rows || []).length > 0) activeShiftKey = 'morning';
+            else if ((appData.shifts.afternoon.rows || []).length > 0) activeShiftKey = 'afternoon';
+            renderSetupUI();
+            showToast('✅ ડેટા આવી ગયો! (સવાર: ' + (res.morningCount || 0) + ' એન્ટ્રી, બપોર: ' + (res.afternoonCount || 0) + ' એન્ટ્રી)', 4500);
+          } else if (res && res.needUrl) {
+            const url = prompt("તમારી Google Sheet ની લિંક (URL) અહીં પેસ્ટ કરો:");
+            if (url && url.trim()) importFromSheets(url.trim());
+          } else {
+            alert("⚠️ " + (res ? res.message : "ડેટા મળ્યો નથી."));
+          }
+        })
+        .withFailureHandler(err => {
+          if (btn) { btn.disabled = false; btn.innerHTML = origText; }
+          alert("❌ Google Sheet એરર: " + err.message);
+        })
+        .importFromGoogleSheets(sheetUrlOrId || "");
+    }
+
+    function loadDemoData() {
+      appData.schoolName = (currentSession && currentSession.schoolName) ? currentSession.schoolName : "ઝાણું પ્રાથમિક શાળા";
+      appData.academicYear = "2026-27";
+      appData.shifts.morning.enabled = true;
+      appData.shifts.morning.rows = [
+        { cls: "ધોરણ 6", subject: "ગણિત", teacher: "રાજેશભાઈ", periods: 8, consec: "હા", isCT: "હા" },
+        { cls: "ધોરણ 6", subject: "વિજ્ઞાન", teacher: "મહેશભાઈ", periods: 7, consec: "ના", isCT: "ના" },
+        { cls: "ધોરણ 6", subject: "ગુજરાતી", teacher: "દુર્ગાબેન", periods: 8, consec: "ના", isCT: "ના" },
+        { cls: "ધોરણ 6", subject: "સા.વિજ્ઞાન", teacher: "પરેશભાઈ", periods: 7, consec: "ના", isCT: "ના" },
+        { cls: "ધોરણ 6", subject: "અંગ્રેજી", teacher: "નીતાબેન", periods: 7, consec: "ના", isCT: "ના" },
+        { cls: "ધોરણ 6", subject: "હિન્દી", teacher: "કિરણબેન", periods: 4, consec: "ના", isCT: "ના" },
+        { cls: "ધોરણ 6", subject: "ચિત્ર / રમત", teacher: "રાજેશભાઈ", periods: 4, consec: "ના", isCT: "ના" }
+      ];
+      activeShiftKey = "morning";
+      renderSetupUI();
+      showToast("📋 ડેમો ડેટા ભરાઈ ગયો!");
+    }
+
+    // =========================================================================
+    // PRINCIPAL CLASSROOM OBSERVATION LOGBOOK LOGIC
+    // =========================================================================
+    function getAvailableLogbookClasses() {
+      const list = [];
+      if (generatedState && generatedState.shiftKeys && generatedState.shiftResults) {
+        generatedState.shiftKeys.forEach(sk => {
+          const res = generatedState.shiftResults[sk];
+          if (res && Array.isArray(res.classes)) {
+            res.classes.forEach(c => {
+              list.push({ sk: sk, cls: c, shiftLabel: res.shiftLabel || (sk === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી') });
+            });
+          }
+        });
+      }
+      if (list.length === 0) {
+        ['morning', 'afternoon'].forEach(sk => {
+          const sh = appData.shifts[sk];
+          const seen = new Set();
+          (sh.rows || []).forEach(r => {
+            const c = (r.cls || '').trim();
+            if (c && !seen.has(c)) {
+              seen.add(c);
+              list.push({ sk: sk, cls: c, shiftLabel: sk === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી' });
+            }
+          });
+        });
+      }
+      return list;
+    }
+
+    function getLogbookKey() {
+      return (logbookClassSel || "") + "||" + (logbookDateSel || "");
+    }
+
+    function getCurrentLogbookRecord() {
+      const k = getLogbookKey();
+      if (!savedLogbooks[k]) {
+        savedLogbooks[k] = {
+          date: logbookDateSel || getTodayIsoDate(),
+          day: logbookDaySel || "સોમવાર",
+          classCombo: logbookClassSel || "",
+          remarks: {},
+          overallRemark: ""
+        };
+      }
+      return savedLogbooks[k];
+    }
+
+    function getClassTeacherForCombo(sk, clsName) {
+      const sh = appData.shifts[sk];
+      if (!sh || !Array.isArray(sh.rows)) return "";
+      const found = sh.rows.find(r => (r.cls || '').trim() === clsName && r.isCT === 'હા');
+      return found ? (found.teacher || '').trim() : "";
+    }
+
+    function renderLogbookView() {
+      const bar = document.getElementById('logbookControlsBar');
+      const out = document.getElementById('logbookOutput');
+      if (!bar || !out) return;
+
+      const availableClasses = getAvailableLogbookClasses();
+      if (availableClasses.length === 0) {
+        bar.style.display = 'none';
+        out.innerHTML = '<div class="empty-state"><div style="font-size:40px; margin-bottom:8px;">📓</div><h3 style="margin:0 0 6px; color:#1E1B4B;">લોગબુક બનાવવા માટે વર્ગ/સમયપત્રક ડેટા જરૂરી છે</h3><p style="margin:0 0 14px;">સેટઅપ ટેબમાં ધોરણ/વિષય ભરો અથવા સમયપત્રક જનરેટ કરો.</p><button class="btn btn-gen" onclick="switchTab(\'setup\')">⚙️ સેટઅપમાં જાઓ</button></div>';
+        return;
+      }
+
+      const currentComboVal = availableClasses.some(x => (x.sk + '||' + x.cls) === logbookClassSel)
+        ? logbookClassSel
+        : (availableClasses[0].sk + '||' + availableClasses[0].cls);
+      logbookClassSel = currentComboVal;
+
+      if (!logbookDateSel) logbookDateSel = getTodayIsoDate();
+      if (!logbookDaySel) logbookDaySel = getGujaratiDayFromIso(logbookDateSel);
+
+      bar.style.display = 'flex';
+      bar.innerHTML =
+        '<div class="live-control-group">' +
+          '<span style="font-weight:700; font-size:13px;">🏫 ધોરણ/વર્ગ:</span>' +
+          '<select id="lbClassSelect" style="width:auto; padding:6px 10px; font-size:13px; font-weight:700;" onchange="onLogbookClassChange(this.value)">' +
+            availableClasses.map(x => {
+              const v = x.sk + '||' + x.cls;
+              return '<option value="' + escHtml(v) + '"' + (v === logbookClassSel ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
+            }).join('') +
+          '</select>' +
+          '<span style="font-weight:700; font-size:13px;">📅 તારીખ:</span>' +
+          '<input type="date" id="lbDateInput" class="num" value="' + escHtml(logbookDateSel) + '" style="width:auto; padding:5px 8px; font-size:13px;" onchange="onLogbookDateChange(this.value)">' +
+          '<span style="font-weight:700; font-size:13px;">🗓️ વાર:</span>' +
+          '<select id="lbDaySelect" style="width:auto; padding:6px 10px; font-size:13px; font-weight:700;" onchange="onLogbookDayChange(this.value)">' +
+            DAYS.map(d => '<option value="' + d + '"' + (d === logbookDaySel ? ' selected' : '') + '>' + d + '</option>').join('') +
+          '</select>' +
+        '</div>' +
+        '<div class="live-control-group">' +
+          '<button class="btn btn-save btn-sm" onclick="saveCurrentLogbookEntry()">💾 લોગબુક સેવ કરો</button>' +
+          '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ લોગબુક પ્રિન્ટ (A4 ઊભું)</button>' +
+        '</div>';
+
+      const parts = logbookClassSel.split('||');
+      const sk = parts[0] || 'morning';
+      const clsName = parts[1] || '';
+      const sh = appData.shifts[sk];
+      const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
+      const isSat = (logbookDaySel === 'શનિવાર');
+      const timingsList = isSat ? (sh.satTimings || []) : (sh.mfTimings || []);
+      const ctName = getClassTeacherForCombo(sk, clsName);
+      const record = getCurrentLogbookRecord();
+
+      let periodIdxCounter = 0;
+      let rowsHtml = "";
+
+      timingsList.forEach((tItem, rIdx) => {
+        if (tItem.type === 'રિશેષ') {
+          rowsHtml +=
+            '<tr style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; font-weight:700;">' +
+              '<td class="num" style="text-align:center;">◙</td>' +
+              '<td class="num" style="text-align:center; white-space:nowrap;">' + escHtml(tItem.time) + '</td>' +
+              '<td colspan="3" style="text-align:center;">' + escHtml(tItem.label || 'રિશેષ') + '</td>' +
+            '</tr>';
+        } else {
+          const pIdx = periodIdxCounter++;
+          let subjText = "-";
+          let tchrText = "-";
+
+          if (generatedState && generatedState.shiftResults && generatedState.shiftResults[sk] &&
+              generatedState.shiftResults[sk].scheduleGrid &&
+              generatedState.shiftResults[sk].scheduleGrid[clsName] &&
+              generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel]) {
+            const slotObj = generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel][pIdx];
+            if (slotObj) {
+              subjText = slotObj.s || "-";
+              tchrText = slotObj.t || "-";
+            }
+          } else if (sh && Array.isArray(sh.rows)) {
+            const clsRows = sh.rows.filter(r => (r.cls || '').trim() === clsName);
+            if (clsRows.length > 0) {
+              const pick = clsRows[pIdx % clsRows.length];
+              subjText = pick.subject || "-";
+              tchrText = pick.teacher || "-";
+            }
+          }
+
+          const savedRemarkVal = (record.remarks && record.remarks[pIdx]) ? record.remarks[pIdx] : "";
+          const pNo = tItem.label ? tItem.label : (pIdx + 1);
+
+          rowsHtml +=
+            '<tr>' +
+              '<td class="num" style="text-align:center; font-weight:700; width:56px;">' + escHtml(pNo) + '</td>' +
+              '<td class="num" style="text-align:center; white-space:nowrap; width:125px;">' + escHtml(tItem.time) + '</td>' +
+              '<td style="font-weight:700; text-align:center; width:155px;">' + escHtml(subjText) + '</td>' +
+              '<td style="font-weight:600; text-align:center; width:155px;">' + escHtml(tchrText) + '</td>' +
+              '<td>' +
+                '<input type="text" class="logbook-remark-input" data-pidx="' + pIdx + '" value="' + escHtml(savedRemarkVal) + '" placeholder="આચાર્યના સૂચનો / નિરીક્ષણ અહીં લખો..." oninput="onLogbookPeriodRemarkInput(' + pIdx + ', this.value)">' +
+              '</td>' +
+            '</tr>';
+        }
+      });
+
+      const presetChipsHtml = LOGBOOK_PRESET_REMARKS.map(txt =>
+        '<button type="button" class="preset-chip no-print" onclick="applyPresetRemarkToAll(\'' + escHtml(txt) + '\')">+ ' + escHtml(txt) + '</button>'
+      ).join('');
+
+      out.innerHTML =
+        '<div id="logbookPrintCard" class="logbook-card" style="border-color:' + tc.BORDER_CLR + ';">' +
+          '<div class="logbook-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + ';">' +
+            '<div style="font-size:18px; font-weight:700;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+            '<div style="font-size:13px; opacity:0.92; margin-top:2px;">શાળાનું નામ: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • DISE: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + '</div>' +
+          '</div>' +
+
+          '<div class="logbook-meta-grid" style="border-color:' + tc.BORDER_CLR + ';">' +
+            '<div class="logbook-meta-cell"><strong>🏫 ધોરણ / વર્ગ:</strong> ' + escHtml(clsName) + ' (' + escHtml(sk === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી') + ')</div>' +
+            '<div class="logbook-meta-cell"><strong>👨‍🏫 વર્ગશિક્ષક:</strong> ' + escHtml(ctName || 'નિર્ધારિત નથી') + '</div>' +
+            '<div class="logbook-meta-cell"><strong>📅 તારીખ:</strong> <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span></div>' +
+            '<div class="logbook-meta-cell"><strong>🗓️ વાર:</strong> ' + escHtml(logbookDaySel) + '</div>' +
+          '</div>' +
+
+          '<div class="no-print" style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+            '<span style="font-size:12px; font-weight:700; color:#334155;">⚡ ઝડપી સૂચન ઉમેરો:</span>' +
+            presetChipsHtml +
+          '</div>' +
+
+          '<div class="table-scroll">' +
+            '<table class="logbook-table" style="border-color:' + tc.BORDER_CLR + ';">' +
+              '<thead>' +
+                '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
+                  '<th style="width:56px;">તાસ</th>' +
+                  '<th style="width:125px;">સમય</th>' +
+                  '<th style="width:155px;">વિષય</th>' +
+                  '<th style="width:155px;">શિક્ષકનું નામ</th>' +
+                  '<th>આચાર્યના નિરીક્ષણ અને સૂચનો</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>' + rowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+
+          '<div style="margin-top:12px;">' +
+            '<label class="field-label">📝 આચાર્યનો એકંદર અભિપ્રાય / વિશેષ સૂચન:</label>' +
+            '<textarea id="lbOverallRemark" rows="2" placeholder="વર્ગના એકંદર શિક્ષણ કાર્ય, સ્વચ્છતા અને શિસ્ત અંગેનો અભિપ્રાય લખો..." oninput="onLogbookOverallRemarkInput(this.value)">' + escHtml(record.overallRemark || '') + '</textarea>' +
+          '</div>' +
+
+          '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:46px;">' +
+            '<span>વર્ગશિક્ષકની સહી</span>' +
+            '<span>આચાર્યની સહી</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function onLogbookClassChange(val) {
+      logbookClassSel = val;
+      renderLogbookView();
+    }
+
+    function onLogbookDateChange(isoDate) {
+      logbookDateSel = isoDate || getTodayIsoDate();
+      logbookDaySel = getGujaratiDayFromIso(logbookDateSel);
+      renderLogbookView();
+    }
+
+    function onLogbookDayChange(dayVal) {
+      logbookDaySel = dayVal;
+      renderLogbookView();
+    }
+
+    function onLogbookPeriodRemarkInput(pIdx, val) {
+      const rec = getCurrentLogbookRecord();
+      if (!rec.remarks) rec.remarks = {};
+      rec.remarks[pIdx] = val;
+    }
+
+    function onLogbookOverallRemarkInput(val) {
+      const rec = getCurrentLogbookRecord();
+      rec.overallRemark = val;
+    }
+
+    function applyPresetRemarkToAll(presetText) {
+      const rec = getCurrentLogbookRecord();
+      if (!rec.remarks) rec.remarks = {};
+      const inputs = document.querySelectorAll('.logbook-remark-input');
+      inputs.forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-pidx'), 10);
+        if (!inp.value.trim()) {
+          inp.value = presetText;
+          rec.remarks[idx] = presetText;
+        }
+      });
+      showToast("✅ ખાલી તાસમાં સૂચન ભરાઈ ગયું! જરૂર મુજબ ફેરફાર કરી શકો છો.", 3000);
+    }
+
+    function saveCurrentLogbookEntry() {
+      const rec = getCurrentLogbookRecord();
+      rec.date = logbookDateSel;
+      rec.day = logbookDaySel;
+      rec.classCombo = logbookClassSel;
+      const ovEl = document.getElementById('lbOverallRemark');
+      if (ovEl) rec.overallRemark = ovEl.value;
+      savedLogbooks[getLogbookKey()] = rec;
+      syncAllToCloud("📓 " + formatDdMmYyyy(logbookDateSel) + " ની આચાર્ય લોગબુક સેવ થઈ ગઈ!");
+    }
+
+    function buildLogbookPrintableHtml() {
+      const parts = (logbookClassSel || "morning||").split('||');
+      const sk = parts[0] || 'morning';
+      const clsName = parts[1] || '';
+      const sh = appData.shifts[sk];
+      const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
+      const isSat = (logbookDaySel === 'શનિવાર');
+      const timingsList = isSat ? (sh.satTimings || []) : (sh.mfTimings || []);
+      const ctName = getClassTeacherForCombo(sk, clsName);
+      const record = getCurrentLogbookRecord();
+
+      let pCounter = 0;
+      let trs = "";
+      timingsList.forEach(tItem => {
+        if (tItem.type === 'રિશેષ') {
+          trs += '<tr style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; font-weight:700;">' +
+            '<td class="num">◙</td><td class="num">' + escHtml(tItem.time) + '</td><td colspan="3">' + escHtml(tItem.label || 'રિશેષ') + '</td></tr>';
+        } else {
+          const pIdx = pCounter++;
+          let subjText = "-";
+          let tchrText = "-";
+          if (generatedState && generatedState.shiftResults && generatedState.shiftResults[sk] &&
+              generatedState.shiftResults[sk].scheduleGrid &&
+              generatedState.shiftResults[sk].scheduleGrid[clsName] &&
+              generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel]) {
+            const slotObj = generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel][pIdx];
+            if (slotObj) { subjText = slotObj.s || "-"; tchrText = slotObj.t || "-"; }
+          } else if (sh && Array.isArray(sh.rows)) {
+            const clsRows = sh.rows.filter(r => (r.cls || '').trim() === clsName);
+            if (clsRows.length > 0) {
+              const pick = clsRows[pIdx % clsRows.length];
+              subjText = pick.subject || "-"; tchrText = pick.teacher || "-";
+            }
+          }
+          const rmk = (record.remarks && record.remarks[pIdx]) ? record.remarks[pIdx] : "";
+          const pNo = tItem.label ? tItem.label : (pIdx + 1);
+          trs += '<tr>' +
+            '<td class="num" style="font-weight:700; text-align:center;">' + escHtml(pNo) + '</td>' +
+            '<td class="num" style="text-align:center; white-space:nowrap;">' + escHtml(tItem.time) + '</td>' +
+            '<td style="font-weight:700; text-align:center;">' + escHtml(subjText) + '</td>' +
+            '<td style="font-weight:600; text-align:center;">' + escHtml(tchrText) + '</td>' +
+            '<td style="text-align:left; padding:6px 8px;">' + escHtml(rmk) + '</td>' +
+          '</tr>';
+        }
+      });
+
+      const overallTxt = (document.getElementById('lbOverallRemark')?.value ?? record.overallRemark ?? "");
+
+      return '<div class="tt-page-card logbook-portrait-card" style="border:2px solid ' + tc.BORDER_CLR + '; border-radius:8px; padding:12px;">' +
+        '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:10px; font-weight:700; font-size:17px; text-align:center; border-radius:6px 6px 0 0;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+        '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:6px 10px; font-size:13px; font-weight:700; display:flex; justify-content:space-between; border:1px solid ' + tc.BORDER_CLR + ';">' +
+          '<span>શાળા:- ' + escHtml(appData.schoolName || '') + '</span>' +
+          (currentSession ? '<span>DISE: <span class="num">' + escHtml(currentSession.dise) + '</span></span>' : '') +
+        '</div>' +
+        '<div style="display:grid; grid-template-columns:1fr 1fr; border:1px solid ' + tc.BORDER_CLR + '; border-top:none; background:#F8FAFC; font-size:13px;">' +
+          '<div style="padding:6px 10px; border-right:1px solid ' + tc.BORDER_CLR + '; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>ધોરણ / વર્ગ:</strong> ' + escHtml(clsName) + ' (' + escHtml(sk === 'morning' ? 'સવાર' : 'બપોર') + ')</div>' +
+          '<div style="padding:6px 10px; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>વર્ગશિક્ષક:</strong> ' + escHtml(ctName || '-') + '</div>' +
+          '<div style="padding:6px 10px; border-right:1px solid ' + tc.BORDER_CLR + ';"><strong>તારીખ:</strong> <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span></div>' +
+          '<div style="padding:6px 10px;"><strong>વાર:</strong> ' + escHtml(logbookDaySel) + '</div>' +
+        '</div>' +
+        '<table class="audit-table" style="width:100%; border-collapse:collapse; border:2px solid ' + tc.BORDER_CLR + '; margin-top:10px; font-size:12px;">' +
+          '<thead><tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
+            '<th style="width:48px; border:1px solid ' + tc.BORDER_CLR + ';">તાસ</th>' +
+            '<th style="width:110px; border:1px solid ' + tc.BORDER_CLR + ';">સમય</th>' +
+            '<th style="width:130px; border:1px solid ' + tc.BORDER_CLR + ';">વિષય</th>' +
+            '<th style="width:130px; border:1px solid ' + tc.BORDER_CLR + ';">શિક્ષક</th>' +
+            '<th style="border:1px solid ' + tc.BORDER_CLR + ';">આચાર્યના સૂચનો / નિરીક્ષણ</th>' +
+          '</tr></thead>' +
+          '<tbody>' + trs + '</tbody>' +
+        '</table>' +
+        '<div style="margin-top:10px; border:1.5px solid ' + tc.BORDER_CLR + '; border-radius:6px; padding:8px 10px; background:#F8FAFC; min-height:56px; font-size:12.5px;">' +
+          '<strong>આચાર્યનો એકંદર અભિપ્રાય:</strong> ' + escHtml(overallTxt) +
+        '</div>' +
+        '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:46px;">' +
+          '<span>વર્ગશિક્ષકની સહી</span>' +
+          '<span>આચાર્યની સહી</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function printLogbookPortrait() {
+      const htmlContent = buildLogbookPrintableHtml();
+      openPrintWindowWithHtml(htmlContent, 'portrait', 'આચાર્ય લોગબુક - ' + (appData.schoolName || ''));
+    }
+  </script>
+<!-- SCRIPT BLOCK 2: AI ENGINE (DUAL-SHIFT 1-CLICK), 2-PAGE VERIFY REPORT & 1-SEC EXCEL -->
+  <script>
+    const EXP_TABLE_SIZE = 16384;
+    const expTableInt = new Int32Array(EXP_TABLE_SIZE);
+    for (let i = 0; i < EXP_TABLE_SIZE; i++) {
+      expTableInt[i] = (Math.exp(-i / 1000.0) * 1073741824) | 0;
+    }
+
+    function setProgress(pct, title, sub) {
+      document.getElementById('progressBar').style.width = pct + "%";
+      document.getElementById('progressPct').textContent = pct + "%";
+      if (title) document.getElementById('progressTitle').textContent = title;
+      if (sub) document.getElementById('progressSub').textContent = sub;
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    async function startGeneration() {
+      const activeShifts = [];
+      ['morning', 'afternoon'].forEach(sk => {
+        const sh = appData.shifts[sk];
+        if (sh && Array.isArray(sh.rows) && sh.rows.length > 0) {
+          sh.enabled = true;
+          activeShifts.push(sk);
+        }
+      });
+
+      if (activeShifts.length === 0) {
+        showToast("⚠️ કોઈ પાળીમાં ધોરણ/વિષયનો ડેટા નથી!");
+        return;
+      }
+
+      if (typeof renderSetupUI === 'function') renderSetupUI();
+
+      const overlay = document.getElementById('progressOverlay');
+      overlay.classList.add('show');
+      setProgress(2, "તૈયારી ચાલુ છે...", "ડેટાનું વિશ્લેષણ થઈ રહ્યું છે");
+      await sleep(30);
+
+      try {
+        const shiftResults = {};
+        const allTeachers = new Set();
+        const teacherShiftMap = {};
+        let totalClashesFound = 0;
+
+        for (let si = 0; si < activeShifts.length; si++) {
+          const sk = activeShifts[si];
+          const label = sk === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી';
+          const sh = appData.shifts[sk];
+
+          const res = await solveShiftAsync(sh, label, (pct) => {
+            const overall = Math.round(((si + pct / 100) / activeShifts.length) * 100);
+            setProgress(overall, '⚡ ' + label + ': AI ગણતરી ચાલુ છે...', 'ક્લેશ-ફ્રી ગોઠવણ (' + pct + '%)');
+          });
+
+          if (res) {
+            shiftResults[sk] = res;
+            totalClashesFound += res.shiftClashes;
+            res.teachers.forEach(t => {
+              allTeachers.add(t);
+              if (!teacherShiftMap[t]) teacherShiftMap[t] = [];
+              teacherShiftMap[t].push(sk);
+            });
+          }
+        }
+
+        generatedState = {
+          shiftKeys: activeShifts,
+          shiftResults: shiftResults,
+          allTeachers: Array.from(allTeachers),
+          teacherShiftMap: teacherShiftMap,
+          totalClashesFound: totalClashesFound
+        };
+        currentVersionId = "";
+        renderSavedVersionsBar();
+
+        filterClassVal = "ALL";
+        filterTeacherVal = "ALL";
+        renderAllGeneratedViews();
+
+        overlay.classList.remove('show');
+        switchTab('class');
+
+        const shiftInfoTxt = activeShifts.length === 2 ? "સવાર + બપોર બંને પાળીનું " : "";
+        if (totalClashesFound > 0) {
+          showToast('⚠️ ' + shiftInfoTxt + 'સમયપત્રક તૈયાર છે (કુલ ' + totalClashesFound + ' ક્લેશ) — ઉપર "📌 આ સમયપત્રક સેવ કરો" દબાવો.', 5500);
+        } else {
+          showToast('✅ ' + shiftInfoTxt + '૧૦૦% ક્લેશ-ફ્રી સમયપત્રક તૈયાર છે! સાચવવા માટે "📌 આ સમયપત્રક સેવ કરો" દબાવો.', 5000);
+        }
+      } catch (err) {
+        overlay.classList.remove('show');
+        alert("ભૂલ આવી ગઈ: " + err.message);
+      }
+    }
+
+    async function solveShiftAsync(sh, shiftLabel, onProgress) {
+      const mfTimes = [], satTimes = [], mfPeriodTimes = [], satPeriodTimes = [];
+      let mfPeriodCount = 0, satPeriodCount = 0;
+
+      sh.mfTimings.forEach(t => {
+        if (t.type === "તાસ") {
+          mfTimes.push({ p: t.label, time: t.time, type: 'period', idx: mfPeriodCount });
+          mfPeriodTimes.push(t.time);
+          mfPeriodCount++;
+        } else if (t.type === "રિશેષ") {
+          mfTimes.push({ p: '◙', time: t.time, type: 'recess', label: t.label });
+        }
+      });
+
+      sh.satTimings.forEach(t => {
+        if (t.type === "તાસ") {
+          satTimes.push({ p: t.label, time: t.time, type: 'period', idx: satPeriodCount });
+          satPeriodTimes.push(t.time);
+          satPeriodCount++;
+        } else if (t.type === "રિશેષ") {
+          satTimes.push({ p: '◙', time: t.time, type: 'recess', label: t.label });
+        }
+      });
+
+      const totalPeriodsPerClass = (mfPeriodCount * 5) + satPeriodCount;
+      const validRows = sh.rows.filter(r => (r.cls || "").trim() && (r.subject || "").trim() && (r.teacher || "").trim() && (parseInt(r.periods, 10) || 0) > 0);
+      if (totalPeriodsPerClass <= 0 || validRows.length === 0) return null;
+
+      const classesSet = new Set(), teachersSet = new Set(), subjectsSet = new Set(), classTeacherMap = {};
+      validRows.forEach(r => {
+        const c = r.cls.trim(), s = r.subject.trim(), t = r.teacher.trim();
+        classesSet.add(c); subjectsSet.add(s); teachersSet.add(t);
+        if (r.isCT === "હા") classTeacherMap[c] = t;
+      });
+
+      const classes = Array.from(classesSet), teachers = Array.from(teachersSet), subjects = Array.from(subjectsSet);
+      const dayStart = [], dayLen = [mfPeriodCount, mfPeriodCount, mfPeriodCount, mfPeriodCount, mfPeriodCount, satPeriodCount];
+      let curStart = 0;
+      for (let d = 0; d < 6; d++) { dayStart[d] = curStart; curStart += dayLen[d]; }
+
+      const teacherTotalsSetup = {};
+      teachers.forEach(t => teacherTotalsSetup[t] = 0);
+      validRows.forEach(r => { teacherTotalsSetup[r.teacher.trim()] += parseInt(r.periods, 10); });
+
+      const C = classes.length, T = teachers.length, S = subjects.length;
+      const tNames = [""].concat(teachers), sNames = [""].concat(subjects);
+      const tMap = {}, sMap = {};
+      teachers.forEach((t, i) => tMap[t] = i + 1);
+      subjects.forEach((s, i) => sMap[s] = i + 1);
+
+      const classTeacher = new Int32Array(C);
+      for (let c = 0; c < C; c++) classTeacher[c] = classTeacherMap[classes[c]] ? tMap[classTeacherMap[classes[c]]] : -1;
+
+      const blocks = [];
+      const baseSch = new Int32Array(C * totalPeriodsPerClass).fill(-1);
+      const targetPairs = new Int32Array(C * (S + 1));
+      const reqCount = new Int32Array(C * (S + 1));
+      const maxCtFirstReq = new Int32Array(C);
+      const isLightArr = new Int32Array(S + 1);
+      const isConsecArr = new Int32Array(C * (S + 1));
+      const ctHasPairArr = new Int32Array(C);
+
+      for (let s = 1; s <= S; s++) {
+        const low = sNames[s].toLowerCase();
+        for (let k = 0; k < LIGHT_KEYWORDS.length; k++) {
+          if (low.indexOf(LIGHT_KEYWORDS[k]) !== -1) { isLightArr[s] = 1; break; }
+        }
+      }
+
+      const validPairs = [];
+      for (let d = 0; d < 6; d++) {
+        for (let pi = 0; pi < dayLen[d] - 1; pi += 2) validPairs.push(dayStart[d] + pi);
+      }
+
+      let bCounter = 0;
+      for (let c = 0; c < C; c++) {
+        const clsName = classes[c], doubleTokens = [], singleTokens = [];
+        let ctTotalBlocks = 0, ct = classTeacher[c];
+
+        validRows.forEach(r => {
+          if (r.cls.trim() === clsName) {
+            const sId = sMap[r.subject.trim()], tId = tMap[r.teacher.trim()], periods = parseInt(r.periods, 10), isConsec = (r.consec === "હા");
+            if (isConsec) isConsecArr[c * (S + 1) + sId] = 1;
+            reqCount[c * (S + 1) + sId] += periods;
+            if (tId === ct) { ctTotalBlocks += periods; if (isConsec) ctHasPairArr[c] = 1; }
+            if (isConsec) {
+              const dCount = (periods / 2) | 0, sCount = periods % 2;
+              for (let k = 0; k < dCount; k++) doubleTokens.push({ s: sId, t: tId });
+              for (let k = 0; k < sCount; k++) singleTokens.push({ s: sId, t: tId });
+            } else {
+              for (let k = 0; k < periods; k++) singleTokens.push({ s: sId, t: tId });
+            }
+          }
+        });
+
+        if (ct !== -1) maxCtFirstReq[c] = Math.min(ctHasPairArr[c] === 1 ? 12 : 6, ctTotalBlocks);
+        for (let s = 1; s <= S; s++) targetPairs[c * (S + 1) + s] = (reqCount[c * (S + 1) + s] / 2) | 0;
+
+        const classArr = new Int32Array(totalPeriodsPerClass).fill(-1);
+        let slotIdx = 0;
+        for (let k = 0; k < doubleTokens.length; k++) {
+          if (slotIdx < validPairs.length) {
+            const pStart = validPairs[slotIdx++];
+            blocks.push({ s: doubleTokens[k].s, t: doubleTokens[k].t }); classArr[pStart] = bCounter++;
+            blocks.push({ s: doubleTokens[k].s, t: doubleTokens[k].t }); classArr[pStart + 1] = bCounter++;
+          } else {
+            singleTokens.push(doubleTokens[k], doubleTokens[k]);
+          }
+        }
+        const emptySpots = [];
+        for (let p = 0; p < totalPeriodsPerClass; p++) if (classArr[p] === -1) emptySpots.push(p);
+        for (let k = 0; k < singleTokens.length && k < emptySpots.length; k++) {
+          blocks.push({ s: singleTokens[k].s, t: singleTokens[k].t });
+          classArr[emptySpots[k]] = bCounter++;
+        }
+        for (let p = 0; p < totalPeriodsPerClass; p++) baseSch[c * totalPeriodsPerClass + p] = classArr[p];
+      }
+
+      const packedBase = new Int32Array(C * totalPeriodsPerClass);
+      for (let i = 0; i < packedBase.length; i++) {
+        const bid = baseSch[i];
+        packedBase[i] = bid >= 0 ? ((blocks[bid].t << 16) | blocks[bid].s) : 0;
+      }
+
+      const dayValidPairsFlat = new Int32Array(totalPeriodsPerClass);
+      const dayValidPairsCount = new Int32Array(6);
+      const dayValidPairsOffset = new Int32Array(6);
+      let flatIdx = 0;
+      for (let d = 0; d < 6; d++) {
+        dayValidPairsOffset[d] = flatIdx;
+        let count = 0;
+        for (let pi = 0; pi < dayLen[d] - 1; pi += 2) { dayValidPairsFlat[flatIdx++] = dayStart[d] + pi; count++; }
+        dayValidPairsCount[d] = count;
+      }
+      const dayCheckLen32 = new Int32Array(6), dayStart32 = new Int32Array(dayStart), dayLen32 = new Int32Array(dayLen), validPairs32 = new Int32Array(validPairs);
+      for (let d = 0; d < 6; d++) dayCheckLen32[d] = Math.min(6, dayLen[d]);
+
+      const _C = C, _totalP = totalPeriodsPerClass, _T = T, _S = S, _S_PLUS_1 = S + 1, _T_PLUS_1 = T + 1, _valPairLen = validPairs32.length;
+      const effortEl = document.getElementById('aiEffortMode');
+      const effortMode = effortEl ? effortEl.value : 'medium';
+      const EFFORT_MAP = {
+        fast:   { epochs: 30, iters: 500000 },
+        medium: { epochs: 40, iters: 800000 },
+        ultra:  { epochs: 60, iters: 1000000 }
+      };
+      const chosenEffort = EFFORT_MAP[effortMode] || EFFORT_MAP.medium;
+      const TOTAL_EPOCHS = chosenEffort.epochs;
+      const ITERS_PER_EPOCH = chosenEffort.iters;
+
+      let GLOBAL_BEST_COST = Infinity;
+      const GLOBAL_BEST_SCH = new Int32Array(_C * _totalP);
+      const classCosts = new Int32Array(_C);
+      const pTeacherCount = new Int32Array(_totalP * _T_PLUS_1);
+      const _sCountDay = new Int32Array(_S_PLUS_1);
+      const _actualPairsCount = new Int32Array(_S_PLUS_1);
+
+      function computeClassCost(sch, c) {
+        let cost = 0;
+        const cOffset = c * _totalP, cOffsetS = c * _S_PLUS_1, ct = classTeacher[c], ctHasP = ctHasPairArr[c];
+        let ctFirstCount = 0;
+
+        for (let d = 0; d < 6; d++) {
+          const len = dayLen32[d], dayOffset = cOffset + dayStart32[d];
+          for (let i = 0; i < len; i++) {
+            const bPacked = sch[dayOffset + i], s = bPacked & 0xFFFF, t = bPacked >>> 16;
+            if (s > 0) {
+              _sCountDay[s]++;
+              if (_sCountDay[s] > 2) cost += 8800000 * (_sCountDay[s] - 2);
+              if (d !== 5 && isLightArr[s] === 1) {
+                if (i < len - 4) cost += (8400000 + 10000 * (len - 4 - i));
+                else if (i < len - 2) cost += 10000;
+              }
+            }
+            if (ct !== -1 && t === ct) {
+              if (ctHasP === 1) { if (i < 2) ctFirstCount++; else cost += (9200000 + 10000 * i); }
+              else { if (i === 0) ctFirstCount++; else cost += (9200000 + 10000 * i); }
+            }
+          }
+          for (let i = 0; i < len; i++) { const s = sch[dayOffset + i] & 0xFFFF; if (s > 0) _sCountDay[s] = 0; }
+          const vpo = dayValidPairsOffset[d], vpc = dayValidPairsCount[d];
+          for (let vp = 0; vp < vpc; vp++) {
+            const p1 = dayValidPairsFlat[vpo + vp], s1 = sch[cOffset + p1] & 0xFFFF;
+            if (s1 > 0 && s1 === (sch[cOffset + p1 + 1] & 0xFFFF)) _actualPairsCount[s1]++;
+          }
+        }
+        const monStart = cOffset + dayStart32[0];
+        for (let d = 1; d < 5; d++) {
+          const dStartOffset = cOffset + dayStart32[d], checkLen = dayCheckLen32[d];
+          for (let i = 0; i < checkLen; i++) {
+            if ((sch[monStart + i] & 0xFFFF) !== (sch[dStartOffset + i] & 0xFFFF)) cost += 10000;
+          }
+        }
+        if (ct !== -1) {
+          const missing = maxCtFirstReq[c] - ctFirstCount;
+          if (missing > 0) cost += 9200000 * missing;
+        }
+        for (let s = 1; s <= _S; s++) {
+          if (isConsecArr[cOffsetS + s] === 1) {
+            const target = targetPairs[cOffsetS + s], actual = _actualPairsCount[s];
+            if (actual < target) cost += (target - actual) * 9600000;
+          } else if (_actualPairsCount[s] > 0) {
+            cost += _actualPairsCount[s] * 10000;
+          }
+          _actualPairsCount[s] = 0;
+        }
+        return cost;
+      }
+
+      let _seed = (Date.now() & 0xFFFFFFFF) >>> 0;
+      if (_seed === 0) _seed = 123456789;
+
+      for (let epoch = 1; epoch <= TOTAL_EPOCHS; epoch++) {
+        onProgress(Math.round((epoch / TOTAL_EPOCHS) * 100));
+        await sleep(5);
+
+        const currentSch = new Int32Array(epoch === 1 || GLOBAL_BEST_COST === Infinity ? packedBase : GLOBAL_BEST_SCH);
+        for (let scramble = 0; scramble < (epoch === 1 ? 10000 : 200); scramble++) {
+          _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+          const rc = ((_seed >>> 0) % _C) | 0;
+          if (epoch === 1 && ((_seed >>> 16) & 3) !== 0 && _valPairLen > 1) {
+            _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+            const r2 = _seed >>> 0;
+            const s1_sc = validPairs32[(r2 & 0xFFFF) % _valPairLen], s2_sc = validPairs32[(r2 >>> 16) % _valPairLen];
+            const tmp1 = currentSch[rc * _totalP + s1_sc], tmp2 = currentSch[rc * _totalP + s1_sc + 1];
+            currentSch[rc * _totalP + s1_sc] = currentSch[rc * _totalP + s2_sc];
+            currentSch[rc * _totalP + s1_sc + 1] = currentSch[rc * _totalP + s2_sc + 1];
+            currentSch[rc * _totalP + s2_sc] = tmp1;
+            currentSch[rc * _totalP + s2_sc + 1] = tmp2;
+          } else {
+            _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+            const r2 = _seed >>> 0, rp1 = (r2 & 0xFFFF) % _totalP, rp2 = (r2 >>> 16) % _totalP;
+            const tmpSc = currentSch[rc * _totalP + rp1];
+            currentSch[rc * _totalP + rp1] = currentSch[rc * _totalP + rp2];
+            currentSch[rc * _totalP + rp2] = tmpSc;
+          }
+        }
+
+        let currentCost = 0;
+        for (let c = 0; c < _C; c++) { classCosts[c] = computeClassCost(currentSch, c); currentCost += classCosts[c]; }
+        pTeacherCount.fill(0);
+        let totalClashCost = 0;
+        for (let p = 0; p < _totalP; p++) {
+          for (let c = 0; c < _C; c++) {
+            const t = currentSch[c * _totalP + p] >>> 16;
+            if (t > 0) {
+              const idx = p * _T_PLUS_1 + t;
+              pTeacherCount[idx]++;
+              if (pTeacherCount[idx] > 1) totalClashCost += 10000000;
+            }
+          }
+        }
+        currentCost += totalClashCost;
+
+        let epochBestCost = currentCost;
+        const epochBestSch = new Int32Array(currentSch);
+        const tempBase = 10000000.0 / epoch;
+        let temp = tempBase * 2.0, invTemp = 1.0 / temp, stagnationCounter = 0;
+
+        for (let iter = 0; iter < ITERS_PER_EPOCH; iter++) {
+          if (currentCost === 0) break;
+          if ((iter & 127) === 0) {
+            temp *= 0.9991; invTemp = 1.0 / temp;
+            if (iter > 0 && (iter % 150000) === 0) { temp = tempBase; invTemp = 1.0 / temp; }
+          }
+
+          _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+          const r1 = _seed >>> 0, cx = (r1 % _C) | 0, cxOffset = cx * _totalP;
+          let p1 = -1, p2 = -1, isDoubleSwap = false;
+
+          if (((r1 >>> 16) & 3) === 0 && _valPairLen > 1) {
+            _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+            const r2 = _seed >>> 0;
+            const slot1 = validPairs32[(r2 & 0xFFFF) % _valPairLen], slot2 = validPairs32[(r2 >>> 16) % _valPairLen];
+            if (slot1 !== slot2) { p1 = slot1; p2 = slot2; isDoubleSwap = true; } else continue;
+          } else {
+            _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+            const r2 = _seed >>> 0;
+            let d_rand = (r2 & 7); if (d_rand > 5) d_rand -= 6;
+            const st = dayStart32[d_rand], ln = dayLen32[d_rand];
+            _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+            const r3 = _seed >>> 0;
+            if (ln > 1 && ((r1 >>> 18) & 1) === 0) { p1 = st + ((r3 & 0xFFFF) % ln); p2 = st + ((r3 >>> 16) % ln); }
+            else { p1 = (r3 & 0xFFFF) % _totalP; p2 = (r3 >>> 16) % _totalP; }
+          }
+
+          if (p1 === p2) continue;
+          const idx1 = cxOffset + p1, idx2 = cxOffset + p2;
+          const b1 = currentSch[idx1], b2 = currentSch[idx2];
+          const t1 = b1 >>> 16, s1_val = b1 & 0xFFFF, t2 = b2 >>> 16, s2_val = b2 & 0xFFFF;
+          const ct = classTeacher[cx];
+          let skipClassCost = false;
+          let b3 = 0, b4 = 0, t3 = 0, t4 = 0, p1n = p1 + 1, p2n = p2 + 1;
+
+          if (!isDoubleSwap) {
+            if (s1_val === s2_val) { if (t1 === t2) continue; if (t1 !== ct && t2 !== ct) skipClassCost = true; }
+          } else {
+            b3 = currentSch[idx1 + 1]; b4 = currentSch[idx2 + 1];
+            t3 = b3 >>> 16; t4 = b4 >>> 16;
+            const s3_val = b3 & 0xFFFF, s4_val = b4 & 0xFFFF;
+            if (s1_val === s2_val && s3_val === s4_val) {
+              if (t1 === t2 && t3 === t4) continue;
+              if (t1 !== ct && t2 !== ct && t3 !== ct && t4 !== ct) skipClassCost = true;
+            }
+          }
+
+          let clashDelta = 0;
+          if (t1 !== t2) {
+            if (t1 > 0) {
+              const a = p1 * _T_PLUS_1 + t1, b = p2 * _T_PLUS_1 + t1;
+              if (pTeacherCount[a] > 1) clashDelta -= 10000000;
+              pTeacherCount[a]--; pTeacherCount[b]++;
+              if (pTeacherCount[b] > 1) clashDelta += 10000000;
+            }
+            if (t2 > 0) {
+              const a = p2 * _T_PLUS_1 + t2, b = p1 * _T_PLUS_1 + t2;
+              if (pTeacherCount[a] > 1) clashDelta -= 10000000;
+              pTeacherCount[a]--; pTeacherCount[b]++;
+              if (pTeacherCount[b] > 1) clashDelta += 10000000;
+            }
+          }
+          if (isDoubleSwap) {
+            if (t3 !== t4) {
+              if (t3 > 0) {
+                const a = p1n * _T_PLUS_1 + t3, b = p2n * _T_PLUS_1 + t3;
+                if (pTeacherCount[a] > 1) clashDelta -= 10000000;
+                pTeacherCount[a]--; pTeacherCount[b]++;
+                if (pTeacherCount[b] > 1) clashDelta += 10000000;
+              }
+              if (t4 > 0) {
+                const a = p2n * _T_PLUS_1 + t4, b = p1n * _T_PLUS_1 + t4;
+                if (pTeacherCount[a] > 1) clashDelta -= 10000000;
+                pTeacherCount[a]--; pTeacherCount[b]++;
+                if (pTeacherCount[b] > 1) clashDelta += 10000000;
+              }
+            }
+            currentSch[idx1 + 1] = b4; currentSch[idx2 + 1] = b3;
+          }
+          currentSch[idx1] = b2; currentSch[idx2] = b1;
+
+          const newCxCost = skipClassCost ? classCosts[cx] : computeClassCost(currentSch, cx);
+          const newCost = currentCost - classCosts[cx] + newCxCost + clashDelta;
+          const delta = newCost - currentCost;
+          let accept = false;
+
+          if (delta <= 0) accept = true;
+          else if (delta < temp * 9.2) {
+            _seed ^= _seed << 13; _seed ^= _seed >>> 17; _seed ^= _seed << 5;
+            const expIdx = (delta * invTemp) | 0;
+            if (expIdx < EXP_TABLE_SIZE && expTableInt[expIdx] > (_seed >>> 2)) accept = true;
+          }
+
+          if (accept) {
+            currentCost = newCost; classCosts[cx] = newCxCost; totalClashCost += clashDelta;
+            if (currentCost < epochBestCost) { epochBestCost = currentCost; epochBestSch.set(currentSch); stagnationCounter = 0; }
+            else stagnationCounter++;
+          } else {
+            currentSch[idx1] = b1; currentSch[idx2] = b2;
+            if (isDoubleSwap) {
+              currentSch[idx1 + 1] = b3; currentSch[idx2 + 1] = b4;
+              if (t3 !== t4) {
+                if (t3 > 0) { pTeacherCount[p1n * _T_PLUS_1 + t3]++; pTeacherCount[p2n * _T_PLUS_1 + t3]--; }
+                if (t4 > 0) { pTeacherCount[p2n * _T_PLUS_1 + t4]++; pTeacherCount[p1n * _T_PLUS_1 + t4]--; }
+              }
+            }
+            if (t1 !== t2) {
+              if (t1 > 0) { pTeacherCount[p1 * _T_PLUS_1 + t1]++; pTeacherCount[p2 * _T_PLUS_1 + t1]--; }
+              if (t2 > 0) { pTeacherCount[p2 * _T_PLUS_1 + t2]++; pTeacherCount[p1 * _T_PLUS_1 + t2]--; }
+            }
+            stagnationCounter++;
+          }
+          if (stagnationCounter > 100000 && epochBestCost < 100000) break;
+        }
+        if (epochBestCost < GLOBAL_BEST_COST) { GLOBAL_BEST_COST = epochBestCost; GLOBAL_BEST_SCH.set(epochBestSch); }
+        if (GLOBAL_BEST_COST === 0) break;
+      }
+
+      const finalSch = GLOBAL_BEST_SCH;
+      const auditClassCtFirstMissing = new Int32Array(C), auditClassMax2Violations = new Int32Array(C), auditClassLightViolations = new Int32Array(C), auditClassTargetPairs = new Int32Array(C), auditClassActualPairs = new Int32Array(C);
+
+      let cOffset = 0;
+      for (let c = 0; c < C; c++) {
+        const cOffsetS = c * _S_PLUS_1, ct = classTeacher[c], ctHasP = ctHasPairArr[c];
+        let ctFirstCount = 0, classMax2Count = 0, classLightCount = 0, classTargetPairs = 0, classActualPairs = 0;
+        for (let d = 0; d < 6; d++) {
+          const start = dayStart32[d], len = dayLen32[d];
+          for (let pi = 0; pi < len; pi++) {
+            const bPacked = finalSch[cOffset + start + pi], s = bPacked & 0xFFFF, t = bPacked >>> 16;
+            if (s > 0) {
+              _sCountDay[s]++; if (_sCountDay[s] > 2) classMax2Count++;
+              if (d !== 5 && isLightArr[s] === 1 && pi < len - 4) classLightCount++;
+            }
+            if (ct !== -1 && t === ct) {
+              if (ctHasP === 1) { if (pi < 2) ctFirstCount++; }
+              else { if (pi === 0) ctFirstCount++; }
+            }
+          }
+          for (let pi = 0; pi < len; pi++) { const s = finalSch[cOffset + start + pi] & 0xFFFF; if (s > 0) _sCountDay[s] = 0; }
+          const vpo = dayValidPairsOffset[d], vpc = dayValidPairsCount[d];
+          for (let vp = 0; vp < vpc; vp++) {
+            const p1 = dayValidPairsFlat[vpo + vp], s1 = finalSch[cOffset + p1] & 0xFFFF;
+            if (s1 > 0 && s1 === (finalSch[cOffset + p1 + 1] & 0xFFFF)) _actualPairsCount[s1]++;
+          }
+        }
+        auditClassCtFirstMissing[c] = (ct !== -1 && maxCtFirstReq[c] > ctFirstCount) ? maxCtFirstReq[c] - ctFirstCount : 0;
+        for (let s = 1; s <= S; s++) {
+          if (isConsecArr[cOffsetS + s] === 1) { classTargetPairs += targetPairs[cOffsetS + s]; classActualPairs += _actualPairsCount[s]; }
+          _actualPairsCount[s] = 0;
+        }
+        auditClassMax2Violations[c] = classMax2Count;
+        auditClassLightViolations[c] = classLightCount;
+        auditClassTargetPairs[c] = classTargetPairs;
+        auditClassActualPairs[c] = classActualPairs;
+        cOffset += totalPeriodsPerClass;
+      }
+
+      const scheduleGrid = {};
+      classes.forEach((cName, cIdx) => {
+        scheduleGrid[cName] = {};
+        DAYS.forEach((dName, dIdx) => {
+          scheduleGrid[cName][dName] = new Array(dayLen[dIdx]).fill(null);
+          const start = dayStart32[dIdx];
+          for (let p = 0; p < dayLen[dIdx]; p++) {
+            const bPacked = finalSch[cIdx * totalPeriodsPerClass + start + p];
+            const s = bPacked & 0xFFFF, t = bPacked >>> 16;
+            scheduleGrid[cName][dName][p] = (s > 0 && t > 0) ? { s: sNames[s], t: tNames[t] } : null;
+          }
+        });
+      });
+
+      const realTeacherCounts = {}, subjectClassCounts = {}, teacherClashCount = {};
+      teachers.forEach(t => { realTeacherCounts[t] = 0; teacherClashCount[t] = 0; });
+      classes.forEach(c => {
+        DAYS.forEach((d, dIdx) => {
+          for (let p = 0; p < dayLen[dIdx]; p++) {
+            const match = scheduleGrid[c][d][p];
+            if (match) {
+              realTeacherCounts[match.t]++;
+              if (!subjectClassCounts[match.s]) {
+                subjectClassCounts[match.s] = { Total: 0 };
+                classes.forEach(cls => subjectClassCounts[match.s][cls] = 0);
+              }
+              subjectClassCounts[match.s][c]++;
+              subjectClassCounts[match.s].Total++;
+            }
+          }
+        });
+      });
+
+      const finalTeacherGrid = {};
+      teachers.forEach(t => {
+        finalTeacherGrid[t] = {};
+        DAYS.forEach((d, dIdx) => {
+          finalTeacherGrid[t][d] = Array.from({ length: dayLen[dIdx] }, () => []);
+        });
+      });
+
+      let shiftClashes = 0;
+      DAYS.forEach((d, dIdx) => {
+        for (let p = 0; p < dayLen[dIdx]; p++) {
+          classes.forEach(c => {
+            const match = scheduleGrid[c][d][p];
+            if (match) finalTeacherGrid[match.t][d][p].push({ s: match.s, c: c });
+          });
+          teachers.forEach(t => {
+            if (finalTeacherGrid[t][d][p].length > 1) {
+              const extra = finalTeacherGrid[t][d][p].length - 1;
+              teacherClashCount[t] += extra;
+              shiftClashes += extra;
+            }
+          });
+        }
+      });
+
+      return {
+        shiftLabel: shiftLabel, mfTimes: mfTimes, satTimes: satTimes, mfPeriodCount: mfPeriodCount,
+        satPeriodCount: satPeriodCount, mfPeriodTimes: mfPeriodTimes, satPeriodTimes: satPeriodTimes,
+        classes: classes, teachers: teachers, scheduleGrid: scheduleGrid, finalTeacherGrid: finalTeacherGrid,
+        realTeacherCounts: realTeacherCounts, teacherTotalsSetup: teacherTotalsSetup,
+        teacherClashCount: teacherClashCount, auditClassCtFirstMissing: Array.from(auditClassCtFirstMissing),
+        auditClassMax2Violations: Array.from(auditClassMax2Violations), auditClassLightViolations: Array.from(auditClassLightViolations),
+        auditClassTargetPairs: Array.from(auditClassTargetPairs), auditClassActualPairs: Array.from(auditClassActualPairs),
+        subjectClassCounts: subjectClassCounts, shiftClashes: shiftClashes
+      };
+    }
+
+    function renderEmptyOutputs() {
+      const html = '<div class="empty-state"><div style="font-size:42px; margin-bottom:8px;">📅</div><h3 style="margin:0 0 6px; color:#1E1B4B;">હજુ સમયપત્રક જનરેટ થયું નથી</h3><p style="margin:0 0 14px;">સેટઅપ ટેબમાં વિગત ભરો અને ઉપરનું <b>"⚡ સમયપત્રક જનરેટ કરો"</b> બટન દબાવો.</p><button class="btn btn-gen" onclick="startGeneration()">⚡ સમયપત્રક જનરેટ કરો</button></div>';
+      ['masterOutput', 'classOutput', 'teacherOutput', 'verifyOutput'].forEach(id => {
+        document.getElementById(id).innerHTML = html;
+      });
+    }
+
+    function renderAllGeneratedViews() {
+      if (!generatedState) return;
+      renderLiveControlBars();
+      renderMasterView();
+      renderClassView();
+      renderTeacherView();
+      renderVerifyView();
+      if (typeof renderLogbookView === 'function') renderLogbookView();
+    }
+
+    function renderLiveControlBars() {
+      const shifts = generatedState.shiftKeys;
+      const makeThemePickers = () => shifts.map(sk => {
+        const lbl = sk === 'morning' ? '☀️ સવાર થીમ:' : '🌤️ બપોર થીમ:';
+        const cur = appData.shifts[sk].themeKey || "Theme1";
+        const opts = Object.keys(THEMES)
+          .map(tk => '<option value="' + tk + '"' + (tk === cur ? ' selected' : '') + '>' + THEMES[tk].NAME + '</option>')
+          .join('');
+        return '<span style="font-weight:700; font-size:13px;">' + lbl + '</span><select style="width:auto; padding:5px 8px; font-size:13px;" onchange="quickChangeTheme(\'' + sk + '\', this.value)">' + opts + '</select>';
+      }).join('');
+
+      document.getElementById('masterLiveBar').style.display = 'flex';
+      document.getElementById('masterLiveBar').innerHTML = '<div class="live-control-group">' + makeThemePickers() + '</div><button class="btn btn-light btn-sm" onclick="switchTab(\'setup\')">🖼️ ફોટો / સુવિચાર બદલો</button>';
+
+      const allClasses = [];
+      shifts.forEach(sk => generatedState.shiftResults[sk].classes.forEach(c => allClasses.push({ sk: sk, c: c })));
+      document.getElementById('classLiveBar').style.display = 'flex';
+      document.getElementById('classLiveBar').innerHTML =
+        '<div class="live-control-group"><span style="font-weight:700; font-size:13px;">🔍 ધોરણ ફિલ્ટર:</span>' +
+        '<select style="width:auto; padding:5px 8px; font-size:13px;" onchange="filterClassVal=this.value; renderClassView();">' +
+        '<option value="ALL"' + (filterClassVal === 'ALL' ? ' selected' : '') + '>બધા જ ધોરણ (' + allClasses.length + ')</option>' +
+        allClasses.map(x => {
+          const v = x.sk + '||' + x.c;
+          return '<option value="' + escHtml(v) + '"' + (filterClassVal === v ? ' selected' : '') + '>' + escHtml(x.c) + ' (' + (x.sk === 'morning' ? 'સવાર' : 'બપોર') + ')</option>';
+        }).join('') + '</select>' + makeThemePickers() + '</div><button class="btn btn-light btn-sm" onclick="switchTab(\'setup\')">🖼️ ફોટો / સુવિચાર બદલો</button>';
+
+      document.getElementById('teacherLiveBar').style.display = 'flex';
+      document.getElementById('teacherLiveBar').innerHTML =
+        '<div class="live-control-group"><span style="font-weight:700; font-size:13px;">🔍 શિક્ષક ફિલ્ટર:</span>' +
+        '<select style="width:auto; padding:5px 8px; font-size:13px;" onchange="filterTeacherVal=this.value; renderTeacherView();">' +
+        '<option value="ALL"' + (filterTeacherVal === 'ALL' ? ' selected' : '') + '>બધા જ શિક્ષકો (' + generatedState.allTeachers.length + ')</option>' +
+        generatedState.allTeachers.map(t => '<option value="' + escHtml(t) + '"' + (filterTeacherVal === t ? ' selected' : '') + '>' + escHtml(t) + '</option>').join('') +
+        '</select>' + makeThemePickers() + '</div><button class="btn btn-light btn-sm" onclick="switchTab(\'setup\')">🖼️ ફોટો / સુવિચાર બદલો</button>';
+    }
+
+    function quickChangeTheme(shiftKey, themeKey) {
+      appData.shifts[shiftKey].themeKey = themeKey;
+      if (activeShiftKey === shiftKey) {
+        document.getElementById('shiftThemeSelect').value = themeKey;
+        renderThemeSwatches(themeKey);
+      }
+      renderAllGeneratedViews();
+      showToast("🎨 " + THEMES[themeKey].NAME + " લાઈવ અપડેટ થઈ ગઈ!");
+    }
+
+    function getShiftTheme(sk) { return THEMES[appData.shifts[sk]?.themeKey] || THEMES.Theme1; }
+
+    function renderMasterView() {
+      const out = document.getElementById('masterOutput');
+      let html = "";
+      generatedState.shiftKeys.forEach(sk => {
+        const res = generatedState.shiftResults[sk], tc = getShiftTheme(sk), maxP = Math.max(res.mfPeriodCount, res.satPeriodCount);
+        html += '<div class="tt-page-card"><table class="master-table" style="border-color:' + tc.BORDER_CLR + ';"><thead><tr><th colspan="10" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; font-size:16px; padding:10px; border-color:' + tc.BORDER_CLR + ';">શાળાનું નામ:- ' + escHtml(appData.schoolName) + ' (<span class="num">' + escHtml(appData.academicYear) + '</span>) — ' + res.shiftLabel + '</th></tr>' +
+          '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';"><th style="width:75px; border-color:' + tc.BORDER_CLR + ';">ધોરણ</th><th style="width:45px; border-color:' + tc.BORDER_CLR + ';">તાસ</th><th style="width:105px; border-color:' + tc.BORDER_CLR + ';">સોમ-શુક્ર સમય</th><th style="border-color:' + tc.BORDER_CLR + ';">સોમવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">મંગળવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">બુધવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">ગુરુવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">શુક્રવાર</th><th style="width:105px; border-color:' + tc.BORDER_CLR + ';">શનિવારનો સમય</th><th style="border-color:' + tc.BORDER_CLR + ';">શનિવાર</th></tr></thead><tbody>';
+
+        res.classes.forEach(cls => {
+          for (let p = 0; p < maxP; p++) {
+            const bg = (p % 2 === 1) ? tc.ALT_BG : tc.CARD_BG;
+            const bottomBdr = (p === maxP - 1) ? ('border-bottom: 2.5px solid ' + tc.BORDER_CLR + ';') : '';
+            html += '<tr style="background:' + bg + '; color:' + tc.CARD_TXT + ';">';
+            if (p === 0) html += '<td rowspan="' + maxP + '" style="background:' + tc.ALT_BG + '; color:' + tc.CARD_TXT + '; font-weight:700; font-size:14px; border-color:' + tc.BORDER_CLR + '; border-bottom:2.5px solid ' + tc.BORDER_CLR + ';">' + escHtml(cls) + '</td>';
+            html += '<td class="num" style="font-weight:700; color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + '; ' + bottomBdr + '">' + (p + 1) + '</td>';
+            html += '<td class="tt-time-cell" style="color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + '; ' + bottomBdr + '">' + (p < res.mfPeriodCount ? escHtml(res.mfPeriodTimes[p]) : '-') + '</td>';
+            ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર'].forEach(d => {
+              const m = (p < res.mfPeriodCount) ? res.scheduleGrid[cls][d][p] : null;
+              html += '<td style="font-weight:600; color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + '; ' + bottomBdr + '">' + (m ? escHtml(m.s) + '<span class="tt-period-sub">(' + escHtml(m.t) + ')</span>' : '-') + '</td>';
+            });
+            html += '<td class="tt-time-cell" style="color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + '; ' + bottomBdr + '">' + (p < res.satPeriodCount ? escHtml(res.satPeriodTimes[p]) : '-') + '</td>';
+            const satM = (p < res.satPeriodCount) ? res.scheduleGrid[cls]['શનિવાર'][p] : null;
+            html += '<td style="font-weight:600; color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + '; ' + bottomBdr + '">' + (satM ? escHtml(satM.s) + '<span class="tt-period-sub">(' + escHtml(satM.t) + ')</span>' : '-') + '</td></tr>';
+          }
+        });
+        html += '</tbody></table></div>';
+      });
+      out.innerHTML = html;
+    }
+
+    function renderClassView() {
+      const out = document.getElementById('classOutput');
+      let html = "";
+      generatedState.shiftKeys.forEach(sk => {
+        const res = generatedState.shiftResults[sk], tc = getShiftTheme(sk), shiftCfg = appData.shifts[sk];
+        res.classes.forEach(cls => {
+          if (filterClassVal !== "ALL" && filterClassVal !== (sk + "||" + cls)) return;
+          html += buildSingleCardHTML({
+            titlePre: "ધોરણ", entityName: cls, sigLeft: "વર્ગશિક્ષકની સહી",
+            mfTimes: res.mfTimes, satTimes: res.satTimes,
+            cellFn: (d, idx) => {
+              const m = res.scheduleGrid[cls][d][idx];
+              return m ? (escHtml(m.s) + '<span class="tt-period-sub">[' + escHtml(m.t) + ']</span>') : "";
+            },
+            tc: tc, shiftCfg: shiftCfg
+          });
+        });
+      });
+      out.innerHTML = html || '<div class="empty-state">કોઈ ધોરણ મળ્યું નથી.</div>';
+    }
+
+    function renderTeacherView() {
+      const out = document.getElementById('teacherOutput');
+      let html = "";
+      buildTeacherRenderEntries().forEach(item => {
+        if (filterTeacherVal !== "ALL" && filterTeacherVal !== item.teacher) return;
+        html += buildSingleCardHTML({
+          titlePre: "શિક્ષકનું નામ", entityName: item.teacher, sigLeft: "શિક્ષકની સહી",
+          mfTimes: item.mfTimes, satTimes: item.satTimes,
+          cellFn: (d, idx) => {
+            const arr = item.grid[d][idx];
+            if (!arr || arr.length === 0) return "";
+            return arr.map(x => escHtml(x.s) + '<span class="tt-period-sub">[' + escHtml(x.c) + ']</span>').join('<div style="height:4px;"></div>');
+          },
+          tc: getShiftTheme(item.shiftKey), shiftCfg: appData.shifts[item.shiftKey]
+        });
+      });
+      out.innerHTML = html || '<div class="empty-state">કોઈ શિક્ષક મળ્યા નથી.</div>';
+    }
+
+    function buildTeacherRenderEntries() {
+      const entries = [], tMorn = [], tAft = [], tBoth = [];
+      generatedState.allTeachers.forEach(t => {
+        const s = generatedState.teacherShiftMap[t] || [];
+        if (s.includes('morning') && s.includes('afternoon')) tBoth.push(t);
+        else if (s.includes('morning')) tMorn.push(t);
+        else if (s.includes('afternoon')) tAft.push(t);
+      });
+      if (tMorn.length > 0 && generatedState.shiftResults.morning) {
+        const r = generatedState.shiftResults.morning;
+        tMorn.forEach(t => entries.push({ teacher: t, shiftKey: 'morning', mfTimes: r.mfTimes, satTimes: r.satTimes, grid: r.finalTeacherGrid[t] }));
+      }
+      if (tAft.length > 0 && generatedState.shiftResults.afternoon) {
+        const r = generatedState.shiftResults.afternoon;
+        tAft.forEach(t => entries.push({ teacher: t, shiftKey: 'afternoon', mfTimes: r.mfTimes, satTimes: r.satTimes, grid: r.finalTeacherGrid[t] }));
+      }
+      if (tBoth.length > 0 && generatedState.shiftResults.morning && generatedState.shiftResults.afternoon) {
+        const rM = generatedState.shiftResults.morning, rA = generatedState.shiftResults.afternoon, cMf = [], cSat = [];
+        rM.mfTimes.forEach(m => cMf.push(m));
+        rA.mfTimes.forEach(m => cMf.push(m.type === 'period' ? Object.assign({}, m, { idx: m.idx + rM.mfPeriodCount }) : m));
+        rM.satTimes.forEach(m => cSat.push(m));
+        rA.satTimes.forEach(m => cSat.push(m.type === 'period' ? Object.assign({}, m, { idx: m.idx + rM.satPeriodCount }) : m));
+        tBoth.forEach(t => {
+          const grid = {};
+          DAYS.forEach(d => grid[d] = (rM.finalTeacherGrid[t][d] || []).concat(rA.finalTeacherGrid[t][d] || []));
+          entries.push({ teacher: t, shiftKey: 'afternoon', mfTimes: cMf, satTimes: cSat, grid: grid });
+        });
+      }
+      return entries;
+    }
+
+    function buildSingleCardHTML(opts) {
+      const { titlePre, entityName, sigLeft, mfTimes, satTimes, cellFn, tc, shiftCfg } = opts;
+      const maxRows = Math.max(mfTimes.length, satTimes.length), satExtraRows = mfTimes.length - satTimes.length;
+      let suvicharInner = "";
+      if (shiftCfg.boxMode === "photo" && shiftCfg.photoBase64) suvicharInner = '<img class="tt-suvichar-img" src="' + shiftCfg.photoBase64 + '" alt="ફોટો">';
+      else if (shiftCfg.boxMode === "text" && (shiftCfg.suvichar || "").trim()) suvicharInner = '<div class="tt-suvichar-text">' + escHtml(shiftCfg.suvichar.trim()) + '</div>';
+
+      let rowsHtml = "";
+      for (let pi = 0; pi < maxRows; pi++) {
+        const mf = pi < mfTimes.length ? mfTimes[pi] : null, st = pi < satTimes.length ? satTimes[pi] : null;
+        rowsHtml += '<tr>';
+        if (mf) {
+          if (mf.type === 'recess') {
+            rowsHtml += '<td class="tt-recess-cell" style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + escHtml(mf.p) + '</td><td class="tt-time-cell" style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + escHtml(mf.time) + '</td><td colspan="5" class="tt-recess-cell" style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + escHtml(mf.label) + '</td>';
+          } else {
+            rowsHtml += '<td class="num" style="background:' + tc.ALT_BG + '; color:' + tc.CARD_TXT + '; font-weight:700; border-color:' + tc.BORDER_CLR + ';">' + escHtml(mf.p) + '</td><td class="tt-time-cell" style="background:' + tc.ALT_BG + '; color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + escHtml(mf.time) + '</td>';
+            ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર'].forEach(d => {
+              rowsHtml += '<td class="tt-period-cell" style="color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + cellFn(d, mf.idx) + '</td>';
+            });
+          }
+        } else {
+          rowsHtml += '<td colspan="7" style="border-color:' + tc.BORDER_CLR + ';"></td>';
+        }
+
+        if (st) {
+          if (st.type === 'recess') {
+            rowsHtml += '<td class="tt-recess-cell" style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; border-color:' + tc.BORDER_CLR + '; border-left:2.5px solid ' + tc.BORDER_CLR + ';">' + escHtml(st.p) + '</td><td class="tt-time-cell" style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + escHtml(st.time) + '</td><td class="tt-recess-cell" style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + escHtml(st.label) + '</td>';
+          } else {
+            rowsHtml += '<td class="num" style="background:' + tc.ALT_BG + '; color:' + tc.CARD_TXT + '; font-weight:700; border-color:' + tc.BORDER_CLR + '; border-left:2.5px solid ' + tc.BORDER_CLR + ';">' + escHtml(st.p) + '</td><td class="tt-time-cell" style="background:' + tc.ALT_BG + '; color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + escHtml(st.time) + '</td><td class="tt-period-cell" style="color:' + tc.CARD_TXT + '; border-color:' + tc.BORDER_CLR + ';">' + cellFn('શનિવાર', st.idx) + '</td>';
+          }
+        } else if (pi === satTimes.length && satExtraRows > 0) {
+          rowsHtml += '<td colspan="3" rowspan="' + satExtraRows + '" class="tt-suvichar-cell" style="background:' + tc.ALT_BG + '; border: 2px solid ' + tc.BORDER_CLR + '; border-left: 2.5px solid ' + tc.BORDER_CLR + ';">' + suvicharInner + '</td>';
+        }
+        rowsHtml += '</tr>';
+      }
+
+      const colGroupHtml = '<colgroup>' +
+        '<col style="width:3.6%;"><col style="width:9.8%;"><col style="width:11.6%;"><col style="width:11.6%;"><col style="width:11.6%;"><col style="width:11.6%;"><col style="width:11.6%;">' +
+        '<col style="width:3.6%;"><col style="width:9.8%;"><col style="width:15.2%;">' +
+        '</colgroup>';
+
+      return '<div class="tt-page-card"><table class="tt-table" style="border-color:' + tc.BORDER_CLR + ';">' + colGroupHtml + '<thead>' +
+        '<tr class="tt-title-row"><td colspan="10" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; border-color:' + tc.BORDER_CLR + ';">સમયપત્રક <span class="num">' + escHtml(appData.academicYear) + '</span></td></tr>' +
+        '<tr class="tt-sub-row"><td colspan="5" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; text-align:left; border-color:' + tc.BORDER_CLR + ';">' + titlePre + ':- ' + escHtml(entityName) + '</td><td colspan="5" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; text-align:right; border-color:' + tc.BORDER_CLR + ';">શાળા:- ' + escHtml(appData.schoolName) + '</td></tr>' +
+        '<tr class="tt-gap-row"><td colspan="7" style="border-color:' + tc.BORDER_CLR + ';"></td><td colspan="3" style="border-color:' + tc.BORDER_CLR + '; border-left:2.5px solid ' + tc.BORDER_CLR + ';"></td></tr>' +
+        '<tr class="tt-head-row" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';"><th style="border-color:' + tc.BORDER_CLR + ';">ક્રમ</th><th style="border-color:' + tc.BORDER_CLR + ';">સમય</th><th style="border-color:' + tc.BORDER_CLR + ';">સોમવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">મંગળવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">બુધવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">ગુરુવાર</th><th style="border-color:' + tc.BORDER_CLR + ';">શુક્રવાર</th><th style="border-color:' + tc.BORDER_CLR + '; border-left:2.5px solid ' + tc.BORDER_CLR + ';">ક્રમ</th><th style="border-color:' + tc.BORDER_CLR + ';">સમય</th><th style="border-color:' + tc.BORDER_CLR + ';">શનિવાર</th></tr>' +
+        '</thead><tbody>' + rowsHtml + '</tbody></table><div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:54px;"><span>' + sigLeft + '</span><span>આચાર્યની સહી</span></div></div>';
+    }
+
+    function renderVerifyView() {
+      const out = document.getElementById('verifyOutput');
+      let html = "";
+      generatedState.shiftKeys.forEach(sk => {
+        const res = generatedState.shiftResults[sk], tc = getShiftTheme(sk);
+        let tRows = "";
+        Object.keys(res.realTeacherCounts).forEach((t, i) => {
+          const req = res.teacherTotalsSetup[t] || 0, got = res.realTeacherCounts[t] || 0, diff = got - req, cl = res.teacherClashCount[t] || 0;
+          const bg = i % 2 === 1 ? tc.ALT_BG : '#FFFFFF';
+          tRows += '<tr style="background:' + bg + '; color:' + tc.CARD_TXT + ';"><td style="font-weight:700; text-align:left; color:' + tc.CARD_TXT + ';">' + escHtml(t) + '</td><td class="num" style="color:' + tc.CARD_TXT + ';">' + req + '</td><td class="num" style="color:' + tc.CARD_TXT + ';">' + got + '</td><td class="num" style="font-weight:700; color:' + (diff === 0 ? '#15803D' : '#DC2626') + ';">' + diff + '</td><td class="num" style="font-weight:700; color:' + (cl === 0 ? '#15803D' : '#DC2626') + ';">' + (cl === 0 ? '✅ 0' : '⚠️ ' + cl) + '</td></tr>';
+        });
+
+        let cRows = "";
+        res.classes.forEach((c, cIdx) => {
+          const bg = cIdx % 2 === 1 ? tc.ALT_BG : '#FFFFFF';
+          cRows += '<tr style="background:' + bg + '; color:' + tc.CARD_TXT + ';"><td style="font-weight:700; color:' + tc.CARD_TXT + ';">' + escHtml(c) + '</td><td style="color:' + tc.CARD_TXT + ';">' + (res.auditClassCtFirstMissing[cIdx] === 0 ? '✅ પર્ફેક્ટ (0)' : '⚠️ ' + res.auditClassCtFirstMissing[cIdx]) + '</td><td class="num" style="color:' + tc.CARD_TXT + ';">' + res.auditClassTargetPairs[cIdx] + '</td><td class="num" style="color:' + tc.CARD_TXT + ';">' + res.auditClassActualPairs[cIdx] + '</td><td style="color:' + tc.CARD_TXT + ';">' + (res.auditClassMax2Violations[cIdx] === 0 ? '✅ ઓકે (0)' : '⚠️ ' + res.auditClassMax2Violations[cIdx]) + '</td><td style="color:' + tc.CARD_TXT + ';">' + (res.auditClassLightViolations[cIdx] === 0 ? '✅ પર્ફેક્ટ (0)' : '⚠️ ' + res.auditClassLightViolations[cIdx]) + '</td></tr>';
+        });
+
+        const clsTotals = {};
+        res.classes.forEach(c => clsTotals[c] = 0);
+        let grandTotal = 0, subjRows = "";
+        Object.keys(res.subjectClassCounts).forEach((subj, i) => {
+          const bg = i % 2 === 1 ? tc.ALT_BG : '#FFFFFF';
+          subjRows += '<tr style="background:' + bg + '; color:' + tc.CARD_TXT + ';"><td style="font-weight:700; text-align:left; color:' + tc.CARD_TXT + ';">' + escHtml(subj) + '</td>';
+          res.classes.forEach(c => {
+            const cnt = res.subjectClassCounts[subj][c] || 0;
+            clsTotals[c] += cnt;
+            subjRows += '<td class="num" style="color:' + tc.CARD_TXT + ';">' + (cnt > 0 ? cnt : '-') + '</td>';
+          });
+          grandTotal += res.subjectClassCounts[subj].Total;
+          subjRows += '<td class="num" style="font-weight:700; color:' + tc.CARD_TXT + ';">' + res.subjectClassCounts[subj].Total + '</td></tr>';
+        });
+
+        html += '<div class="tt-page-card"><div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:10px; font-weight:700; font-size:16px; text-align:center; border-radius:6px 6px 0 0;">શાળાનું નામ:- ' + escHtml(appData.schoolName) + ' (<span class="num">' + escHtml(appData.academicYear) + '</span>) — વેરિફિકેશન ઓડિટ રિપોર્ટ (' + res.shiftLabel + ')</div>' +
+          '<div class="grid-2" style="margin-top:12px;">' +
+            '<div><div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:6px 10px; font-weight:700; font-size:13.5px;">📌 વિભાગ ૧: શિક્ષકવાર ઓડિટ</div><table class="audit-table" style="border-color:' + tc.BORDER_CLR + ';"><thead><tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';"><th>શિક્ષકનું નામ</th><th>જરૂરી</th><th>ફાળવેલ</th><th>તફાવત</th><th>ક્લેશ</th></tr></thead><tbody>' + tRows + '</tbody></table></div>' +
+            '<div><div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:6px 10px; font-weight:700; font-size:13.5px;">📌 વિભાગ ૨: ધોરણવાર ઓડિટ</div><table class="audit-table" style="border-color:' + tc.BORDER_CLR + ';"><thead><tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';"><th>ધોરણ</th><th>વર્ગશિક્ષક ૧-૨</th><th>માગેલી જોડી</th><th>બનેલી જોડી</th><th>લિમિટ (વધુમાં વધુ ૨)</th><th>હળવા વિષય</th></tr></thead><tbody>' + cRows + '</tbody></table></div>' +
+          '</div>' +
+          '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:42px;"><span>સમયપત્રક કન્વીનરની સહી</span><span>આચાર્યની સહી</span></div>' +
+        '</div>';
+
+        html += '<div class="tt-page-card"><div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:10px; font-weight:700; font-size:16px; text-align:center; border-radius:6px 6px 0 0;">શાળાનું નામ:- ' + escHtml(appData.schoolName) + ' (<span class="num">' + escHtml(appData.academicYear) + '</span>) — વિષયવાર અને ધોરણવાર તારીજ (' + res.shiftLabel + ')</div>' +
+          '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:6px 10px; font-weight:700; font-size:13.5px; margin-top:10px; border:1px solid ' + tc.BORDER_CLR + '; border-bottom:none;">📊 તારીજ (વિષયવાર અને ધોરણવાર અઠવાડિક તાસની સંખ્યા)</div>' +
+          '<table class="audit-table" style="width:100%; border-color:' + tc.BORDER_CLR + ';"><thead><tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';"><th>વિષય</th>' + res.classes.map(c => '<th>' + escHtml(c) + '</th>').join('') + '<th>કુલ તાસ</th></tr></thead><tbody>' + subjRows +
+          '<tr style="background:' + tc.ALT_BG + '; color:' + tc.CARD_TXT + '; font-weight:700;"><td style="color:' + tc.CARD_TXT + ';">કુલ તાસ</td>' + res.classes.map(c => '<td class="num" style="color:' + tc.CARD_TXT + ';">' + clsTotals[c] + '</td>').join('') + '<td class="num" style="color:' + tc.CARD_TXT + ';">' + grandTotal + '</td></tr></tbody></table>' +
+          '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:42px;"><span>સમયપત્રક કન્વીનરની સહી</span><span>આચાર્યની સહી</span></div>' +
+        '</div>';
+      });
+      out.innerHTML = html;
+    }
+
+    function onPrintScopeChange() {
+      const scope = document.getElementById('printScopeSelect').value;
+      const orientSel = document.getElementById('printOrientSelect');
+      if (scope === 'logbook') orientSel.value = 'portrait';
+    }
+
+    function openPrintModal() {
+      if (activeTab === 'logbook') {
+        printLogbookPortrait();
+        return;
+      }
+      if (!generatedState) { showToast("⚠️ પહેલા '⚡ સમયપત્રક જનરેટ કરો' પર ક્લિક કરો!"); return; }
+      const scopeSel = document.getElementById('printScopeSelect');
+      if (['class', 'teacher', 'master', 'verify', 'logbook'].includes(activeTab)) scopeSel.value = activeTab;
+      document.getElementById('printModal').classList.add('show');
+    }
+
+    function closePrintModal() { document.getElementById('printModal').classList.remove('show'); }
+
+    function executeNativePrint() {
+      const scope = document.getElementById('printScopeSelect').value;
+      const orient = document.getElementById('printOrientSelect').value;
+      closePrintModal();
+
+      if (scope === 'logbook') {
+        openPrintWindowWithHtml(buildLogbookPrintableHtml(), orient, 'આચાર્ય લોગબુક - ' + (appData.schoolName || ''));
+        return;
+      }
+
+      const outputMap = { class: 'classOutput', teacher: 'teacherOutput', master: 'masterOutput', verify: 'verifyOutput' };
+      const targetEl = document.getElementById(outputMap[scope]);
+      if (!targetEl || !targetEl.innerHTML.trim()) { showToast("⚠️ પ્રિન્ટ કરવા માટે કોઈ ડેટા મળ્યો નથી."); return; }
+
+      openPrintWindowWithHtml(targetEl.innerHTML, orient, 'સમયપત્રક પ્રિન્ટ - ' + (appData.schoolName || ''));
+    }
+
+    function openPrintWindowWithHtml(innerHtmlStr, orient, winTitle) {
+      const printWin = window.open('', '_blank');
+      if (!printWin) { alert("⚠️ તમારા બ્રાઉઝરે Pop-up બ્લોક કર્યું છે. કૃપા કરીને Pop-up Allow કરો."); return; }
+
+      const doc = printWin.document;
+      doc.open(); doc.write(''); doc.close();
+      doc.title = winTitle;
+
+      const fontLink = doc.createElement('link');
+      fontLink.rel = 'stylesheet';
+      fontLink.href = 'https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap';
+      doc.head.appendChild(fontLink);
+
+      const styleEl = doc.createElement('style');
+      styleEl.textContent =
+        '@page { size: A4 ' + orient + '; margin: 6mm; } ' +
+        '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } ' +
+        'html, body { color-scheme: light only !important; margin: 0; padding: 8px; font-family: "Hind Vadodara", sans-serif; background: #FFFFFF !important; color: #1E293B !important; } ' +
+        '.num { font-family: "Roboto", sans-serif !important; } ' +
+        '.print-toolbar { display: flex; justify-content: center; gap: 10px; padding: 10px; margin-bottom: 12px; background: #F1F5F9; border-radius: 8px; border: 1px solid #CBD5E1; } ' +
+        '.print-toolbar button { border: none; border-radius: 6px; padding: 8px 16px; font-family: "Hind Vadodara", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; } ' +
+        '.btn-p { background: #DC2626; color: #FFFFFF; } .btn-c { background: #334155; color: #FFFFFF; } ' +
+        '.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; } ' +
+        '.tt-page-card { background: #FFFFFF; margin: 0 0 18px 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; } ' +
+        '.tt-page-card:last-child { page-break-after: auto; break-after: auto; } ' +
+        'table.tt-table, table.master-table, table.audit-table { width: 100%; border-collapse: collapse; border: 2.5px solid #334155; table-layout: fixed; } ' +
+        'table.audit-table { table-layout: auto; margin-bottom: 8px; font-size: 11px; } ' +
+        'table.tt-table th, table.tt-table td, table.master-table th, table.master-table td, table.audit-table th, table.audit-table td { border: 1px solid #334155; text-align: center; vertical-align: middle; padding: 5px 3px; word-wrap: break-word; } ' +
+        '.tt-title-row td { font-size: 16.5px; font-weight: 700; padding: 7px; border-bottom: 1.5px solid #334155; } ' +
+        '.tt-sub-row td { font-size: 13.5px; font-weight: 700; padding: 6px 10px; border-bottom: 2.5px solid #334155; } ' +
+        '.tt-gap-row td { height: 5px; padding: 0 !important; background: #FFFFFF !important; border-left: 2.5px solid #334155; border-right: 2.5px solid #334155; } ' +
+        '.tt-head-row th { font-size: 12.5px; font-weight: 700; padding: 6px 3px; } ' +
+        '.tt-time-cell { font-family: "Roboto", sans-serif; font-size: 10.5px; font-weight: 600; white-space: nowrap; } ' +
+        '.tt-period-cell { background: #FFFFFF; font-size: 11.5px; font-weight: 700; line-height: 1.3; } ' +
+        '.tt-period-sub { display: block; font-size: 10.5px; font-weight: 600; opacity: 0.88; margin-top: 2px; } ' +
+        '.tt-recess-cell { font-size: 12px; font-weight: 700; } ' +
+        '.tt-suvichar-cell { padding: 8px !important; vertical-align: middle !important; text-align: center !important; } ' +
+        '.tt-suvichar-text { color: #800000; font-size: 13px; font-weight: 700; line-height: 1.45; white-space: pre-wrap; } ' +
+        '.tt-suvichar-img { max-width: 100%; max-height: 170px; object-fit: contain; display: block; margin: 0 auto; } ' +
+        '.tt-sig-row { display: flex; justify-content: space-between; padding: 48px 55px 8px; font-size: 14px; font-weight: 700; } ' +
+        '@media print { body { padding: 0; } .print-toolbar { display: none !important; } .tt-page-card { min-height: 192mm; margin: 0 !important; } }';
+      doc.head.appendChild(styleEl);
+
+      const bar = doc.createElement('div');
+      bar.className = 'print-toolbar';
+      const btnPrint = doc.createElement('button');
+      btnPrint.className = 'btn-p'; btnPrint.textContent = '🖨️ PDF સેવ / પ્રિન્ટ કરો';
+      btnPrint.onclick = function() { printWin.print(); };
+      const btnClose = doc.createElement('button');
+      btnClose.className = 'btn-c'; btnClose.textContent = '✖ બંધ કરો';
+      btnClose.onclick = function() { printWin.close(); };
+      bar.appendChild(btnPrint); bar.appendChild(btnClose); doc.body.appendChild(bar);
+
+      const wrap = doc.createElement('div');
+      wrap.innerHTML = innerHtmlStr;
+      doc.body.appendChild(wrap);
+
+      setTimeout(function() { printWin.focus(); printWin.print(); }, 600);
+    }
+
+    function hexToArgb(hex) { return 'FF' + (hex || '#FFFFFF').split('#').join('').toUpperCase(); }
+
+    function thinBorder(argb) {
+      return {
+        top: { style: 'thin', color: { argb: argb } },
+        left: { style: 'thin', color: { argb: argb } },
+        bottom: { style: 'thin', color: { argb: argb } },
+        right: { style: 'thin', color: { argb: argb } }
+      };
+    }
+
+    function applyBoxOuterThickBorder(ws, r1, c1, r2, c2, argb) {
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          const cell = ws.getCell(r, c);
+          const b = Object.assign({}, cell.border || {});
+          if (r === r1) b.top = { style: 'medium', color: { argb: argb } };
+          if (r === r2) b.bottom = { style: 'medium', color: { argb: argb } };
+          if (c === c1) b.left = { style: 'medium', color: { argb: argb } };
+          if (c === c2) b.right = { style: 'medium', color: { argb: argb } };
+          cell.border = b;
+        }
+      }
+    }
+
+    function getImageDimensions(base64Str) {
+      return new Promise(resolve => {
+        if (!base64Str) { resolve(null); return; }
+        const img = new Image();
+        img.onload = () => resolve({ w: img.naturalWidth || img.width || 200, h: img.naturalHeight || img.height || 200 });
+        img.onerror = () => resolve({ w: 200, h: 200 });
+        img.src = base64Str;
+      });
+    }
+
+    async function downloadHighQualityExcel() {
+      if (!generatedState) { showToast("⚠️ પહેલા '⚡ સમયપત્રક જનરેટ કરો' પર ક્લિક કરો!"); return; }
+      if (typeof ExcelJS === 'undefined') { showToast("❌ ExcelJS લાઈબ્રેરી લોડ થઈ નથી."); return; }
+
+      showToast("⚡ ૧ સેકન્ડમાં Excel તૈયાર થઈ રહી છે...", 2500);
+      await sleep(30);
+
+      try {
+        const wb = new ExcelJS.Workbook();
+        wb.creator = appData.schoolName || "Timetable AI";
+        wb.created = new Date();
+
+        const registeredImages = {};
+        for (const sk of ['morning', 'afternoon']) {
+          const sh = appData.shifts[sk];
+          if (sh.boxMode === 'photo' && sh.photoBase64 && sh.photoBase64.indexOf('data:image') === 0) {
+            const ext = sh.photoBase64.indexOf('image/png') !== -1 ? 'png' : 'jpeg';
+            const dims = await getImageDimensions(sh.photoBase64);
+            registeredImages[sk] = {
+              id: wb.addImage({ base64: sh.photoBase64, extension: ext }),
+              dims: dims
+            };
+          }
+        }
+
+        buildExcelMasterSheet(wb);
+
+        const wsClass = wb.addWorksheet('ધોરણનું સમયપત્રક', {
+          pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 } }
+        });
+        setSubSheetColumnWidths(wsClass);
+        let curRowC = 1;
+        generatedState.shiftKeys.forEach(sk => {
+          const res = generatedState.shiftResults[sk], tc = getShiftTheme(sk), shCfg = appData.shifts[sk];
+          res.classes.forEach(cls => {
+            curRowC = appendSubTimetableToExcel(wsClass, curRowC, {
+              titlePre: "ધોરણ", entityName: cls, sigLeft: "વર્ગશિક્ષકની સહી",
+              mfTimes: res.mfTimes, satTimes: res.satTimes,
+              cellTextFn: (d, idx) => { const m = res.scheduleGrid[cls][d][idx]; return m ? (m.s + '\n[' + m.t + ']') : ""; },
+              tc: tc, shCfg: shCfg, imgObj: registeredImages[sk]
+            });
+          });
+        });
+
+        const wsTeacher = wb.addWorksheet('શિક્ષકોનું સમયપત્રક', {
+          pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 } }
+        });
+        setSubSheetColumnWidths(wsTeacher);
+        let curRowT = 1;
+        buildTeacherRenderEntries().forEach(item => {
+          curRowT = appendSubTimetableToExcel(wsTeacher, curRowT, {
+            titlePre: "શિક્ષકનું નામ", entityName: item.teacher, sigLeft: "શિક્ષકની સહી",
+            mfTimes: item.mfTimes, satTimes: item.satTimes,
+            cellTextFn: (d, idx) => {
+              const arr = item.grid[d][idx];
+              if (!arr || arr.length === 0) return "";
+              return arr.map(x => x.s + '\n[' + x.c + ']').join("\n\n");
+            },
+            tc: getShiftTheme(item.shiftKey), shCfg: appData.shifts[item.shiftKey], imgObj: registeredImages[item.shiftKey]
+          });
+        });
+
+        buildExcelVerifySheet(wb);
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = (appData.schoolName || "Timetable").split(" ").join("_");
+        a.href = url;
+        a.download = 'સમયપત્રક_' + safeName + '_' + (appData.academicYear || '') + '.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("✅ Excel ડાઉનલોડ થઈ ગઈ!", 3500);
+      } catch (err) {
+        alert("Excel બનાવવામાં ભૂલ: " + err.message);
+      }
+    }
+
+    function setSubSheetColumnWidths(ws) {
+      ws.columns = [{ width: 4.5 }, { width: 14 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 17 }, { width: 4.5 }, { width: 14 }, { width: 19 }];
+    }
+
+    function appendSubTimetableToExcel(ws, startRow, opts) {
+      const { titlePre, entityName, sigLeft, mfTimes, satTimes, cellTextFn, tc, shCfg, imgObj } = opts;
+      const bdr = hexToArgb(tc.BORDER_CLR), maxRows = Math.max(mfTimes.length, satTimes.length);
+
+      ws.mergeCells(startRow, 1, startRow, 10);
+      const titleCell = ws.getCell(startRow, 1);
+      titleCell.value = 'સમયપત્રક ' + appData.academicYear;
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.MAIN_BG) } };
+      titleCell.font = { name: 'Hind Vadodara', size: 15, bold: true, color: { argb: hexToArgb(tc.MAIN_TXT) } };
+      titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+      ws.getRow(startRow).height = 28;
+
+      ws.mergeCells(startRow + 1, 1, startRow + 1, 5);
+      ws.mergeCells(startRow + 1, 6, startRow + 1, 10);
+      const subL = ws.getCell(startRow + 1, 1);
+      subL.value = titlePre + ':- ' + entityName;
+      subL.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.SUB_BG) } };
+      subL.font = { name: 'Hind Vadodara', size: 12, bold: true, color: { argb: hexToArgb(tc.SUB_TXT) } };
+      subL.alignment = { horizontal: 'left', vertical: 'middle' };
+
+      const subR = ws.getCell(startRow + 1, 6);
+      subR.value = 'શાળા:- ' + appData.schoolName;
+      subR.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.SUB_BG) } };
+      subR.font = { name: 'Hind Vadodara', size: 12, bold: true, color: { argb: hexToArgb(tc.SUB_TXT) } };
+      subR.alignment = { horizontal: 'right', vertical: 'middle' };
+      ws.getRow(startRow + 1).height = 24;
+
+      ws.mergeCells(startRow + 2, 1, startRow + 2, 7);
+      ws.mergeCells(startRow + 2, 8, startRow + 2, 10);
+      ws.getRow(startRow + 2).height = 6;
+      applyBoxOuterThickBorder(ws, startRow + 2, 1, startRow + 2, 7, bdr);
+      applyBoxOuterThickBorder(ws, startRow + 2, 8, startRow + 2, 10, bdr);
+
+      const headRowIdx = startRow + 3;
+      ["ક્રમ", "સમય", "સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "ક્રમ", "સમય", "શનિવાર"].forEach((h, i) => {
+        const cell = ws.getCell(headRowIdx, i + 1);
+        cell.value = h;
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.SUB_BG) } };
+        cell.font = { name: 'Hind Vadodara', size: 11, bold: true, color: { argb: hexToArgb(tc.SUB_TXT) } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        cell.border = thinBorder(bdr);
+      });
+      ws.getRow(headRowIdx).height = 26;
+
+      const dataStart = headRowIdx + 1;
+      for (let pi = 0; pi < maxRows; pi++) {
+        const rIdx = dataStart + pi, mf = pi < mfTimes.length ? mfTimes[pi] : null, st = pi < satTimes.length ? satTimes[pi] : null;
+        ws.getRow(rIdx).height = (mf && mf.type === 'recess') ? 24 : 46;
+
+        if (mf) {
+          ws.getCell(rIdx, 1).value = mf.p; ws.getCell(rIdx, 2).value = mf.time;
+          if (mf.type === 'recess') {
+            ws.mergeCells(rIdx, 3, rIdx, 7); ws.getCell(rIdx, 3).value = mf.label;
+            for (let c = 1; c <= 7; c++) {
+              const cell = ws.getCell(rIdx, c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.RECESS_BG) } };
+              cell.font = { name: c === 2 ? 'Roboto' : 'Hind Vadodara', size: 11, bold: true, color: { argb: hexToArgb(tc.RECESS_TXT) } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = thinBorder(bdr);
+            }
+          } else {
+            ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર'].forEach((d, di) => {
+              const cell = ws.getCell(rIdx, 3 + di);
+              cell.value = cellTextFn(d, mf.idx);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+              cell.font = { name: 'Hind Vadodara', size: 10.5, bold: true, color: { argb: hexToArgb(tc.CARD_TXT) } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = thinBorder(bdr);
+            });
+            for (let c = 1; c <= 2; c++) {
+              const cell = ws.getCell(rIdx, c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.ALT_BG) } };
+              cell.font = { name: 'Roboto', size: 10, bold: true, color: { argb: hexToArgb(tc.CARD_TXT) } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = thinBorder(bdr);
+            }
+          }
+        }
+
+        if (st) {
+          ws.getCell(rIdx, 8).value = st.p; ws.getCell(rIdx, 9).value = st.time;
+          if (st.type === 'recess') {
+            ws.getCell(rIdx, 10).value = st.label;
+            for (let c = 8; c <= 10; c++) {
+              const cell = ws.getCell(rIdx, c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.RECESS_BG) } };
+              cell.font = { name: c === 9 ? 'Roboto' : 'Hind Vadodara', size: 11, bold: true, color: { argb: hexToArgb(tc.RECESS_TXT) } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = thinBorder(bdr);
+            }
+          } else {
+            ws.getCell(rIdx, 10).value = cellTextFn('શનિવાર', st.idx);
+            for (let c = 8; c <= 9; c++) {
+              const cell = ws.getCell(rIdx, c);
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.ALT_BG) } };
+              cell.font = { name: 'Roboto', size: 10, bold: true, color: { argb: hexToArgb(tc.CARD_TXT) } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = thinBorder(bdr);
+            }
+            const sc = ws.getCell(rIdx, 10);
+            sc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+            sc.font = { name: 'Hind Vadodara', size: 10.5, bold: true, color: { argb: hexToArgb(tc.CARD_TXT) } };
+            sc.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            sc.border = thinBorder(bdr);
+          }
+        }
+      }
+
+      const endRow = dataStart + maxRows - 1;
+      if (mfTimes.length > satTimes.length) {
+        const boxStart = dataStart + satTimes.length, boxEnd = endRow;
+        ws.mergeCells(boxStart, 8, boxEnd, 10);
+        const boxCell = ws.getCell(boxStart, 8);
+        boxCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.ALT_BG) } };
+        boxCell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+
+        if (shCfg.boxMode === 'photo' && imgObj && imgObj.id !== undefined) {
+          const totalBoxRows = boxEnd - boxStart + 1;
+          const imgW = (imgObj.dims && imgObj.dims.w) ? imgObj.dims.w : 200;
+          const imgH = (imgObj.dims && imgObj.dims.h) ? imgObj.dims.h : 200;
+          const ratio = imgW / imgH;
+
+          let padX = 0.25, padY = 0.25;
+          if (ratio > 1.2) padY = Math.min(totalBoxRows * 0.32, 0.25 + (totalBoxRows * 0.15));
+          else if (ratio < 0.85) padX = 0.55;
+
+          ws.addImage(imgObj.id, {
+            tl: { col: 7 + padX, row: (boxStart - 1) + padY },
+            br: { col: 10 - padX, row: boxEnd - padY },
+            editAs: 'oneCell'
+          });
+        } else if (shCfg.boxMode === 'text' && (shCfg.suvichar || '').trim()) {
+          boxCell.value = shCfg.suvichar.trim();
+          boxCell.font = { name: 'Hind Vadodara', size: 12, bold: true, color: { argb: 'FF800000' } };
+        }
+        applyBoxOuterThickBorder(ws, boxStart, 8, boxEnd, 10, bdr);
+      }
+
+      applyBoxOuterThickBorder(ws, startRow, 1, startRow + 1, 10, bdr);
+      applyBoxOuterThickBorder(ws, headRowIdx, 1, endRow, 7, bdr);
+      applyBoxOuterThickBorder(ws, headRowIdx, 8, endRow, 10, bdr);
+
+      const sigRowIdx = endRow + 3;
+      ws.mergeCells(sigRowIdx, 1, sigRowIdx, 3); ws.mergeCells(sigRowIdx, 8, sigRowIdx, 10);
+      const sL = ws.getCell(sigRowIdx, 1); sL.value = sigLeft;
+      sL.font = { name: 'Hind Vadodara', size: 12, bold: true, color: { argb: hexToArgb(tc.MAIN_BG) } };
+      sL.alignment = { horizontal: 'center', vertical: 'middle' };
+
+      const sR = ws.getCell(sigRowIdx, 8); sR.value = "આચાર્યની સહી";
+      sR.font = { name: 'Hind Vadodara', size: 12, bold: true, color: { argb: hexToArgb(tc.MAIN_BG) } };
+      sR.alignment = { horizontal: 'center', vertical: 'middle' };
+
+      try { ws.getRow(sigRowIdx + 1).addPageBreak(); } catch (e) {}
+      return sigRowIdx + 2;
+    }
+
+    function buildExcelMasterSheet(wb) {
+      const ws = wb.addWorksheet('માસ્ટર સમયપત્રક', { pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 } } });
+      ws.columns = [{ width: 12 }, { width: 5.5 }, { width: 15 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 15 }, { width: 18 }];
+      let rCursor = 1;
+      generatedState.shiftKeys.forEach(sk => {
+        const res = generatedState.shiftResults[sk], tc = getShiftTheme(sk), bdr = hexToArgb(tc.BORDER_CLR), maxP = Math.max(res.mfPeriodCount, res.satPeriodCount);
+        ws.mergeCells(rCursor, 1, rCursor, 10);
+        const tCell = ws.getCell(rCursor, 1);
+        tCell.value = 'શાળાનું નામ:- ' + appData.schoolName + ' (' + appData.academicYear + ') — ' + res.shiftLabel;
+        tCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.MAIN_BG) } };
+        tCell.font = { name: 'Hind Vadodara', size: 15, bold: true, color: { argb: hexToArgb(tc.MAIN_TXT) } };
+        tCell.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(rCursor).height = 30;
+        applyBoxOuterThickBorder(ws, rCursor, 1, rCursor, 10, bdr);
+        rCursor++;
+
+        const hStart = rCursor;
+        ["ધોરણ", "તાસ", "સોમ-શુક્ર સમય", "સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવારનો સમય", "શનિવાર"].forEach((h, i) => {
+          const cell = ws.getCell(rCursor, i + 1);
+          cell.value = h;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.SUB_BG) } };
+          cell.font = { name: 'Hind Vadodara', size: 11.5, bold: true, color: { argb: hexToArgb(tc.SUB_TXT) } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = thinBorder(bdr);
+        });
+        ws.getRow(rCursor).height = 28;
+        rCursor++;
+
+        res.classes.forEach(cls => {
+          const cStart = rCursor;
+          for (let p = 0; p < maxP; p++) {
+            const bg = (p % 2 === 1) ? hexToArgb(tc.ALT_BG) : 'FFFFFFFF';
+            ws.getRow(rCursor).height = 46;
+            const vals = [cls, p + 1, p < res.mfPeriodCount ? res.mfPeriodTimes[p] : "-"].concat(
+              ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર'].map(d => {
+                const m = p < res.mfPeriodCount ? res.scheduleGrid[cls][d][p] : null;
+                return m ? (m.s + '\n(' + m.t + ')') : "-";
+              }),
+              [p < res.satPeriodCount ? res.satPeriodTimes[p] : "-", (p < res.satPeriodCount && res.scheduleGrid[cls]['શનિવાર'][p]) ? (res.scheduleGrid[cls]['શનિવાર'][p].s + '\n(' + res.scheduleGrid[cls]['શનિવાર'][p].t + ')') : "-"]
+            );
+            vals.forEach((v, ci) => {
+              const cell = ws.getCell(rCursor, ci + 1);
+              cell.value = v;
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: ci === 0 ? hexToArgb(tc.ALT_BG) : bg } };
+              cell.font = { name: (ci === 1 || ci === 2 || ci === 8) ? 'Roboto' : 'Hind Vadodara', size: 10.5, bold: ci <= 1, color: { argb: hexToArgb(tc.CARD_TXT) } };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = thinBorder(bdr);
+            });
+            rCursor++;
+          }
+          if (maxP > 1) ws.mergeCells(cStart, 1, rCursor - 1, 1);
+          applyBoxOuterThickBorder(ws, cStart, 1, rCursor - 1, 10, bdr);
+        });
+        applyBoxOuterThickBorder(ws, hStart, 1, rCursor - 1, 10, bdr);
+        rCursor += 2;
+      });
+    }
+
+    function buildExcelVerifySheet(wb) {
+      const ws = wb.addWorksheet('વેરિફિકેશન રિપોર્ટ', { pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 } } });
+      ws.columns = [{ width: 20 }, { width: 12 }, { width: 12 }, { width: 10 }, { width: 12 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 14 }];
+      let rCursor = 1;
+      generatedState.shiftKeys.forEach(sk => {
+        const res = generatedState.shiftResults[sk], tc = getShiftTheme(sk), bdr = hexToArgb(tc.BORDER_CLR);
+        ws.mergeCells(rCursor, 1, rCursor, 6);
+        const tc1 = ws.getCell(rCursor, 1);
+        tc1.value = 'વેરિફિકેશન રિપોર્ટ — ' + appData.schoolName + ' (' + res.shiftLabel + ')';
+        tc1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.MAIN_BG) } };
+        tc1.font = { name: 'Hind Vadodara', size: 14, bold: true, color: { argb: hexToArgb(tc.MAIN_TXT) } };
+        tc1.alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getRow(rCursor).height = 28;
+        rCursor += 2;
+
+        const tStart = rCursor;
+        ["શિક્ષકનું નામ", "જરૂરી તાસ", "ફાળવેલ તાસ", "તફાવત", "ક્લેશ", "સહી"].forEach((h, i) => {
+          const c = ws.getCell(rCursor, i + 1);
+          c.value = h;
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.SUB_BG) } };
+          c.font = { name: 'Hind Vadodara', size: 11, bold: true, color: { argb: hexToArgb(tc.SUB_TXT) } };
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.border = thinBorder(bdr);
+        });
+        rCursor++;
+
+        Object.keys(res.realTeacherCounts).forEach((t, rowIdx) => {
+          const req = res.teacherTotalsSetup[t] || 0, got = res.realTeacherCounts[t] || 0;
+          const rowBg = rowIdx % 2 === 1 ? hexToArgb(tc.ALT_BG) : 'FFFFFFFF';
+          [t, req, got, got - req, res.teacherClashCount[t] || 0, ""].forEach((v, i) => {
+            const c = ws.getCell(rCursor, i + 1);
+            c.value = v;
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
+            c.font = { name: i === 0 ? 'Hind Vadodara' : 'Roboto', size: 10.5, color: { argb: hexToArgb(tc.CARD_TXT) } };
+            c.alignment = { horizontal: i === 0 ? 'left' : 'center', vertical: 'middle' };
+            c.border = thinBorder(bdr);
+          });
+          rCursor++;
+        });
+        applyBoxOuterThickBorder(ws, tStart, 1, rCursor - 1, 6, bdr);
+        rCursor += 2;
+
+        const mCols = res.classes.length + 2, mStart = rCursor;
+        ["વિષય"].concat(res.classes, ["કુલ તાસ"]).forEach((h, i) => {
+          const c = ws.getCell(rCursor, i + 1);
+          c.value = h;
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.SUB_BG) } };
+          c.font = { name: 'Hind Vadodara', size: 11, bold: true, color: { argb: hexToArgb(tc.SUB_TXT) } };
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.border = thinBorder(bdr);
+        });
+        rCursor++;
+
+        const colTotals = res.classes.map(() => 0);
+        let gTotal = 0;
+        Object.keys(res.subjectClassCounts).forEach((subj, rowIdx) => {
+          const rowBg = rowIdx % 2 === 1 ? hexToArgb(tc.ALT_BG) : 'FFFFFFFF';
+          const rowVals = [subj];
+          res.classes.forEach((cls, ci) => {
+            const v = res.subjectClassCounts[subj][cls] || 0;
+            colTotals[ci] += v;
+            rowVals.push(v > 0 ? v : "-");
+          });
+          gTotal += res.subjectClassCounts[subj].Total;
+          rowVals.push(res.subjectClassCounts[subj].Total);
+          rowVals.forEach((v, i) => {
+            const c = ws.getCell(rCursor, i + 1);
+            c.value = v;
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
+            c.font = { name: i === 0 ? 'Hind Vadodara' : 'Roboto', size: 10.5, bold: i === mCols - 1, color: { argb: hexToArgb(tc.CARD_TXT) } };
+            c.alignment = { horizontal: i === 0 ? 'left' : 'center', vertical: 'middle' };
+            c.border = thinBorder(bdr);
+          });
+          rCursor++;
+        });
+
+        ["કુલ તાસ"].concat(colTotals, [gTotal]).forEach((v, i) => {
+          const c = ws.getCell(rCursor, i + 1);
+          c.value = v;
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(tc.ALT_BG) } };
+          c.font = { name: i === 0 ? 'Hind Vadodara' : 'Roboto', size: 11, bold: true, color: { argb: hexToArgb(tc.CARD_TXT) } };
+          c.alignment = { horizontal: 'center', vertical: 'middle' };
+          c.border = thinBorder(bdr);
+        });
+        applyBoxOuterThickBorder(ws, mStart, 1, rCursor, mCols, bdr);
+        rCursor += 3;
+      });
+    }
+  </script>
+  <!-- GITHUB PAGES STANDALONE & OFFLINE/LOCAL STORAGE BRIDGE -->
+  <script>
+    (function enableGitHubPagesSupport() {
+      const hasAppsScript = (typeof google !== 'undefined' && google.script && google.script.run);
+      if (hasAppsScript) return;
+
+      const GH_REGISTRY_KEY = 'GH_TT_SCHOOLS_REGISTRY_V1';
+      const GH_DATA_PREFIX = 'GH_TT_SCHOOL_DATA_V1_';
+
+      const defaultGhRegistry = [
+        {
+          dise: '24070607601',
+          schoolName: 'ઝાણું પ્રાથમિક શાળા',
+          email: 'ahm06zanu@gmail.com',
+          pin: '1234',
+          status: 'Active',
+          expiryDate: '2099-12-31',
+          createdAt: '2026-11-01'
+        }
+      ];
+
+      function readGhRegistry() {
+        try {
+          const raw = localStorage.getItem(GH_REGISTRY_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr) && arr.length > 0) return arr;
+          }
+        } catch (e) {}
+        localStorage.setItem(GH_REGISTRY_KEY, JSON.stringify(defaultGhRegistry));
+        return defaultGhRegistry.slice();
+      }
+
+      function writeGhRegistry(arr) {
+        localStorage.setItem(GH_REGISTRY_KEY, JSON.stringify(arr));
+      }
+
+      const origSubmitLogin = window.submitSchoolLogin;
+      window.submitSchoolLogin = function(isAuto) {
+        const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+        const pin = (document.getElementById('loginPin').value || '').trim();
+        const errBox = document.getElementById('loginErrorBox');
+        errBox.style.display = 'none';
+
+        if (!email || !pin) {
+          if (!isAuto && typeof showLoginError === 'function') showLoginError("⚠️ કૃપા કરીને Gmail ID અને Secret PIN બંને લખો.");
+          return;
+        }
+
+        const reg = readGhRegistry();
+        let matched = reg.find(s => (s.email || '').toLowerCase() === email && String(s.pin) === pin);
+        const isAdm = (email === 'thedppatel@gmail.com' || email === 'ahm06zanu@gmail.com');
+
+        if (!matched && isAdm) {
+          matched = reg.find(s => s.dise === '24070607601' && String(s.pin) === pin);
+        }
+
+        if (!matched) {
+          if (typeof showLoginError === 'function') showLoginError("❌ અમાન્ય Gmail ID અથવા Secret PIN! (ડિફોલ્ટ: ahm06zanu@gmail.com / PIN: 1234)");
+          return;
+        }
+
+        if (!isAdm && (matched.status || 'Active') !== 'Active') {
+          if (typeof showLoginError === 'function') showLoginError("⛔ આ શાળાનું એકાઉન્ટ સસ્પેન્ડ (Suspended) છે.");
+          return;
+        }
+
+        if (document.getElementById('rememberLoginChk').checked) {
+          try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
+        }
+
+        let storedPayload = null;
+        try {
+          const rawData = localStorage.getItem(GH_DATA_PREFIX + matched.dise);
+          if (rawData) storedPayload = JSON.parse(rawData);
+        } catch (e) {}
+
+        onLoginSuccess({
+          success: true,
+          isAdmin: isAdm || (matched.email === 'ahm06zanu@gmail.com' || matched.email === 'thedppatel@gmail.com'),
+          appUrl: window.location.href,
+          school: matched,
+          payload: storedPayload
+        }, email);
+      };
+
+      const origSyncCloud = window.syncAllToCloud;
+      window.syncAllToCloud = function(customMsg) {
+        if (!currentSession || !currentSession.dise) {
+          showToast("⚠️ પહેલા શાળાનું લૉગિન કરો.");
+          return;
+        }
+        const payloadObj = {
+          appData: appData,
+          generatedState: generatedState,
+          savedVersions: savedVersions,
+          savedLogbooks: savedLogbooks
+        };
+        try {
+          localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify(payloadObj));
+          showToast((customMsg || "✅ સેવ થઈ ગયું!") + " (Browser Storage)", 3500);
+        } catch (err) {
+          alert("❌ સ્ટોરેજ એરર: " + err.message);
+        }
+      };
+
+      const origLoadManual = window.loadFromCloudManual;
+      window.loadFromCloudManual = function() {
+        if (!currentSession || !currentSession.dise) return;
+        try {
+          const raw = localStorage.getItem(GH_DATA_PREFIX + currentSession.dise);
+          if (raw) {
+            applyLoadedPayload(JSON.parse(raw), "✅ સેવ કરેલો ડેટા લોડ થઈ ગયો!");
+          } else {
+            showToast("⚠️ આ શાળા માટે હજુ કોઈ સેવ કરેલો ડેટા નથી.");
+          }
+        } catch (e) {
+          alert("❌ લોડ એરર: " + e.message);
+        }
+      };
+
+      const origLoadAdmin = window.loadAdminSchools;
+      window.loadAdminSchools = function() {
+        adminSchoolsCache = readGhRegistry();
+        if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
+      };
+
+      const origSaveAdmin = window.saveAdminSchool;
+      window.saveAdminSchool = function() {
+        const origDise = document.getElementById('admOriginalDise').value;
+        const obj = {
+          dise: document.getElementById('admDise').value.trim(),
+          schoolName: document.getElementById('admSchoolName').value.trim(),
+          email: document.getElementById('admEmail').value.trim().toLowerCase(),
+          pin: document.getElementById('admPin').value.trim(),
+          expiryDate: document.getElementById('admExpiry').value,
+          status: document.getElementById('admStatus').value,
+          createdAt: new Date().toISOString().slice(0, 10)
+        };
+        if (!obj.dise || !obj.schoolName || !obj.email || !obj.pin) {
+          alert("⚠️ બધી ફરજિયાત વિગતો ભરો.");
+          return;
+        }
+        const list = readGhRegistry();
+        const targetDise = origDise || obj.dise;
+        const idx = list.findIndex(x => x.dise === targetDise);
+        if (idx !== -1) list[idx] = obj;
+        else list.push(obj);
+        writeGhRegistry(list);
+        adminSchoolsCache = list;
+        if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
+        if (typeof resetAdminForm === 'function') resetAdminForm();
+        showToast("✅ શાળા '" + obj.schoolName + "' સેવ થઈ ગઈ!");
+      };
+
+      const origDelAdmin = window.deleteAdminSchool;
+      window.deleteAdminSchool = function(dise) {
+        if (dise === '24070607601') return;
+        if (!confirm("શું તમે ખરેખર DISE " + dise + " વાળી શાળા દૂર કરવા માંગો છો?")) return;
+        const list = readGhRegistry().filter(x => x.dise !== dise);
+        writeGhRegistry(list);
+        adminSchoolsCache = list;
+        if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
+        showToast("🗑️ શાળા દૂર કરવામાં આવી.");
+      };
+    })();
   </script>
 </body>
 </html>
