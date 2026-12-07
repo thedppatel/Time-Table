@@ -332,13 +332,14 @@
     .tt-sig-row { display: flex; justify-content: space-between; padding: 54px 55px 8px; font-size: 14px; font-weight: 700; }
     table.audit-table { min-width: 420px; table-layout: auto; margin-bottom: 14px; font-size: 13px; }
 
+    /* STRUCTURED 13-POINT LOGBOOK EDITOR CARDS */
     .obs-entry-card {
       background: #FFFFFF;
       border: 2px solid #334155;
       border-radius: 10px;
       padding: 14px 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
     }
     .obs-entry-top {
       display: flex;
@@ -350,6 +351,7 @@
       border-radius: 7px;
       margin-bottom: 10px;
       font-weight: 700;
+      border: 1px solid #CBD5E1;
     }
     .obs-grid-4 {
       display: grid;
@@ -370,16 +372,16 @@
       .obs-grid-4, .obs-grid-2 { grid-template-columns: 1fr; }
     }
     .preset-chip {
-      background: #EEF2FF;
-      color: #1E1B4B;
-      border: 1px solid #A5B4FC;
+      background: #F1F5F9;
+      color: #1E293B;
+      border: 1px solid #94A3B8;
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .preset-chip:hover { background: #E0E7FF; }
+    .preset-chip:hover { background: #E2E8F0; }
 
     .empty-state { background: #FFFFFF; border: 2px dashed #CBD5E1; border-radius: 12px; padding: 40px 20px; text-align: center; color: var(--muted); }
 
@@ -897,7 +899,7 @@
     let logbookClassSel = "";
     let logbookDateSel = "";
     let logbookDaySel = "સોમવાર";
-    let logbookPerPageCount = 3;
+    let logbookPerPageCount = 2;
 
     function getTodayIsoDate() {
       const d = new Date();
@@ -2641,7 +2643,7 @@
       styleEl.textContent =
         '@page { size: A4 ' + orient + '; margin: 5mm; } ' +
         '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } ' +
-        'html, body { color-scheme: light only !important; margin: 0; padding: 4px; font-family: "Hind Vadodara", sans-serif; background: #FFFFFF !important; color: #1E293B !important; } ' +
+        'html, body { color-scheme: light only !important; margin: 0; padding: 4px; font-family: "Hind Vadodara", sans-serif; background: #FFFFFF !important; color: #0F172A !important; } ' +
         '.num { font-family: "Roboto", sans-serif !important; } ' +
         '.print-toolbar { display: flex; justify-content: center; gap: 10px; padding: 10px; margin-bottom: 12px; background: #F1F5F9; border-radius: 8px; border: 1px solid #CBD5E1; } ' +
         '.print-toolbar button { border: none; border-radius: 6px; padding: 8px 16px; font-family: "Hind Vadodara", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; } ' +
@@ -2663,13 +2665,19 @@
         '.tt-suvichar-cell { padding: 8px !important; vertical-align: middle !important; text-align: center !important; } ' +
         '.tt-suvichar-text { color: #800000; font-size: 13px; font-weight: 700; line-height: 1.45; white-space: pre-wrap; } ' +
         '.tt-suvichar-img { max-width: 100%; max-height: 170px; object-fit: contain; display: block; margin: 0 auto; } ' +
-        '.tt-sig-row { display: flex; justify-content: space-between; padding: 24px 36px 4px; font-size: 12.5px; font-weight: 700; } ' +
-        '.lb-a4-page { width: 100%; min-height: 284mm; max-height: 286mm; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid #1E293B; border-radius: 6px; padding: 8px 10px; background: #FFFFFF; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; overflow: hidden; } ' +
+        '.tt-sig-row { display: flex; justify-content: space-between; padding: 20px 34px 2px; font-size: 12.5px; font-weight: 700; } ' +
+        /* FULL-HEIGHT A4 PORTRAIT LOGBOOK PAGES (1, 2, AND 3 PER PAGE) */
+        '.lb-a4-page { width: 100%; height: 285mm; display: flex; flex-direction: column; justify-content: space-between; border: 2.5px solid #0F172A; border-radius: 5px; padding: 7px 9px; background: #FFFFFF; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; overflow: hidden; } ' +
         '.lb-a4-page:last-child { page-break-after: auto; break-after: auto; } ' +
-        '.lb-entries-stack { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; } ' +
-        '.lb-per-3-card { flex: 1; border: 1.5px solid #334155; border-radius: 5px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; line-height: 1.34; } ' +
-        '.lb-per-2-card { flex: 1; border: 1.75px solid #1E293B; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12.5px; line-height: 1.45; } ' +
-        '.lb-per-1-card { flex: 1; border: 2px solid #0F172A; border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; line-height: 1.62; } ' +
+        '.lb-entries-stack { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; margin-top: 5px; } ' +
+        '.lb-tbl-1 { width: 100%; height: 100%; border-collapse: collapse; border: 2px solid #0F172A; font-size: 13.5px; } ' +
+        '.lb-tbl-1 td { border: 1px solid #334155; padding: 7px 10px; vertical-align: middle; } ' +
+        '.lb-tbl-2 { width: 100%; height: 100%; border-collapse: collapse; border: 1.8px solid #0F172A; font-size: 11.5px; } ' +
+        '.lb-tbl-2 td { border: 1px solid #334155; padding: 4px 7px; vertical-align: middle; } ' +
+        '.lb-tbl-3 { width: 100%; height: 100%; border-collapse: collapse; border: 1.6px solid #0F172A; font-size: 10.2px; } ' +
+        '.lb-tbl-3 td { border: 1px solid #334155; padding: 2.5px 6px; vertical-align: middle; } ' +
+        '.lb-zebra-even { background: #F8FAFC; } ' +
+        '.lb-zebra-odd { background: #FFFFFF; } ' +
         '@media print { body { padding: 0; } .print-toolbar { display: none !important; } }';
       doc.head.appendChild(styleEl);
 
@@ -3115,21 +3123,19 @@
   </script>
 
   <script>
-    (function setupThreeDistinctFullPageLogbookLayouts() {
+    (function setupRich13PointKujadStyleLogbook() {
       const CUSTOM_SUGG_KEY = 'GH_TT_CUSTOM_LOGBOOK_SUGGESTIONS_V1';
       const SCRIPT_URL_KEY = 'GH_TT_APPS_SCRIPT_URL_V1';
       const GH_REGISTRY_KEY = 'GH_TT_SCHOOLS_REGISTRY_V1';
       const GH_DATA_PREFIX = 'GH_TT_SCHOOL_DATA_V1_';
 
       const DEFAULT_PAMPHLET_CHIPS = [
-        "શૈક્ષણિક કાર્ય અત્યંત સંતોષકારક છે.",
+        "રોજનીશી અનુસાર આયોજન જોવા મળ્યું, કા.પા. કાર્યમાં વિષય, વિષયાંગ અને તારીખ તેમજ વિષય અનુરૂપ લખાણ કરેલ છે.",
+        "મૂલ્યાંકન કરેલ છે, ગૃહકાર્ય આપેલ છે.",
         "TLM નો અસરકારક અને પ્રત્યક્ષ ઉપયોગ કરેલ છે.",
         "બાળકોના લેખન કાર્ય અને નોટબુકની નિયમિત ચકાસણી થયેલ છે.",
-        "મૂલ્યાંકન અને ગૃહકાર્ય વ્યવસ્થિત આપેલ છે.",
-        "બાળકોની સહભાગીતા અને પ્રતિભાવ ઉત્તમ રહ્યા.",
-        "વિષયવસ્તુની પૂર્વ તૈયારી અને રોજનીશી અદ્યતન છે.",
         "ધીમી ગતિએ શીખતા બાળકો પર વિશેષ ધ્યાન આપવું.",
-        "વધુ TLM / પ્રવૃત્તિ દ્વારા સમજૂતી વધુ સ્પષ્ટ કરવી."
+        "થોડી વિશેષ તૈયારી અને પ્રવૃત્તિલક્ષી શિક્ષણ કરાવવું."
       ];
 
       const DEFAULT_OVERALL_PAMPHLET = [
@@ -3217,37 +3223,43 @@
         };
       }
 
+      function createDefaultObservationEntry(sk, clsName, dayName, pIdx) {
+        const slot = getTimetableSlotInfo(sk, clsName, dayName, pIdx);
+        return {
+          shiftKey: sk,
+          clsName: clsName,
+          pIdx: pIdx,
+          pLabel: slot.pLabel,
+          time: slot.time,
+          subject: slot.subject,
+          teacher: slot.teacher,
+          regCount: "",
+          presentCount: "",
+          unitName: "",
+          topicPoints: "",
+          tlmUsed: "હા",
+          techUsed: "કરેલ છે",
+          prepLevel: "ઉત્તમ",
+          diaryStatus: "હા",
+          goodPoints: "રોજનીશી અનુસાર આયોજન જોવા મળ્યું, કા.પા. કાર્યમાં વિષય, વિષયાંગ અને તારીખ તેમજ વિષય અનુરૂપ લખાણ કરેલ છે.",
+          evalHomework: "મૂલ્યાંકન કરેલ છે, ગૃહકાર્ય આપેલ છે.",
+          watchPoints: "વિદ્યાર્થીઓની સક્રિય સહભાગીતા જળવાઈ રહે તે મુજબ પ્રવૃત્તિ કરાવવી.",
+          overallRemark: "સંતોષકારક."
+        };
+      }
+
       window.getCurrentLogbookRecord = function() {
         const k = getLogbookKey();
         if (!savedLogbooks[k]) {
           const avail = getAvailableLogbookClasses();
           const defCombo = logbookClassSel || (avail.length > 0 ? (avail[0].sk + '||' + avail[0].cls) : 'morning||');
           const pParts = defCombo.split('||');
-          const firstSlot = getTimetableSlotInfo(pParts[0] || 'morning', pParts[1] || '', logbookDaySel || 'સોમવાર', 0);
-
           savedLogbooks[k] = {
             date: logbookDateSel || getTodayIsoDate(),
             day: logbookDaySel || "સોમવાર",
             perPage: logbookPerPageCount,
             entries: [
-              {
-                shiftKey: pParts[0] || 'morning',
-                clsName: pParts[1] || '',
-                pIdx: 0,
-                pLabel: firstSlot.pLabel,
-                time: firstSlot.time,
-                subject: firstSlot.subject,
-                teacher: firstSlot.teacher,
-                regCount: "",
-                presentCount: "",
-                unitName: "",
-                topicPoints: "",
-                tlmUsed: "હા (અસરકારક ઉપયોગ)",
-                techUsed: "હા",
-                diaryStatus: "અદ્યતન અને વ્યવસ્થિત",
-                remark: "",
-                overallRemark: ""
-              }
+              createDefaultObservationEntry(pParts[0] || 'morning', pParts[1] || '', logbookDaySel || 'સોમવાર', 0)
             ]
           };
         }
@@ -3268,27 +3280,10 @@
           ? parseInt(chosenPIdx, 10)
           : (rec.entries.length % 8);
 
-        const slot = getTimetableSlotInfo(sk, clsName, logbookDaySel, targetIdx);
-        rec.entries.push({
-          shiftKey: sk,
-          clsName: clsName,
-          pIdx: targetIdx,
-          pLabel: slot.pLabel,
-          time: slot.time,
-          subject: slot.subject,
-          teacher: slot.teacher,
-          regCount: "",
-          presentCount: "",
-          unitName: "",
-          topicPoints: "",
-          tlmUsed: "હા (અસરકારક ઉપયોગ)",
-          techUsed: "હા",
-          diaryStatus: "અદ્યતન અને વ્યવસ્થિત",
-          remark: "",
-          overallRemark: ""
-        });
+        const newEnt = createDefaultObservationEntry(sk, clsName, logbookDaySel, targetIdx);
+        rec.entries.push(newEnt);
         renderLogbookView();
-        showToast("➕ " + clsName + " — તાસ " + slot.pLabel + " (" + (slot.subject || "વિષય") + ") ઉમેરાયો!", 3500);
+        showToast("➕ " + clsName + " — તાસ " + newEnt.pLabel + " (" + (newEnt.subject || "વિષય") + ") ઉમેરાયો!", 3500);
       };
 
       window.removeObservedPeriodCard = function(entryIdx) {
@@ -3342,7 +3337,7 @@
       };
 
       window.onLogbookPerPageChange = function(val) {
-        logbookPerPageCount = parseInt(val, 10) || 3;
+        logbookPerPageCount = parseInt(val, 10) || 2;
         const rec = getCurrentLogbookRecord();
         rec.perPage = logbookPerPageCount;
         renderLogbookView();
@@ -3404,9 +3399,9 @@
             '</select>' +
             '<span style="font-weight:700; font-size:13px;">📄 A4 પેજ લેઆઉટ:</span>' +
             '<select style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookPerPageChange(this.value)">' +
-              '<option value="1"' + (logbookPerPageCount === 1 ? ' selected' : '') + '>1 નોંધ / પેજ (વિગતવાર)</option>' +
-              '<option value="2"' + (logbookPerPageCount === 2 ? ' selected' : '') + '>2 નોંધ / પેજ (મધ્યમ)</option>' +
-              '<option value="3"' + (logbookPerPageCount === 3 ? ' selected' : '') + '>3 નોંધ / પેજ (કોમ્પેક્ટ)</option>' +
+              '<option value="1"' + (logbookPerPageCount === 1 ? ' selected' : '') + '>1 નોંધ / પેજ (પૂર્ણ 13-મુદ્દા ફોર્મ)</option>' +
+              '<option value="2"' + (logbookPerPageCount === 2 ? ' selected' : '') + '>2 નોંધ / પેજ (સંતુલિત ટેબલ)</option>' +
+              '<option value="3"' + (logbookPerPageCount === 3 ? ' selected' : '') + '>3 નોંધ / પેજ (કોમ્પેક્ટ ટેબલ)</option>' +
             '</select>' +
           '</div>' +
           '<div class="live-control-group">' +
@@ -3457,98 +3452,111 @@
           return '<div class="obs-entry-card" style="border-color:' + tc.BORDER_CLR + ';">' +
             '<div class="obs-entry-top" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
               '<span>📌 નિરીક્ષણ નોંધ #' + (eIdx + 1) + ' • ' + escHtml(eCls) + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span> (' + escHtml(formatDdMmYyyy(logbookDateSel)) + ', ' + escHtml(logbookDaySel) + ')</span>' +
-              '<div class="no-print" style="display:flex; gap:6px; align-items:center;">' +
-                '<button type="button" class="btn btn-danger" onclick="removeObservedPeriodCard(' + eIdx + ')">🗑️ દૂર કરો</button>' +
-              '</div>' +
+              '<button type="button" class="btn btn-danger no-print" onclick="removeObservedPeriodCard(' + eIdx + ')">🗑️ દૂર કરો</button>' +
             '</div>' +
 
             '<div class="obs-grid-4">' +
               '<div>' +
-                '<label class="field-label">🏫 ધોરણ / વર્ગ પસંદ કરો</label>' +
+                '<label class="field-label">1. શિક્ષકનું નામ</label>' +
+                '<select style="font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', \'teacher\', this.value)">' + tchrOpts + '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">2. ધોરણ / વર્ગ</label>' +
                 '<select style="font-weight:700;" onchange="onObsClassDropdownChange(' + eIdx + ', this.value)">' + cardClassOpts + '</select>' +
               '</div>' +
               '<div>' +
-                '<label class="field-label">🕒 તાસ પસંદ કરો</label>' +
-                '<select style="font-weight:700;" onchange="onObsPeriodDropdownChange(' + eIdx + ', this.value)">' + pSelectHtml + '</select>' +
+                '<label class="field-label">🕒 તાસ અને વિષય (3)</label>' +
+                '<div style="display:flex; gap:6px;">' +
+                  '<select style="width:95px; font-weight:700;" onchange="onObsPeriodDropdownChange(' + eIdx + ', this.value)">' + pSelectHtml + '</select>' +
+                  '<select style="flex:1; font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', \'subject\', this.value)">' + subjOpts + '</select>' +
+                '</div>' +
               '</div>' +
               '<div>' +
-                '<label class="field-label">📚 વિષય (પસંદ કરો)</label>' +
-                '<select style="font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', \'subject\', this.value)">' + subjOpts + '</select>' +
+                '<label class="field-label">👥 રજી. સંખ્યા / હાજર સંખ્યા</label>' +
+                '<div style="display:flex; gap:6px;">' +
+                  '<input type="number" class="num" value="' + escHtml(ent.regCount || '') + '" placeholder="રજી." oninput="onObsFieldChange(' + eIdx + ', \'regCount\', this.value)">' +
+                  '<input type="number" class="num" value="' + escHtml(ent.presentCount || '') + '" placeholder="હાજર" oninput="onObsFieldChange(' + eIdx + ', \'presentCount\', this.value)">' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="obs-grid-2">' +
+              '<div>' +
+                '<label class="field-label">4. એકમ / પાઠનું નામ</label>' +
+                '<input type="text" value="' + escHtml(ent.unitName || '') + '" placeholder="દા.ત. ઈંટોની ઈમારત" oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
               '</div>' +
               '<div>' +
-                '<label class="field-label">👨‍🏫 શિક્ષકનું નામ (પસંદ કરો)</label>' +
-                '<select style="font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', \'teacher\', this.value)">' + tchrOpts + '</select>' +
+                '<label class="field-label">5. વિષયવસ્તુના મુદ્દા</label>' +
+                '<input type="text" value="' + escHtml(ent.topicPoints || '') + '" placeholder="દા.ત. એકમના દાખલાની ગણતરી" oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
               '</div>' +
             '</div>' +
 
             '<div class="obs-grid-4">' +
               '<div>' +
-                '<label class="field-label">👥 રજી. સંખ્યા</label>' +
-                '<input type="number" class="num" value="' + escHtml(ent.regCount || '') + '" placeholder="કુલ સંખ્યા" oninput="onObsFieldChange(' + eIdx + ', \'regCount\', this.value)">' +
+                '<label class="field-label">6. સંદર્ભ સાહિત્ય / TLM નો ઉપયોગ</label>' +
+                '<select onchange="onObsFieldChange(' + eIdx + ', \'tlmUsed\', this.value)">' +
+                  ['હા', 'હા (અસરકારક ઉપયોગ)', 'ના', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.tlmUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                '</select>' +
               '</div>' +
               '<div>' +
-                '<label class="field-label">🙋 હાજર સંખ્યા</label>' +
-                '<input type="number" class="num" value="' + escHtml(ent.presentCount || '') + '" placeholder="હાજર સંખ્યા" oninput="onObsFieldChange(' + eIdx + ', \'presentCount\', this.value)">' +
+                '<label class="field-label">7. ટેકનોલોજીનો ઉપયોગ</label>' +
+                '<select onchange="onObsFieldChange(' + eIdx + ', \'techUsed\', this.value)">' +
+                  ['કરેલ છે', 'કરેલ નથી', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.techUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                '</select>' +
               '</div>' +
               '<div>' +
-                '<label class="field-label">📖 એકમ / પાઠનું નામ</label>' +
-                '<input type="text" value="' + escHtml(ent.unitName || '') + '" placeholder="એકમ / પાઠ લખો..." oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
+                '<label class="field-label">8. વિષયવસ્તુની પૂર્વ તૈયારી</label>' +
+                '<select onchange="onObsFieldChange(' + eIdx + ', \'prepLevel\', this.value)">' +
+                  ['ઉત્તમ', 'સારી', 'મધ્યમ', 'સુધારાની જરૂર'].map(o => '<option value="' + o + '"' + (ent.prepLevel === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                '</select>' +
               '</div>' +
               '<div>' +
-                '<label class="field-label">📌 વિષયવસ્તુના મુદ્દા</label>' +
-                '<input type="text" value="' + escHtml(ent.topicPoints || '') + '" placeholder="મુખ્ય મુદ્દા લખો..." oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
+                '<label class="field-label">9. રોજનીશી મુજબ આયોજન</label>' +
+                '<select onchange="onObsFieldChange(' + eIdx + ', \'diaryStatus\', this.value)">' +
+                  ['હા', 'અદ્યતન', 'ના'].map(o => '<option value="' + o + '"' + (ent.diaryStatus === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                '</select>' +
               '</div>' +
             '</div>' +
 
-            '<div class="obs-grid-3" style="margin-bottom:10px;">' +
+            '<div class="obs-grid-2">' +
               '<div>' +
-                '<label class="field-label">🧩 TLM / સંદર્ભ સાહિત્ય</label>' +
-                '<select onchange="onObsFieldChange(' + eIdx + ', \'tlmUsed\', this.value)">' +
-                  ['હા (અસરકારક ઉપયોગ)', 'હા (આંશિક)', 'ના', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.tlmUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-                '</select>' +
+                '<label class="field-label">10. શિક્ષણકાર્યની સારી બાબતો</label>' +
+                '<input type="text" class="logbook-remark-input" data-eidx="' + eIdx + '" value="' + escHtml(ent.goodPoints || '') + '" placeholder="સારી બાબતો લખો..." oninput="onObsFieldChange(' + eIdx + ', \'goodPoints\', this.value)">' +
               '</div>' +
               '<div>' +
-                '<label class="field-label">💻 ટેકનોલોજીનો ઉપયોગ</label>' +
-                '<select onchange="onObsFieldChange(' + eIdx + ', \'techUsed\', this.value)">' +
-                  ['હા', 'ના', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.techUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-                '</select>' +
-              '</div>' +
-              '<div>' +
-                '<label class="field-label">📘 પૂર્વ તૈયારી / રોજનીશી</label>' +
-                '<select onchange="onObsFieldChange(' + eIdx + ', \'diaryStatus\', this.value)">' +
-                  ['અદ્યતન અને વ્યવસ્થિત', 'નિયમિત', 'સુધારાની જરૂર'].map(o => '<option value="' + o + '"' + (ent.diaryStatus === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-                '</select>' +
+                '<label class="field-label">11. મૂલ્યાંકન / ગૃહકાર્ય</label>' +
+                '<input type="text" value="' + escHtml(ent.evalHomework || '') + '" placeholder="મૂલ્યાંકન / ગૃહકાર્યની વિગત..." oninput="onObsFieldChange(' + eIdx + ', \'evalHomework\', this.value)">' +
               '</div>' +
             '</div>' +
 
             '<div style="margin-bottom:10px;">' +
-              '<label class="field-label">✍️ આચાર્યના નિરીક્ષણ અને સૂચનો (એડિટેબલ)</label>' +
-              '<input type="text" class="logbook-remark-input" data-eidx="' + eIdx + '" value="' + escHtml(ent.remark || '') + '" placeholder="આ તાસ અંગે આચાર્યના સૂચનો લખો..." oninput="onObsFieldChange(' + eIdx + ', \'remark\', this.value)">' +
+              '<label class="field-label">12. શિક્ષણકાર્ય દરમિયાન ધ્યાનમાં રાખવા જેવી બાબતો</label>' +
+              '<input type="text" value="' + escHtml(ent.watchPoints || '') + '" placeholder="ધ્યાનમાં રાખવા જેવી બાબતો લખો..." oninput="onObsFieldChange(' + eIdx + ', \'watchPoints\', this.value)">' +
             '</div>' +
 
-            '<div style="background:#FFFBEB; border:1px solid #FCD34D; border-radius:7px; padding:8px 10px;">' +
-              '<label class="field-label" style="color:#92400E !important;">🏆 આ તાસ માટે આચાર્યનો અભિપ્રાય (લૉગબુક નીચે):</label>' +
+            '<div style="background:#F8FAFC; border:1.5px solid #94A3B8; border-radius:7px; padding:8px 10px;">' +
+              '<label class="field-label" style="color:#0F172A !important;">13. એકંદરે આચાર્યનો અભિપ્રાય (દરેક તાસની લૉગબુક નીચે):</label>' +
               '<div class="no-print" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">' +
                 DEFAULT_OVERALL_PAMPHLET.map(txt =>
                   '<button type="button" class="preset-chip" onclick="applyPamphletToSpecificCard(' + eIdx + ', \'' + escHtml(txt) + '\')">+ ' + escHtml(txt) + '</button>'
                 ).join('') +
               '</div>' +
-              '<input type="text" class="lb-card-overall-inp" data-eidx="' + eIdx + '" value="' + escHtml(ent.overallRemark || '') + '" placeholder="આ તાસના નિરીક્ષણનો આચાર્યનો અભિપ્રાય લખો અથવા ઉપરથી પસંદ કરો..." oninput="onObsFieldChange(' + eIdx + ', \'overallRemark\', this.value)">' +
+              '<input type="text" class="lb-card-overall-inp" data-eidx="' + eIdx + '" value="' + escHtml(ent.overallRemark || '') + '" placeholder="એકંદરે આચાર્યનો અભિપ્રાય લખો..." oninput="onObsFieldChange(' + eIdx + ', \'overallRemark\', this.value)">' +
             '</div>' +
           '</div>';
         }).join('');
 
         out.innerHTML =
           '<div class="card" style="border:2px solid ' + tc.BORDER_CLR + ';">' +
-            '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:10px 14px; border-radius:8px; text-align:center; margin-bottom:12px;">' +
-              '<div style="font-size:18px; font-weight:700;">⭐ આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-              '<div style="font-size:12.5px; opacity:0.92;">શાળા: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • A4 પેજમાં ' + logbookPerPageCount + ' નોંધ લેઆઉટ</div>' +
+            '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:10px 14px; border:1.5px solid ' + tc.BORDER_CLR + '; border-radius:8px; text-align:center; margin-bottom:12px;">' +
+              '<div style="font-size:18px; font-weight:700;">📓 શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+              '<div style="font-size:12.5px; margin-top:2px;">શાળા: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • A4 પેજમાં ' + logbookPerPageCount + ' નોંધ</div>' +
             '</div>' +
 
-            '<div class="no-print" style="background:#EEF2FF; border:1px solid #C7D2FE; border-radius:8px; padding:10px; margin-bottom:14px;">' +
-              '<div style="font-size:12.5px; font-weight:700; color:#1E1B4B; margin-bottom:6px;">📋 તૈયાર સૂચન પેમ્ફલેટ (ક્લિક કરો એટલે સૂચન ભરાશે અને પછી તમે સુધારી શકશો):</div>' +
+            '<div class="no-print" style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:10px; margin-bottom:14px;">' +
+              '<div style="font-size:12.5px; font-weight:700; color:#1E293B; margin-bottom:6px;">📋 તૈયાર સૂચન પેમ્ફલેટ (ક્લિક કરો એટલે સૂચન ભરાશે અને પછી તમે સુધારી શકશો):</div>' +
               '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">' + pamphletChipsHtml + '</div>' +
-              '<div style="font-size:12.5px; font-weight:700; color:#92400E; margin-bottom:6px;">⭐ તમારા પસંદગીના સૂચનો (ઉમેરો, સુધારો અથવા ક્લિક કરીને વાપરો):</div>' +
+              '<div style="font-size:12.5px; font-weight:700; color:#78350F; margin-bottom:6px;">⭐ તમારા પસંદગીના સૂચનો (ઉમેરો, સુધારો અથવા ક્લિક કરીને વાપરો):</div>' +
               '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">' + customChipsHtml + '</div>' +
               '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
                 '<input type="text" id="newLbCustomSuggInput" style="flex:1; min-width:220px; padding:5px 8px; font-size:12.5px;" placeholder="નવું પસંદગીનું સૂચન અહીં લખો...">' +
@@ -3558,8 +3566,8 @@
 
             entryCardsHtml +
 
-            '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:38px;">' +
-              '<span>નિરીક્ષણ કરનાર શિક્ષક / વર્ગશિક્ષકની સહી</span>' +
+            '<div class="tt-sig-row" style="color:#0F172A; padding-top:38px;">' +
+              '<span>શિક્ષકની સહી</span>' +
               '<span>આચાર્યની સહી / સિક્કો</span>' +
             '</div>' +
           '</div>';
@@ -3580,7 +3588,7 @@
           const eIdx = parseInt(targetInp.getAttribute('data-eidx'), 10);
           const nextVal = targetInp.value.trim() ? (targetInp.value.trim() + " " + textVal) : textVal;
           targetInp.value = nextVal;
-          if (rec.entries[eIdx]) rec.entries[eIdx].remark = nextVal;
+          if (rec.entries[eIdx]) rec.entries[eIdx].goodPoints = nextVal;
           showToast("✅ સૂચન ઉમેરાયું! જરૂર મુજબ સુધારો પણ કરી શકો છો.", 3000);
         }
       };
@@ -3593,7 +3601,7 @@
         rec.entries[eIdx].overallRemark = nextVal;
         const inp = document.querySelector('.lb-card-overall-inp[data-eidx="' + eIdx + '"]');
         if (inp) inp.value = nextVal;
-        showToast("✅ આ તાસનો આચાર્ય અભિપ્રાય ભરાઈ ગયો! તમે તેમાં સુધારો પણ કરી શકો છો.", 2500);
+        showToast("✅ આ તાસનો આચાર્ય અભિપ્રાય ભરાઈ ગયો!", 2500);
       };
 
       window.addNewLbCustomSuggestion = function() {
@@ -3628,13 +3636,15 @@
         renderLogbookView();
       };
 
+      // Rich 13-point structured table matching KUJAD-2 PRI-LOGBOOK PDF style,
+      // light soothing theme, crisp B&W print contrast, and 3 distinct full-page A4 Portrait layouts (1, 2, or 3 per page)
       window.buildLogbookPrintableHtml = function() {
         const parts = (logbookClassSel || "morning||").split('||');
         const topSk = parts[0] || 'morning';
         const topSh = appData.shifts[topSk];
         const tc = THEMES[topSh?.themeKey] || THEMES.Theme1;
         const record = getCurrentLogbookRecord();
-        const perPage = parseInt(record.perPage || logbookPerPageCount || 3, 10);
+        const perPage = parseInt(record.perPage || logbookPerPageCount || 2, 10);
 
         const entries = record.entries && record.entries.length > 0 ? record.entries : [];
         const pages = [];
@@ -3650,102 +3660,103 @@
             const presStr = ent.presentCount || "-";
             const unitStr = ent.unitName || "-";
             const topicStr = ent.topicPoints || "-";
-            const tlmStr = ent.tlmUsed || "-";
-            const techStr = ent.techUsed || "-";
-            const diaryStr = ent.diaryStatus || "-";
-            const rmkStr = ent.remark || "";
+            const tlmStr = ent.tlmUsed || "હા";
+            const techStr = ent.techUsed || "કરેલ છે";
+            const prepStr = ent.prepLevel || "ઉત્તમ";
+            const diaryStr = ent.diaryStatus || "હા";
+            const goodStr = ent.goodPoints || "";
+            const evalStr = ent.evalHomework || "";
+            const watchStr = ent.watchPoints || "";
             const ovStr = ent.overallRemark || "";
 
             if (perPage === 1) {
-              return '<div class="lb-per-1-card" style="border-color:' + tc.BORDER_CLR + ';">' +
-                '<div>' +
-                  '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:7px 12px; border:1.5px solid #1E293B; border-radius:4px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:10px; font-size:14.5px;">' +
-                    '<span>નોંધ #' + globalNum + ' • ધોરણ / વર્ગ: ' + escHtml(ent.clsName || '-') + ' • તાસ: <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + '</span>' +
-                    '<span>વિષય: ' + escHtml(ent.subject || '-') + ' | શિક્ષક: ' + escHtml(ent.teacher || '-') + '</span>' +
-                  '</div>' +
-                  '<table style="width:100%; border-collapse:collapse; border:1.5px solid #1E293B; margin-bottom:12px; font-size:13.5px;">' +
-                    '<tr>' +
-                      '<td style="border:1px solid #334155; padding:7px 10px; background:#F8FAFC;"><strong>રજી. સંખ્યા:</strong> <span class="num">' + escHtml(regStr) + '</span></td>' +
-                      '<td style="border:1px solid #334155; padding:7px 10px; background:#F8FAFC;"><strong>હાજર સંખ્યા:</strong> <span class="num">' + escHtml(presStr) + '</span></td>' +
-                      '<td style="border:1px solid #334155; padding:7px 10px; background:#F8FAFC;"><strong>TLM ઉપયોગ:</strong> ' + escHtml(tlmStr) + '</td>' +
-                    '</tr>' +
-                    '<tr>' +
-                      '<td style="border:1px solid #334155; padding:7px 10px;"><strong>ટેકનોલોજી:</strong> ' + escHtml(techStr) + '</td>' +
-                      '<td colspan="2" style="border:1px solid #334155; padding:7px 10px;"><strong>પૂર્વ તૈયારી / રોજનીશી:</strong> ' + escHtml(diaryStr) + '</td>' +
-                    '</tr>' +
-                    '<tr>' +
-                      '<td colspan="3" style="border:1px solid #334155; padding:8px 10px; background:#F8FAFC;"><strong>એકમ / પાઠનું નામ:</strong> ' + escHtml(unitStr) + '</td>' +
-                    '</tr>' +
-                    '<tr>' +
-                      '<td colspan="3" style="border:1px solid #334155; padding:8px 10px;"><strong>વિષયવસ્તુના મુખ્ય મુદ્દા:</strong> ' + escHtml(topicStr) + '</td>' +
-                    '</tr>' +
-                  '</table>' +
-                  '<div style="border:1.5px solid #1E293B; border-radius:5px; padding:10px 12px; margin-bottom:12px; min-height:68px;">' +
-                    '<div style="font-weight:700; margin-bottom:4px; text-decoration:underline;">આચાર્યના વર્ગ નિરીક્ષણ અને સૂચનો:</div>' +
-                    '<div>' + escHtml(rmkStr) + '</div>' +
-                  '</div>' +
-                '</div>' +
-                '<div style="border:1.5px solid #0F172A; border-left:5px solid #0F172A; border-radius:5px; padding:10px 12px; background:#F8FAFC; min-height:54px;">' +
-                  '<strong>આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(ovStr) +
-                '</div>' +
-              '</div>';
+              // LAYOUT 1: Full-page 13-Row Structured Table matching KUJAD-2 PDF
+              return '<table class="lb-tbl-1">' +
+                '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700;">' +
+                  '<td style="width:42px; text-align:center;">ક્રમ</td>' +
+                  '<td style="width:36%;">નિરીક્ષણ મુદ્દા</td>' +
+                  '<td>વિગત / નોંધ (નોંધ #' + globalNum + ' • તાસ ' + escHtml(ent.pLabel || '') + (ent.time ? ' : ' + escHtml(ent.time) : '') + ')</td>' +
+                '</tr>' +
+                '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">1</td><td style="font-weight:700;">શિક્ષકનું નામ</td><td style="font-weight:700;">' + escHtml(ent.teacher || '-') + '</td></tr>' +
+                '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">2</td><td style="font-weight:700;">ધોરણ / વર્ગ &nbsp;|&nbsp; રજી. / હાજર સંખ્યા</td><td><strong>' + escHtml(ent.clsName || '-') + '</strong> &nbsp;&nbsp;•&nbsp;&nbsp; રજી. સંખ્યા: <strong class="num">' + escHtml(regStr) + '</strong> &nbsp;|&nbsp; હાજર સંખ્યા: <strong class="num">' + escHtml(presStr) + '</strong></td></tr>' +
+                '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">3</td><td style="font-weight:700;">વિષય</td><td style="font-weight:700;">' + escHtml(ent.subject || '-') + '</td></tr>' +
+                '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">4</td><td style="font-weight:700;">એકમ / પાઠનું નામ</td><td>' + escHtml(unitStr) + '</td></tr>' +
+                '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">5</td><td style="font-weight:700;">વિષયવસ્તુના મુદ્દા</td><td>' + escHtml(topicStr) + '</td></tr>' +
+                '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">6</td><td style="font-weight:700;">સંદર્ભ સાહિત્ય / TLM નો ઉપયોગ કરેલ છે?</td><td>' + escHtml(tlmStr) + '</td></tr>' +
+                '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">7</td><td style="font-weight:700;">ટેકનોલોજીનો ઉપયોગ</td><td>' + escHtml(techStr) + '</td></tr>' +
+                '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">8</td><td style="font-weight:700;">વિષયવસ્તુની પૂર્વ તૈયારી</td><td>' + escHtml(prepStr) + '</td></tr>' +
+                '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">9</td><td style="font-weight:700;">રોજનીશી મુજબ આયોજન અને તૈયારી</td><td>' + escHtml(diaryStr) + '</td></tr>' +
+                '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">10</td><td style="font-weight:700;">શિક્ષણકાર્યની સારી બાબતો</td><td>' + escHtml(goodStr) + '</td></tr>' +
+                '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">11</td><td style="font-weight:700;">મૂલ્યાંકન / ગૃહકાર્ય</td><td>' + escHtml(evalStr) + '</td></tr>' +
+                '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">12</td><td style="font-weight:700;">શિક્ષણકાર્ય દરમિયાન ધ્યાનમાં રાખવા જેવી બાબતો</td><td>' + escHtml(watchStr) + '</td></tr>' +
+                '<tr style="background:' + tc.SUB_BG + '; font-weight:700;"><td class="num" style="text-align:center;">13</td><td>એકંદરે આચાર્યનો અભિપ્રાય</td><td>' + escHtml(ovStr) + '</td></tr>' +
+              '</table>';
             }
 
             if (perPage === 2) {
-              return '<div class="lb-per-2-card" style="border-color:' + tc.BORDER_CLR + ';">' +
-                '<div>' +
-                  '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; border:1px solid #1E293B; border-radius:4px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:7px;">' +
-                    '<span>#' + globalNum + ' • ધોરણ/વર્ગ: ' + escHtml(ent.clsName || '-') + ' • તાસ: <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + '</span>' +
-                    '<span>વિષય: ' + escHtml(ent.subject || '-') + ' | શિક્ષક: ' + escHtml(ent.teacher || '-') + '</span>' +
-                  '</div>' +
-                  '<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; border:1px solid #334155; padding:6px 8px; border-radius:4px; margin-bottom:7px; background:#F8FAFC;">' +
-                    '<div><strong>રજી. સંખ્યા:</strong> <span class="num">' + escHtml(regStr) + '</span> &nbsp;|&nbsp; <strong>હાજર:</strong> <span class="num">' + escHtml(presStr) + '</span></div>' +
-                    '<div><strong>TLM:</strong> ' + escHtml(tlmStr) + ' &nbsp;|&nbsp; <strong>ટેકનોલોજી:</strong> ' + escHtml(techStr) + '</div>' +
-                    '<div><strong>એકમ/પાઠ:</strong> ' + escHtml(unitStr) + '</div>' +
-                    '<div><strong>રોજનીશી:</strong> ' + escHtml(diaryStr) + ' &nbsp;|&nbsp; <strong>મુદ્દા:</strong> ' + escHtml(topicStr) + '</div>' +
-                  '</div>' +
-                  '<div style="border:1px solid #334155; border-radius:4px; padding:6px 9px; margin-bottom:7px; min-height:36px;">' +
-                    '<strong>નિરીક્ષણ / સૂચનો:</strong> ' + escHtml(rmkStr) +
-                  '</div>' +
-                '</div>' +
-                '<div style="border:1.25px solid #0F172A; border-left:4px solid #0F172A; border-radius:4px; padding:6px 10px; background:#F8FAFC;">' +
-                  '<strong>આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(ovStr) +
-                '</div>' +
-              '</div>';
+              // LAYOUT 2: 2 balanced 2-column structured tables per A4 Portrait page
+              return '<table class="lb-tbl-2">' +
+                '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700;">' +
+                  '<td colspan="4" style="padding:5px 8px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' &nbsp;|&nbsp; 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ ' + escHtml(ent.pLabel || '') + ') &nbsp;|&nbsp; 3. વિષય: ' + escHtml(ent.subject || '-') + '</td>' +
+                '</tr>' +
+                '<tr class="lb-zebra-odd">' +
+                  '<td style="width:24%; font-weight:700;">રજી. / હાજર સંખ્યા</td><td style="width:26%;"><span class="num">' + escHtml(regStr) + '</span> / <span class="num">' + escHtml(presStr) + '</span></td>' +
+                  '<td style="width:24%; font-weight:700;">4. એકમ / પાઠ</td><td style="width:26%;">' + escHtml(unitStr) + '</td>' +
+                '</tr>' +
+                '<tr class="lb-zebra-even">' +
+                  '<td style="font-weight:700;">5. વિષયવસ્તુના મુદ્દા</td><td>' + escHtml(topicStr) + '</td>' +
+                  '<td style="font-weight:700;">6. TLM ઉપયોગ</td><td>' + escHtml(tlmStr) + '</td>' +
+                '</tr>' +
+                '<tr class="lb-zebra-odd">' +
+                  '<td style="font-weight:700;">7. ટેકનોલોજી ઉપયોગ</td><td>' + escHtml(techStr) + '</td>' +
+                  '<td style="font-weight:700;">8-9. પૂર્વ તૈયારી / રોજનીશી</td><td>' + escHtml(prepStr) + ' (' + escHtml(diaryStr) + ')</td>' +
+                '</tr>' +
+                '<tr class="lb-zebra-even">' +
+                  '<td style="font-weight:700;">10. સારી બાબતો</td><td colspan="3">' + escHtml(goodStr) + '</td>' +
+                '</tr>' +
+                '<tr class="lb-zebra-odd">' +
+                  '<td style="font-weight:700;">11. મૂલ્યાંકન / ગૃહકાર્ય</td><td colspan="3">' + escHtml(evalStr) + '</td>' +
+                '</tr>' +
+                '<tr class="lb-zebra-even">' +
+                  '<td style="font-weight:700;">12. ધ્યાનમાં રાખવા જેવી બાબતો</td><td colspan="3">' + escHtml(watchStr) + '</td>' +
+                '</tr>' +
+                '<tr style="background:' + tc.SUB_BG + '; font-weight:700;">' +
+                  '<td>13. એકંદરે આચાર્યનો અભિપ્રાય</td><td colspan="3">' + escHtml(ovStr) + '</td>' +
+                '</tr>' +
+              '</table>';
             }
 
-            return '<div class="lb-per-3-card" style="border-color:' + tc.BORDER_CLR + ';">' +
-              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 8px; border:1px solid #334155; border-radius:3px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:4px;">' +
-                '<span>#' + globalNum + ' • ' + escHtml(ent.clsName || '-') + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + ' • વિષય: ' + escHtml(ent.subject || '-') + '</span>' +
-                '<span>શિક્ષક: ' + escHtml(ent.teacher || '-') + '</span>' +
-              '</div>' +
-              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:3px; padding:0 2px;">' +
-                '<span><strong>રજી.:</strong> <span class="num">' + escHtml(regStr) + '</span> | <strong>હાજર:</strong> <span class="num">' + escHtml(presStr) + '</span></span>' +
-                '<span><strong>એકમ:</strong> ' + escHtml(unitStr) + '</span>' +
-                '<span><strong>મુદ્દા:</strong> ' + escHtml(topicStr) + '</span>' +
-              '</div>' +
-              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:3px; padding:0 2px;">' +
-                '<span><strong>TLM:</strong> ' + escHtml(tlmStr) + '</span>' +
-                '<span><strong>ટેકનોલોજી:</strong> ' + escHtml(techStr) + '</span>' +
-                '<span><strong>રોજનીશી:</strong> ' + escHtml(diaryStr) + '</span>' +
-              '</div>' +
-              '<div style="margin-bottom:3px; padding:0 2px;"><strong>સૂચનો / નિરીક્ષણ:</strong> ' + escHtml(rmkStr) + '</div>' +
-              '<div style="border-top:1.5px solid #334155; padding-top:3px; font-weight:700; background:#F8FAFC; padding:3px 6px; border-radius:3px;">' +
-                '<span>આચાર્યનો અભિપ્રાય:</span> <span style="font-weight:600;">' + escHtml(ovStr) + '</span>' +
-              '</div>' +
-            '</div>';
+            // LAYOUT 3: 3 crisp full-width structured tables filling the entire A4 Portrait page
+            return '<table class="lb-tbl-3">' +
+              '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700;">' +
+                '<td colspan="4" style="padding:3.5px 7px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' | 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ ' + escHtml(ent.pLabel || '') + ') | 3. વિષય: ' + escHtml(ent.subject || '-') + ' | રજી./હાજર: <span class="num">' + escHtml(regStr) + '/' + escHtml(presStr) + '</span></td>' +
+              '</tr>' +
+              '<tr class="lb-zebra-odd">' +
+                '<td style="width:22%; font-weight:700;">4-5. એકમ / મુદ્દા</td><td style="width:28%;">' + escHtml(unitStr) + ' — ' + escHtml(topicStr) + '</td>' +
+                '<td style="width:24%; font-weight:700;">6-9. TLM / ટેક. / તૈયારી / રોજનીશી</td><td style="width:26%;">TLM: ' + escHtml(tlmStr) + ', ટેક.: ' + escHtml(techStr) + ', ' + escHtml(prepStr) + ' (' + escHtml(diaryStr) + ')</td>' +
+              '</tr>' +
+              '<tr class="lb-zebra-even">' +
+                '<td style="font-weight:700;">10. સારી બાબતો</td><td colspan="3">' + escHtml(goodStr) + '</td>' +
+              '</tr>' +
+              '<tr class="lb-zebra-odd">' +
+                '<td style="font-weight:700;">11-12. મૂલ્યાંકન / સૂચનો</td><td colspan="3">' + escHtml(evalStr) + (watchStr ? ' | ' + escHtml(watchStr) : '') + '</td>' +
+              '</tr>' +
+              '<tr style="background:' + tc.SUB_BG + '; font-weight:700;">' +
+                '<td>13. એકંદરે આચાર્યનો અભિપ્રાય</td><td colspan="3">' + escHtml(ovStr) + '</td>' +
+              '</tr>' +
+            '</table>';
           }).join('');
 
           return '<div class="lb-a4-page" style="border-color:' + tc.BORDER_CLR + ';">' +
             '<div>' +
-              '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:6px 10px; font-weight:700; font-size:15px; text-align:center; border:1px solid #0F172A; border-radius:4px 4px 0 0;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 10px; font-size:11.5px; font-weight:700; display:flex; justify-content:space-between; border:1px solid #334155; border-top:none; margin-bottom:7px;">' +
+              '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:6px 10px; font-weight:700; font-size:15.5px; text-align:center; border:1.5px solid #0F172A; border-radius:4px 4px 0 0;">શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 10px; font-size:11.5px; font-weight:700; display:flex; justify-content:space-between; border:1.5px solid #0F172A; border-top:none;">' +
                 '<span>શાળા:- ' + escHtml(appData.schoolName || '') + (currentSession ? ' (ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>)' : '') + '</span>' +
-                '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • <span class="num">' + perPage + '</span>/પેજ • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
+                '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
               '</div>' +
             '</div>' +
             '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
-            '<div class="tt-sig-row" style="color:#0F172A; padding-top:26px;">' +
+            '<div class="tt-sig-row" style="color:#0F172A; padding-top:22px;">' +
               '<span>શિક્ષકની સહી</span>' +
               '<span>આચાર્યની સહી / સિક્કો</span>' +
             '</div>' +
