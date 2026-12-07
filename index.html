@@ -529,6 +529,11 @@
           <button id="btnSaveSetup" class="btn btn-save" onclick="syncAllToCloud('💾 બધો સેટઅપ ડેટા સેવ થઈ ગયો!')">💾 સેટઅપ સેવ કરો</button>
           <button id="btnSaveVersion" class="btn btn-ver" onclick="saveCurrentAsVersion()">📌 આ સમયપત્રક સેવ કરો</button>
           <button id="btnLoadCloud" class="btn btn-load" onclick="loadFromCloudManual()">📂 ડેટા લાવો</button>
+          <button class="btn btn-light" onclick="exportJsonBackup()">⬇️ JSON બેકઅપ</button>
+          <label class="btn btn-light" style="cursor:pointer; margin:0;">
+            ⬆️ JSON રિસ્ટોર
+            <input type="file" id="jsonRestoreInput" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(event)">
+          </label>
           <select id="aiEffortMode" title="AI પ્રયાસ મોડ" style="width:auto; padding:6px 8px; font-size:12.5px; font-weight:700; border-radius:8px; border:2px solid #F59E0B; background:#FFFBEB !important; color:#1E1B4B !important; cursor:pointer;">
             <option value="fast">⚡ ઝડપી (1.5 કરોડ)</option>
             <option value="medium" selected>🚀 મધ્યમ (3.2 કરોડ)</option>
@@ -566,7 +571,7 @@
               <button class="btn btn-light btn-sm" onclick="loadDemoData()">📋 ડેમો ડેટા ભરો</button>
             </div>
           </div>
-          <div class="grid-2">
+          <div class="grid-2" style="margin-bottom:10px;">
             <div>
               <label class="field-label">શાળાનું નામ</label>
               <input type="text" id="schoolName" placeholder="દા.ત. ઝાણું પ્રાથમિક શાળા" oninput="onSchoolInfoChange()">
@@ -574,6 +579,14 @@
             <div>
               <label class="field-label">શૈક્ષણિક વર્ષ</label>
               <input type="text" id="academicYear" class="num" placeholder="2026-27" oninput="onSchoolInfoChange()">
+            </div>
+          </div>
+          <div>
+            <label class="field-label">🔗 Apps Script બેકએન્ડ Web App URL (વૈકલ્પિક — Google Drive માં સીધો ડેટા સેવ/લોડ કરવા માટે)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="appsScriptBackendUrl" class="num" style="flex:1; min-width:260px;" placeholder="https://script.google.com/macros/s/AKfycb.../exec" onchange="onAppsScriptUrlChange(this.value)">
+              <button class="btn btn-save btn-sm" onclick="saveAppsScriptUrlFromInput()">💾 લિંક સેવ કરો</button>
+              <button class="btn btn-load btn-sm" onclick="testAppsScriptBackend()">🔌 કનેક્શન ચકાસો</button>
             </div>
           </div>
         </div>
@@ -3617,14 +3630,170 @@
       });
     }
   </script>
-  <!-- GITHUB PAGES STANDALONE & OFFLINE/LOCAL STORAGE BRIDGE -->
+  <!-- APPS SCRIPT BACKEND BRIDGE & JSON BACKUP/RESTORE -->
   <script>
-    (function enableGitHubPagesSupport() {
-      const hasAppsScript = (typeof google !== 'undefined' && google.script && google.script.run);
-      if (hasAppsScript) return;
-
+    (function setupJsonAndAppsScriptBridge() {
+      const SCRIPT_URL_KEY = 'GH_TT_APPS_SCRIPT_URL_V1';
       const GH_REGISTRY_KEY = 'GH_TT_SCHOOLS_REGISTRY_V1';
       const GH_DATA_PREFIX = 'GH_TT_SCHOOL_DATA_V1_';
+
+      function getBackendUrl() {
+        try {
+          const fromInput = (document.getElementById('appsScriptBackendUrl')?.value || '').trim();
+          if (fromInput) return fromInput;
+          return (localStorage.getItem(SCRIPT_URL_KEY) || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      window.onAppsScriptUrlChange = function(val) {
+        try {
+          localStorage.setItem(SCRIPT_URL_KEY, (val || '').trim());
+        } catch (e) {}
+      };
+
+      window.saveAppsScriptUrlFromInput = function() {
+        const val = (document.getElementById('appsScriptBackendUrl')?.value || '').trim();
+        try { localStorage.setItem(SCRIPT_URL_KEY, val); } catch (e) {}
+        showToast(val ? "✅ Apps Script બેકએન્ડ URL સેવ થઈ ગઈ!" : "ℹ️ બેકએન્ડ URL ખાલી કરવામાં આવી.");
+      };
+
+      function syncBackendUrlField() {
+        const el = document.getElementById('appsScriptBackendUrl');
+        if (!el) return;
+        try {
+          const saved = localStorage.getItem(SCRIPT_URL_KEY) || '';
+          if (saved && !el.value) el.value = saved;
+        } catch (e) {}
+      }
+
+      // JSON Backup Export
+      window.exportJsonBackup = function() {
+        const bundle = {
+          app: 'Advanced_School_Timetable_MultiSchool',
+          exportedAt: new Date().toISOString(),
+          sessionSchool: currentSession || null,
+          appData: appData,
+          generatedState: generatedState,
+          savedVersions: savedVersions,
+          savedLogbooks: savedLogbooks
+        };
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeSchool = ((appData && appData.schoolName) || (currentSession && currentSession.schoolName) || 'School')
+          .replace(/\s+/g, '_');
+        const disePart = (currentSession && currentSession.dise) ? ('_' + currentSession.dise) : '';
+        a.href = url;
+        a.download = 'Timetable_Backup_' + safeSchool + disePart + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("⬇️ JSON બેકઅપ ફાઇલ ડાઉનલોડ થઈ ગઈ!", 3500);
+      };
+
+      // JSON Backup Restore
+      window.importJsonBackup = function(ev) {
+        const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || (!parsed.appData && !parsed.shifts)) {
+              alert("⚠️ માન્ય સમયપત્રક JSON બેકઅપ ફાઇલ નથી.");
+              return;
+            }
+            const payload = parsed.appData ? parsed : {
+              appData: parsed,
+              generatedState: null,
+              savedVersions: [],
+              savedLogbooks: {}
+            };
+            applyLoadedPayload(payload, "✅ JSON બેકઅપમાંથી ડેટા રિસ્ટોર થઈ ગયો!");
+            if (currentSession && currentSession.dise) {
+              try {
+                localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify({
+                  appData: appData,
+                  generatedState: generatedState,
+                  savedVersions: savedVersions,
+                  savedLogbooks: savedLogbooks
+                }));
+              } catch (err) {}
+            }
+          } catch (err) {
+            alert("❌ JSON વાંચવામાં ભૂલ: " + err.message);
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+        ev.target.value = '';
+      };
+
+      // Call external Apps Script Web App via JSONP when running outside google.script.run
+      function callExternalScriptJsonp(action, params, onDone, onErr) {
+        const baseUrl = getBackendUrl();
+        if (!baseUrl) {
+          if (onErr) onErr(new Error("Apps Script Web App URL સેટ કરેલ નથી."));
+          return;
+        }
+        const cbName = 'ttJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+        const q = new URLSearchParams(Object.assign({ action: action, callback: cbName }, params || {}));
+        const scriptEl = document.createElement('script');
+
+        const timer = setTimeout(() => {
+          cleanup();
+          if (onErr) onErr(new Error("Apps Script બેકએન્ડનો જવાબ મળવામાં સમય લાગ્યો."));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+        }
+
+        window[cbName] = function(resp) {
+          cleanup();
+          if (onDone) onDone(resp);
+        };
+
+        scriptEl.onerror = function() {
+          cleanup();
+          if (onErr) onErr(new Error("Apps Script URL લોડ થઈ શક્યું નથી (Deploy access 'Anyone' છે કે કેમ તપાસો)."));
+        };
+
+        scriptEl.src = baseUrl + sep + q.toString();
+        document.body.appendChild(scriptEl);
+      }
+
+      window.testAppsScriptBackend = function() {
+        const url = getBackendUrl();
+        if (!url) {
+          alert("⚠️ પહેલા Apps Script Web App URL (https://script.google.com/macros/s/.../exec) લખો.");
+          return;
+        }
+        showToast("🔌 Apps Script બેકએન્ડ કનેક્શન ચકાસી રહ્યા છીએ...");
+        callExternalScriptJsonp(
+          'ping',
+          {},
+          res => {
+            if (res && res.ok) {
+              showToast("✅ Apps Script બેકએન્ડ સફળતાપૂર્વક જોડાયેલ છે!", 4000);
+            } else {
+              alert("⚠️ જવાબ મળ્યો, પણ Code.gs માં JSONP હેન્ડલર અપડેટ કરવું પડશે: " + JSON.stringify(res || {}));
+            }
+          },
+          err => alert("❌ કનેક્શન એરર: " + err.message)
+        );
+      };
+
+      const hasNativeBridge = (typeof google !== 'undefined' && google.script && google.script.run);
+      if (hasNativeBridge) {
+        setTimeout(syncBackendUrlField, 100);
+        return;
+      }
 
       const defaultGhRegistry = [
         {
@@ -3654,8 +3823,8 @@
         localStorage.setItem(GH_REGISTRY_KEY, JSON.stringify(arr));
       }
 
-      const origSubmitLogin = window.submitSchoolLogin;
       window.submitSchoolLogin = function(isAuto) {
+        syncBackendUrlField();
         const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
         const pin = (document.getElementById('loginPin').value || '').trim();
         const errBox = document.getElementById('loginErrorBox');
@@ -3666,44 +3835,69 @@
           return;
         }
 
-        const reg = readGhRegistry();
-        let matched = reg.find(s => (s.email || '').toLowerCase() === email && String(s.pin) === pin);
-        const isAdm = (email === 'thedppatel@gmail.com' || email === 'ahm06zanu@gmail.com');
+        const finishLocalLogin = function() {
+          const reg = readGhRegistry();
+          let matched = reg.find(s => (s.email || '').toLowerCase() === email && String(s.pin) === pin);
+          const isAdm = (email === 'thedppatel@gmail.com' || email === 'ahm06zanu@gmail.com');
 
-        if (!matched && isAdm) {
-          matched = reg.find(s => s.dise === '24070607601' && String(s.pin) === pin);
+          if (!matched && isAdm) {
+            matched = reg.find(s => s.dise === '24070607601' && String(s.pin) === pin);
+          }
+
+          if (!matched) {
+            if (typeof showLoginError === 'function') {
+              showLoginError("❌ અમાન્ય Gmail ID અથવા Secret PIN! (ડિફોલ્ટ: ahm06zanu@gmail.com / PIN: 1234)");
+            }
+            return;
+          }
+
+          if (!isAdm && (matched.status || 'Active') !== 'Active') {
+            if (typeof showLoginError === 'function') showLoginError("⛔ આ શાળાનું એકાઉન્ટ સસ્પેન્ડ (Suspended) છે.");
+            return;
+          }
+
+          if (document.getElementById('rememberLoginChk').checked) {
+            try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
+          }
+
+          let storedPayload = null;
+          try {
+            const rawData = localStorage.getItem(GH_DATA_PREFIX + matched.dise);
+            if (rawData) storedPayload = JSON.parse(rawData);
+          } catch (e) {}
+
+          onLoginSuccess({
+            success: true,
+            isAdmin: isAdm || (matched.email === 'ahm06zanu@gmail.com' || matched.email === 'thedppatel@gmail.com'),
+            appUrl: window.location.href,
+            school: matched,
+            payload: storedPayload
+          }, email);
+          setTimeout(syncBackendUrlField, 100);
+        };
+
+        if (getBackendUrl()) {
+          callExternalScriptJsonp(
+            'authenticate',
+            { email: email, pin: pin },
+            res => {
+              if (res && res.success && res.school) {
+                if (document.getElementById('rememberLoginChk').checked) {
+                  try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
+                }
+                onLoginSuccess(res, email);
+                setTimeout(syncBackendUrlField, 100);
+              } else {
+                finishLocalLogin();
+              }
+            },
+            () => finishLocalLogin()
+          );
+        } else {
+          finishLocalLogin();
         }
-
-        if (!matched) {
-          if (typeof showLoginError === 'function') showLoginError("❌ અમાન્ય Gmail ID અથવા Secret PIN! (ડિફોલ્ટ: ahm06zanu@gmail.com / PIN: 1234)");
-          return;
-        }
-
-        if (!isAdm && (matched.status || 'Active') !== 'Active') {
-          if (typeof showLoginError === 'function') showLoginError("⛔ આ શાળાનું એકાઉન્ટ સસ્પેન્ડ (Suspended) છે.");
-          return;
-        }
-
-        if (document.getElementById('rememberLoginChk').checked) {
-          try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
-        }
-
-        let storedPayload = null;
-        try {
-          const rawData = localStorage.getItem(GH_DATA_PREFIX + matched.dise);
-          if (rawData) storedPayload = JSON.parse(rawData);
-        } catch (e) {}
-
-        onLoginSuccess({
-          success: true,
-          isAdmin: isAdm || (matched.email === 'ahm06zanu@gmail.com' || matched.email === 'thedppatel@gmail.com'),
-          appUrl: window.location.href,
-          school: matched,
-          payload: storedPayload
-        }, email);
       };
 
-      const origSyncCloud = window.syncAllToCloud;
       window.syncAllToCloud = function(customMsg) {
         if (!currentSession || !currentSession.dise) {
           showToast("⚠️ પહેલા શાળાનું લૉગિન કરો.");
@@ -3715,36 +3909,65 @@
           savedVersions: savedVersions,
           savedLogbooks: savedLogbooks
         };
+        const jsonStr = JSON.stringify(payloadObj);
         try {
-          localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify(payloadObj));
-          showToast((customMsg || "✅ સેવ થઈ ગયું!") + " (Browser Storage)", 3500);
+          localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, jsonStr);
         } catch (err) {
           alert("❌ સ્ટોરેજ એરર: " + err.message);
+          return;
+        }
+
+        if (getBackendUrl()) {
+          callExternalScriptJsonp(
+            'saveData',
+            { dise: currentSession.dise, data: jsonStr },
+            res => showToast((customMsg || "✅ સેવ થઈ ગયું!") + (res && res.success ? " (Drive + Browser)" : " (Browser)"), 3500),
+            () => showToast((customMsg || "✅ સેવ થઈ ગયું!") + " (Browser Storage)", 3500)
+          );
+        } else {
+          showToast((customMsg || "✅ સેવ થઈ ગયું!") + " (Browser Storage)", 3500);
         }
       };
 
-      const origLoadManual = window.loadFromCloudManual;
       window.loadFromCloudManual = function() {
         if (!currentSession || !currentSession.dise) return;
-        try {
-          const raw = localStorage.getItem(GH_DATA_PREFIX + currentSession.dise);
-          if (raw) {
-            applyLoadedPayload(JSON.parse(raw), "✅ સેવ કરેલો ડેટા લોડ થઈ ગયો!");
-          } else {
-            showToast("⚠️ આ શાળા માટે હજુ કોઈ સેવ કરેલો ડેટા નથી.");
+        const loadLocal = function() {
+          try {
+            const raw = localStorage.getItem(GH_DATA_PREFIX + currentSession.dise);
+            if (raw) {
+              applyLoadedPayload(JSON.parse(raw), "✅ સેવ કરેલો ડેટા લોડ થઈ ગયો!");
+            } else {
+              showToast("⚠️ આ શાળા માટે હજુ કોઈ સેવ કરેલો ડેટા નથી. '⬆️ JSON રિસ્ટોર' અથવા 'સેટઅપ સેવ કરો' વાપરો.", 4500);
+            }
+          } catch (e) {
+            alert("❌ લોડ એરર: " + e.message);
           }
-        } catch (e) {
-          alert("❌ લોડ એરર: " + e.message);
+        };
+
+        if (getBackendUrl()) {
+          callExternalScriptJsonp(
+            'loadData',
+            { dise: currentSession.dise },
+            res => {
+              if (res && res.success && res.payload) {
+                localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify(res.payload));
+                applyLoadedPayload(res.payload, "✅ Apps Script Drive માંથી ડેટા લોડ થઈ ગયો!");
+              } else {
+                loadLocal();
+              }
+            },
+            () => loadLocal()
+          );
+        } else {
+          loadLocal();
         }
       };
 
-      const origLoadAdmin = window.loadAdminSchools;
       window.loadAdminSchools = function() {
         adminSchoolsCache = readGhRegistry();
         if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
       };
 
-      const origSaveAdmin = window.saveAdminSchool;
       window.saveAdminSchool = function() {
         const origDise = document.getElementById('admOriginalDise').value;
         const obj = {
@@ -3772,7 +3995,6 @@
         showToast("✅ શાળા '" + obj.schoolName + "' સેવ થઈ ગઈ!");
       };
 
-      const origDelAdmin = window.deleteAdminSchool;
       window.deleteAdminSchool = function(dise) {
         if (dise === '24070607601') return;
         if (!confirm("શું તમે ખરેખર DISE " + dise + " વાળી શાળા દૂર કરવા માંગો છો?")) return;
