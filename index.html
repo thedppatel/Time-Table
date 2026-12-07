@@ -1713,7 +1713,7 @@
     }
 
     function getLogbookKey() {
-      return (logbookClassSel || "") + "||" + (logbookDateSel || "");
+      return (logbookDateSel || "") + "||" + (logbookDaySel || "");
     }
 
     function onLogbookClassChange(val) {
@@ -1732,18 +1732,10 @@
       renderLogbookView();
     }
 
-    function onLogbookOverallRemarkInput(val) {
-      const rec = getCurrentLogbookRecord();
-      rec.overallRemark = val;
-    }
-
     function saveCurrentLogbookEntry() {
       const rec = getCurrentLogbookRecord();
       rec.date = logbookDateSel;
       rec.day = logbookDaySel;
-      rec.classCombo = logbookClassSel;
-      const ovEl = document.getElementById('lbOverallRemark');
-      if (ovEl) rec.overallRemark = ovEl.value;
       savedLogbooks[getLogbookKey()] = rec;
       syncAllToCloud("📓 " + formatDdMmYyyy(logbookDateSel) + " ની આચાર્ય લોગબુક સેવ થઈ ગઈ!");
     }
@@ -1753,7 +1745,7 @@
       openPrintWindowWithHtml(htmlContent, 'portrait', 'આચાર્ય લોગબુક - ' + (appData.schoolName || ''));
     }
   </script>
-<script>
+  <script>
     const EXP_TABLE_SIZE = 16384;
     const expTableInt = new Int32Array(EXP_TABLE_SIZE);
     for (let i = 0; i < EXP_TABLE_SIZE; i++) {
@@ -3121,7 +3113,7 @@
   </script>
 
   <script>
-    (function setupSelectiveIdealLogbookAndBridge() {
+    (function setupMultiClassLogbookWithPerPeriodRemark() {
       const CUSTOM_SUGG_KEY = 'GH_TT_CUSTOM_LOGBOOK_SUGGESTIONS_V1';
       const SCRIPT_URL_KEY = 'GH_TT_APPS_SCRIPT_URL_V1';
       const GH_REGISTRY_KEY = 'GH_TT_SCHOOLS_REGISTRY_V1';
@@ -3226,18 +3218,19 @@
       window.getCurrentLogbookRecord = function() {
         const k = getLogbookKey();
         if (!savedLogbooks[k]) {
-          const parts = (logbookClassSel || "morning||").split('||');
-          const sk = parts[0] || 'morning';
-          const clsName = parts[1] || '';
-          const firstSlot = getTimetableSlotInfo(sk, clsName, logbookDaySel || 'સોમવાર', 0);
+          const avail = getAvailableLogbookClasses();
+          const defCombo = logbookClassSel || (avail.length > 0 ? (avail[0].sk + '||' + avail[0].cls) : 'morning||');
+          const pParts = defCombo.split('||');
+          const firstSlot = getTimetableSlotInfo(pParts[0] || 'morning', pParts[1] || '', logbookDaySel || 'સોમવાર', 0);
 
           savedLogbooks[k] = {
             date: logbookDateSel || getTodayIsoDate(),
             day: logbookDaySel || "સોમવાર",
-            classCombo: logbookClassSel || "",
             perPage: logbookPerPageCount,
             entries: [
               {
+                shiftKey: pParts[0] || 'morning',
+                clsName: pParts[1] || '',
                 pIdx: 0,
                 pLabel: firstSlot.pLabel,
                 time: firstSlot.time,
@@ -3250,12 +3243,10 @@
                 tlmUsed: "હા (અસરકારક ઉપયોગ)",
                 techUsed: "હા",
                 diaryStatus: "અદ્યતન અને વ્યવસ્થિત",
-                goodPoints: "",
-                evalHomework: "",
-                remark: ""
+                remark: "",
+                overallRemark: ""
               }
-            ],
-            overallRemark: ""
+            ]
           };
         }
         if (!Array.isArray(savedLogbooks[k].entries)) {
@@ -3264,18 +3255,21 @@
         return savedLogbooks[k];
       };
 
-      window.addObservedPeriodCard = function(chosenPIdx) {
-        const parts = (logbookClassSel || "morning||").split('||');
-        const sk = parts[0] || 'morning';
-        const clsName = parts[1] || '';
+      window.addObservedPeriodCard = function(comboVal, chosenPIdx) {
+        const useCombo = comboVal || logbookClassSel || 'morning||';
+        const pParts = useCombo.split('||');
+        const sk = pParts[0] || 'morning';
+        const clsName = pParts[1] || '';
         const rec = getCurrentLogbookRecord();
 
         const targetIdx = (chosenPIdx !== undefined && chosenPIdx !== null && chosenPIdx !== "")
           ? parseInt(chosenPIdx, 10)
-          : ((rec.entries.length) % 8);
+          : (rec.entries.length % 8);
 
         const slot = getTimetableSlotInfo(sk, clsName, logbookDaySel, targetIdx);
         rec.entries.push({
+          shiftKey: sk,
+          clsName: clsName,
           pIdx: targetIdx,
           pLabel: slot.pLabel,
           time: slot.time,
@@ -3288,12 +3282,11 @@
           tlmUsed: "હા (અસરકારક ઉપયોગ)",
           techUsed: "હા",
           diaryStatus: "અદ્યતન અને વ્યવસ્થિત",
-          goodPoints: "",
-          evalHomework: "",
-          remark: ""
+          remark: "",
+          overallRemark: ""
         });
         renderLogbookView();
-        showToast("➕ તાસ " + slot.pLabel + " (" + (slot.subject || "વિષય") + " — " + (slot.teacher || "શિક્ષક") + ") ની લોગબુક ઉમેરાઈ!", 3500);
+        showToast("➕ " + clsName + " — તાસ " + slot.pLabel + " (" + (slot.subject || "વિષય") + ") ઉમેરાયો!", 3500);
       };
 
       window.removeObservedPeriodCard = function(entryIdx) {
@@ -3306,16 +3299,31 @@
         renderLogbookView();
       };
 
-      window.onObsPeriodDropdownChange = function(entryIdx, newPIdxStr) {
-        const pIdx = parseInt(newPIdxStr, 10);
-        const parts = (logbookClassSel || "morning||").split('||');
-        const sk = parts[0] || 'morning';
-        const clsName = parts[1] || '';
+      window.onObsClassDropdownChange = function(entryIdx, newComboVal) {
+        const pParts = (newComboVal || 'morning||').split('||');
+        const sk = pParts[0] || 'morning';
+        const clsName = pParts[1] || '';
         const rec = getCurrentLogbookRecord();
         const item = rec.entries[entryIdx];
         if (!item) return;
 
-        const slot = getTimetableSlotInfo(sk, clsName, logbookDaySel, pIdx);
+        item.shiftKey = sk;
+        item.clsName = clsName;
+        const slot = getTimetableSlotInfo(sk, clsName, logbookDaySel, parseInt(item.pIdx, 10) || 0);
+        item.pLabel = slot.pLabel;
+        item.time = slot.time;
+        item.subject = slot.subject;
+        item.teacher = slot.teacher;
+        renderLogbookView();
+      };
+
+      window.onObsPeriodDropdownChange = function(entryIdx, newPIdxStr) {
+        const pIdx = parseInt(newPIdxStr, 10);
+        const rec = getCurrentLogbookRecord();
+        const item = rec.entries[entryIdx];
+        if (!item) return;
+
+        const slot = getTimetableSlotInfo(item.shiftKey || 'morning', item.clsName || '', logbookDaySel, pIdx);
         item.pIdx = pIdx;
         item.pLabel = slot.pLabel;
         item.time = slot.time;
@@ -3350,21 +3358,19 @@
           return;
         }
 
-        const currentComboVal = availableClasses.some(x => (x.sk + '||' + x.cls) === logbookClassSel)
-          ? logbookClassSel
-          : (availableClasses[0].sk + '||' + availableClasses[0].cls);
-        logbookClassSel = currentComboVal;
-
+        if (!logbookClassSel || !availableClasses.some(x => (x.sk + '||' + x.cls) === logbookClassSel)) {
+          logbookClassSel = availableClasses[0].sk + '||' + availableClasses[0].cls;
+        }
         if (!logbookDateSel) logbookDateSel = getTodayIsoDate();
         if (!logbookDaySel) logbookDaySel = getGujaratiDayFromIso(logbookDateSel);
 
         const parts = logbookClassSel.split('||');
-        const sk = parts[0] || 'morning';
-        const clsName = parts[1] || '';
-        const sh = appData.shifts[sk];
-        const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
+        const topSk = parts[0] || 'morning';
+        const topCls = parts[1] || '';
+        const topSh = appData.shifts[topSk];
+        const tc = THEMES[topSh?.themeKey] || THEMES.Theme1;
         const isSat = (logbookDaySel === 'શનિવાર');
-        const periodTimings = (isSat ? (sh?.satTimings || []) : (sh?.mfTimings || [])).filter(t => t.type === 'તાસ');
+        const topPeriodTimings = (isSat ? (topSh?.satTimings || []) : (topSh?.mfTimings || [])).filter(t => t.type === 'તાસ');
         const record = getCurrentLogbookRecord();
         if (record.perPage) logbookPerPageCount = record.perPage;
 
@@ -3372,8 +3378,13 @@
         const allTeachers = getAllTeachersList();
         const customSuggs = getCustomSuggestions();
 
-        const periodPickerOpts = periodTimings.map((pt, i) => {
-          const sInfo = getTimetableSlotInfo(sk, clsName, logbookDaySel, i);
+        const classPickerOpts = availableClasses.map(x => {
+          const v = x.sk + '||' + x.cls;
+          return '<option value="' + escHtml(v) + '"' + (v === logbookClassSel ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
+        }).join('');
+
+        const periodPickerOpts = topPeriodTimings.map((pt, i) => {
+          const sInfo = getTimetableSlotInfo(topSk, topCls, logbookDaySel, i);
           const lbl = "તાસ " + (pt.label || (i + 1)) + (sInfo.subject ? (" — " + sInfo.subject + " (" + sInfo.teacher + ")") : "");
           return '<option value="' + i + '">' + escHtml(lbl) + '</option>';
         }).join('');
@@ -3382,28 +3393,23 @@
         bar.innerHTML =
           '<div class="live-control-group">' +
             '<span style="font-weight:700; font-size:13px;">🏫 વર્ગ:</span>' +
-            '<select id="lbClassSelect" style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookClassChange(this.value)">' +
-              availableClasses.map(x => {
-                const v = x.sk + '||' + x.cls;
-                return '<option value="' + escHtml(v) + '"' + (v === logbookClassSel ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
-              }).join('') +
-            '</select>' +
+            '<select id="lbClassSelect" style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookClassChange(this.value)">' + classPickerOpts + '</select>' +
             '<span style="font-weight:700; font-size:13px;">📅 તારીખ:</span>' +
             '<input type="date" id="lbDateInput" class="num" value="' + escHtml(logbookDateSel) + '" style="width:auto; padding:5px 8px; font-size:13px;" onchange="onLogbookDateChange(this.value)">' +
             '<span style="font-weight:700; font-size:13px;">🗓️ વાર:</span>' +
             '<select id="lbDaySelect" style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookDayChange(this.value)">' +
               DAYS.map(d => '<option value="' + d + '"' + (d === logbookDaySel ? ' selected' : '') + '>' + d + '</option>').join('') +
             '</select>' +
-            '<span style="font-weight:700; font-size:13px;">📄 1 પેજમાં તાસ:</span>' +
+            '<span style="font-weight:700; font-size:13px;">📄 1 પેજમાં:</span>' +
             '<select style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookPerPageChange(this.value)">' +
-              '<option value="1"' + (logbookPerPageCount === 1 ? ' selected' : '') + '>1 તાસ / પેજ</option>' +
-              '<option value="2"' + (logbookPerPageCount === 2 ? ' selected' : '') + '>2 તાસ / પેજ</option>' +
-              '<option value="3"' + (logbookPerPageCount === 3 ? ' selected' : '') + '>3 તાસ / પેજ</option>' +
+              '<option value="1"' + (logbookPerPageCount === 1 ? ' selected' : '') + '>1 નોંધ / પેજ</option>' +
+              '<option value="2"' + (logbookPerPageCount === 2 ? ' selected' : '') + '>2 નોંધ / પેજ</option>' +
+              '<option value="3"' + (logbookPerPageCount === 3 ? ' selected' : '') + '>3 નોંધ / પેજ</option>' +
             '</select>' +
           '</div>' +
           '<div class="live-control-group">' +
             '<select id="lbQuickAddPeriodSel" style="width:auto; padding:5px 8px; font-size:12.5px;">' + periodPickerOpts + '</select>' +
-            '<button class="btn btn-gen btn-sm" onclick="addObservedPeriodCard(document.getElementById(\'lbQuickAddPeriodSel\').value)">➕ તાસ ઉમેરો</button>' +
+            '<button class="btn btn-gen btn-sm" onclick="addObservedPeriodCard(document.getElementById(\'lbClassSelect\').value, document.getElementById(\'lbQuickAddPeriodSel\').value)">➕ તાસ ઉમેરો</button>' +
             '<button class="btn btn-save btn-sm" onclick="saveCurrentLogbookEntry()">💾 સેવ કરો</button>' +
             '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ A4 પ્રિન્ટ</button>' +
           '</div>';
@@ -3420,12 +3426,19 @@
           '</span>'
         ).join('');
 
-        const overallPamphletHtml = DEFAULT_OVERALL_PAMPHLET.map(txt =>
-          '<button type="button" class="preset-chip no-print" onclick="setOverallRemarkFromPamphlet(\'' + escHtml(txt) + '\')">+ ' + escHtml(txt) + '</button>'
-        ).join('');
-
         const entryCardsHtml = record.entries.map((ent, eIdx) => {
-          const pSelectHtml = periodTimings.map((pt, i) => {
+          const eSk = ent.shiftKey || 'morning';
+          const eCls = ent.clsName || topCls;
+          const eSh = appData.shifts[eSk];
+          const ePeriodTimings = (isSat ? (eSh?.satTimings || []) : (eSh?.mfTimings || [])).filter(t => t.type === 'તાસ');
+
+          const cardClassOpts = availableClasses.map(x => {
+            const v = x.sk + '||' + x.cls;
+            const curV = eSk + '||' + eCls;
+            return '<option value="' + escHtml(v) + '"' + (v === curV ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
+          }).join('');
+
+          const pSelectHtml = ePeriodTimings.map((pt, i) => {
             const pVal = pt.label ? String(pt.label) : String(i + 1);
             const selected = (parseInt(ent.pIdx, 10) === i);
             return '<option value="' + i + '"' + (selected ? ' selected' : '') + '>તાસ ' + escHtml(pVal) + '</option>';
@@ -3441,13 +3454,17 @@
 
           return '<div class="obs-entry-card" style="border-color:' + tc.BORDER_CLR + ';">' +
             '<div class="obs-entry-top" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
-              '<span>📌 નિરીક્ષણ નોંધ #' + (eIdx + 1) + ' • વર્ગ: ' + escHtml(clsName) + ' (' + escHtml(formatDdMmYyyy(logbookDateSel)) + ', ' + escHtml(logbookDaySel) + ')</span>' +
+              '<span>📌 નિરીક્ષણ નોંધ #' + (eIdx + 1) + ' • ' + escHtml(eCls) + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span> (' + escHtml(formatDdMmYyyy(logbookDateSel)) + ', ' + escHtml(logbookDaySel) + ')</span>' +
               '<div class="no-print" style="display:flex; gap:6px; align-items:center;">' +
                 '<button type="button" class="btn btn-danger" onclick="removeObservedPeriodCard(' + eIdx + ')">🗑️ દૂર કરો</button>' +
               '</div>' +
             '</div>' +
 
             '<div class="obs-grid-4">' +
+              '<div>' +
+                '<label class="field-label">🏫 ધોરણ / વર્ગ પસંદ કરો</label>' +
+                '<select style="font-weight:700;" onchange="onObsClassDropdownChange(' + eIdx + ', this.value)">' + cardClassOpts + '</select>' +
+              '</div>' +
               '<div>' +
                 '<label class="field-label">🕒 તાસ પસંદ કરો</label>' +
                 '<select style="font-weight:700;" onchange="onObsPeriodDropdownChange(' + eIdx + ', this.value)">' + pSelectHtml + '</select>' +
@@ -3460,23 +3477,24 @@
                 '<label class="field-label">👨‍🏫 શિક્ષકનું નામ (પસંદ કરો)</label>' +
                 '<select style="font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', \'teacher\', this.value)">' + tchrOpts + '</select>' +
               '</div>' +
-              '<div>' +
-                '<label class="field-label">👥 રજી. / હાજર સંખ્યા</label>' +
-                '<div style="display:flex; gap:6px;">' +
-                  '<input type="number" class="num" value="' + escHtml(ent.regCount || '') + '" placeholder="રજી." oninput="onObsFieldChange(' + eIdx + ', \'regCount\', this.value)">' +
-                  '<input type="number" class="num" value="' + escHtml(ent.presentCount || '') + '" placeholder="હાજર" oninput="onObsFieldChange(' + eIdx + ', \'presentCount\', this.value)">' +
-                '</div>' +
-              '</div>' +
             '</div>' +
 
-            '<div class="obs-grid-2">' +
+            '<div class="obs-grid-4">' +
+              '<div>' +
+                '<label class="field-label">👥 રજી. સંખ્યા</label>' +
+                '<input type="number" class="num" value="' + escHtml(ent.regCount || '') + '" placeholder="કુલ સંખ્યા" oninput="onObsFieldChange(' + eIdx + ', \'regCount\', this.value)">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">🙋 હાજર સંખ્યા</label>' +
+                '<input type="number" class="num" value="' + escHtml(ent.presentCount || '') + '" placeholder="હાજર સંખ્યા" oninput="onObsFieldChange(' + eIdx + ', \'presentCount\', this.value)">' +
+              '</div>' +
               '<div>' +
                 '<label class="field-label">📖 એકમ / પાઠનું નામ</label>' +
-                '<input type="text" value="' + escHtml(ent.unitName || '') + '" placeholder="એકમ / પાઠનું નામ લખો..." oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
+                '<input type="text" value="' + escHtml(ent.unitName || '') + '" placeholder="એકમ / પાઠ લખો..." oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
               '</div>' +
               '<div>' +
                 '<label class="field-label">📌 વિષયવસ્તુના મુદ્દા</label>' +
-                '<input type="text" value="' + escHtml(ent.topicPoints || '') + '" placeholder="મુખ્ય મુદ્દાઓ લખો..." oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
+                '<input type="text" value="' + escHtml(ent.topicPoints || '') + '" placeholder="મુખ્ય મુદ્દા લખો..." oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
               '</div>' +
             '</div>' +
 
@@ -3501,9 +3519,19 @@
               '</div>' +
             '</div>' +
 
-            '<div>' +
+            '<div style="margin-bottom:10px;">' +
               '<label class="field-label">✍️ આચાર્યના નિરીક્ષણ અને સૂચનો (એડિટેબલ)</label>' +
-              '<input type="text" class="logbook-remark-input" data-eidx="' + eIdx + '" value="' + escHtml(ent.remark || '') + '" placeholder="આ તાસ અંગે આચાર્યના સૂચનો લખો અથવા નીચેના પેમ્ફલેટમાંથી પસંદ કરો..." oninput="onObsFieldChange(' + eIdx + ', \'remark\', this.value)">' +
+              '<input type="text" class="logbook-remark-input" data-eidx="' + eIdx + '" value="' + escHtml(ent.remark || '') + '" placeholder="આ તાસ અંગે આચાર્યના સૂચનો લખો..." oninput="onObsFieldChange(' + eIdx + ', \'remark\', this.value)">' +
+            '</div>' +
+
+            '<div style="background:#FFFBEB; border:1px solid #FCD34D; border-radius:7px; padding:8px 10px;">' +
+              '<label class="field-label" style="color:#92400E !important;">🏆 આ તાસ માટે આચાર્યનો અભિપ્રાય (લૉગબુક નીચે):</label>' +
+              '<div class="no-print" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">' +
+                DEFAULT_OVERALL_PAMPHLET.map(txt =>
+                  '<button type="button" class="preset-chip" onclick="applyPamphletToSpecificCard(' + eIdx + ', \'' + escHtml(txt) + '\')">+ ' + escHtml(txt) + '</button>'
+                ).join('') +
+              '</div>' +
+              '<input type="text" class="lb-card-overall-inp" data-eidx="' + eIdx + '" value="' + escHtml(ent.overallRemark || '') + '" placeholder="આ તાસના નિરીક્ષણનો આચાર્યનો અભિપ્રાય લખો અથવા ઉપરથી પસંદ કરો..." oninput="onObsFieldChange(' + eIdx + ', \'overallRemark\', this.value)">' +
             '</div>' +
           '</div>';
         }).join('');
@@ -3512,7 +3540,7 @@
           '<div class="card" style="border:2px solid ' + tc.BORDER_CLR + ';">' +
             '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:10px 14px; border-radius:8px; text-align:center; margin-bottom:12px;">' +
               '<div style="font-size:18px; font-weight:700;">⭐ આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-              '<div style="font-size:12.5px; opacity:0.92;">શાળા: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • 1 પેજમાં ' + logbookPerPageCount + ' તાસ મુજબ ગોઠવણ</div>' +
+              '<div style="font-size:12.5px; opacity:0.92;">શાળા: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • 1 પેજમાં ' + logbookPerPageCount + ' નોંધ</div>' +
             '</div>' +
 
             '<div class="no-print" style="background:#EEF2FF; border:1px solid #C7D2FE; border-radius:8px; padding:10px; margin-bottom:14px;">' +
@@ -3528,13 +3556,7 @@
 
             entryCardsHtml +
 
-            '<div style="margin-top:12px;">' +
-              '<label class="field-label">🏆 એકંદરે આચાર્યનો અભિપ્રાય (તૈયાર પેમ્ફલેટમાંથી પસંદ કરો અથવા જાતે લખો/સુધારો):</label>' +
-              '<div class="no-print" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">' + overallPamphletHtml + '</div>' +
-              '<textarea id="lbOverallRemark" rows="2" placeholder="એકંદરે આચાર્યનો અભિપ્રાય લખો..." oninput="onLogbookOverallRemarkInput(this.value)">' + escHtml(record.overallRemark || '') + '</textarea>' +
-            '</div>' +
-
-            '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:42px;">' +
+            '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:38px;">' +
               '<span>નિરીક્ષણ કરનાર શિક્ષક / વર્ગશિક્ષકની સહી</span>' +
               '<span>આચાર્યની સહી / સિક્કો</span>' +
             '</div>' +
@@ -3561,12 +3583,15 @@
         }
       };
 
-      window.setOverallRemarkFromPamphlet = function(txt) {
-        const el = document.getElementById('lbOverallRemark');
+      window.applyPamphletToSpecificCard = function(eIdx, txt) {
         const rec = getCurrentLogbookRecord();
-        const nextVal = (el && el.value.trim()) ? (el.value.trim() + " " + txt) : txt;
-        if (el) el.value = nextVal;
-        rec.overallRemark = nextVal;
+        if (!rec.entries[eIdx]) return;
+        const cur = (rec.entries[eIdx].overallRemark || '').trim();
+        const nextVal = cur ? (cur + " " + txt) : txt;
+        rec.entries[eIdx].overallRemark = nextVal;
+        const inp = document.querySelector('.lb-card-overall-inp[data-eidx="' + eIdx + '"]');
+        if (inp) inp.value = nextVal;
+        showToast("✅ આ તાસનો આચાર્ય અભિપ્રાય ભરાઈ ગયો! તમે તેમાં સુધારો પણ કરી શકો છો.", 2500);
       };
 
       window.addNewLbCustomSuggestion = function() {
@@ -3603,13 +3628,11 @@
 
       window.buildLogbookPrintableHtml = function() {
         const parts = (logbookClassSel || "morning||").split('||');
-        const sk = parts[0] || 'morning';
-        const clsName = parts[1] || '';
-        const sh = appData.shifts[sk];
-        const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
+        const topSk = parts[0] || 'morning';
+        const topSh = appData.shifts[topSk];
+        const tc = THEMES[topSh?.themeKey] || THEMES.Theme1;
         const record = getCurrentLogbookRecord();
         const perPage = parseInt(record.perPage || logbookPerPageCount || 2, 10);
-        const overallTxt = (document.getElementById('lbOverallRemark')?.value ?? record.overallRemark ?? "");
 
         const entries = record.entries && record.entries.length > 0 ? record.entries : [];
         const pages = [];
@@ -3619,10 +3642,10 @@
         if (pages.length === 0) pages.push([]);
 
         return pages.map((pageEntries, pPageIdx) => {
-          const cardsHtml = pageEntries.map((ent) => {
+          const cardsHtml = pageEntries.map((ent, idxInPage) => {
             return '<div class="lb-print-obs-box" style="border-color:' + tc.BORDER_CLR + ';">' +
               '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 8px; border-radius:4px; font-weight:700; display:flex; justify-content:space-between; margin-bottom:5px;">' +
-                '<span>તાસ: <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + ' &nbsp;|&nbsp; વિષય: ' + escHtml(ent.subject || '-') + '</span>' +
+                '<span>#' + (pPageIdx * perPage + idxInPage + 1) + ' • ધોરણ/વર્ગ: ' + escHtml(ent.clsName || '-') + ' &nbsp;|&nbsp; તાસ: <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' (<span class="num">' + escHtml(ent.time) + '</span>)' : '') + ' &nbsp;|&nbsp; વિષય: ' + escHtml(ent.subject || '-') + '</span>' +
                 '<span>શિક્ષક: ' + escHtml(ent.teacher || '-') + '</span>' +
               '</div>' +
               '<div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:4px;">' +
@@ -3636,7 +3659,10 @@
                 '<span><strong>ટેકનોલોજી:</strong> ' + escHtml(ent.techUsed || '-') + '</span>' +
                 '<span><strong>રોજનીશી:</strong> ' + escHtml(ent.diaryStatus || '-') + '</span>' +
               '</div>' +
-              '<div><strong>આચાર્યના સૂચનો / નિરીક્ષણ:</strong> ' + escHtml(ent.remark || '') + '</div>' +
+              '<div style="margin-bottom:4px;"><strong>આચાર્યના સૂચનો / નિરીક્ષણ:</strong> ' + escHtml(ent.remark || '') + '</div>' +
+              '<div style="background:#FFFBEB; border-top:1px dashed #CBD5E1; padding-top:4px; margin-top:4px; color:#78350F;">' +
+                '<strong>આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(ent.overallRemark || '') +
+              '</div>' +
             '</div>';
           }).join('');
 
@@ -3644,12 +3670,9 @@
             '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:8px 10px; font-weight:700; font-size:16px; text-align:center; border-radius:6px 6px 0 0;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
             '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; font-size:12px; font-weight:700; display:flex; justify-content:space-between; border:1px solid ' + tc.BORDER_CLR + '; margin-bottom:8px;">' +
               '<span>શાળા:- ' + escHtml(appData.schoolName || '') + (currentSession ? ' (ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>)' : '') + '</span>' +
-              '<span>વર્ગ: ' + escHtml(clsName) + ' &nbsp;|&nbsp; તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
+              '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
             '</div>' +
             cardsHtml +
-            '<div style="margin-top:6px; border:1.5px solid ' + tc.BORDER_CLR + '; border-radius:6px; padding:6px 9px; background:#F8FAFC; font-size:12px;">' +
-              '<strong>એકંદરે આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(overallTxt) +
-            '</div>' +
             '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:34px;">' +
               '<span>શિક્ષકની સહી</span>' +
               '<span>આચાર્યની સહી / સિક્કો</span>' +
