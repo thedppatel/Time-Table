@@ -332,7 +332,6 @@
     .tt-sig-row { display: flex; justify-content: space-between; padding: 54px 55px 8px; font-size: 14px; font-weight: 700; }
     table.audit-table { min-width: 420px; table-layout: auto; margin-bottom: 14px; font-size: 13px; }
 
-    /* PRINCIPAL OBSERVATION LOGBOOK STYLES */
     .logbook-card {
       background: #FFFFFF;
       border: 2px solid #334155;
@@ -559,7 +558,6 @@
     </div>
 
     <div class="container">
-
       <div id="savedVersionsPanel" class="saved-versions-bar no-print" style="display:none;"></div>
 
       <div id="tab-setup" class="tab-pane active">
@@ -755,7 +753,6 @@
         <div id="verifyOutput"></div>
       </div>
 
-      <!-- TAB 6: PRINCIPAL CLASSROOM OBSERVATION LOGBOOK -->
       <div id="tab-logbook" class="tab-pane">
         <div id="logbookControlsBar" class="live-control-bar no-print" style="margin-bottom:14px;"></div>
         <div id="logbookOutput"></div>
@@ -873,21 +870,12 @@
   <datalist id="teacherSuggestions"></datalist>
   <div id="toastBox" class="toast"></div>
 
-  <!-- SCRIPT BLOCK 1: AUTHENTICATION, ADMIN PANEL, UNIVERSAL SETUP, LOGBOOK & VERSION MANAGER -->
   <script>
     const DAYS = ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'];
     const LIGHT_KEYWORDS = [
       "ચિત્ર", "શારીરિક", "શિક્ષણ", "કાર્યાનુભવ", "બાલસભા", "સંગીત",
       "રમત", "ગમત", "ભગવદ્", "ગીતા", "કોમ્પ્યુટર", "વાંચન",
       "computer", "music", "pt", "p.t", "drawing", "રમે તેની રમત"
-    ];
-
-    const LOGBOOK_PRESET_REMARKS = [
-      "શૈક્ષણિક કાર્ય સંતોષકારક છે.",
-      "TLM નો અસરકારક ઉપયોગ કરવો.",
-      "બાળકોના લેખન કાર્યની નિયમિત ચકાસણી કરવી.",
-      "ધીમી ગતિએ શીખતા બાળકો પર વિશેષ ધ્યાન આપવું.",
-      "પ્રવૃત્તિલક્ષી અને રસપ્રદ અધ્યાપન કાર્ય."
     ];
 
     const THEMES = {
@@ -924,8 +912,7 @@
     let filterClassVal = "ALL";
     let filterTeacherVal = "ALL";
 
-    // Logbook state
-    let savedLogbooks = {}; // key: "shiftKey||className||yyyy-mm-dd" -> { date, day, shiftKey, className, remarks: {}, overallRemark }
+    let savedLogbooks = {};
     let logbookClassSel = "";
     let logbookDateSel = "";
     let logbookDaySel = "સોમવાર";
@@ -949,7 +936,7 @@
       const parts = isoStr.split('-').map(Number);
       if (parts.length !== 3) return "સોમવાર";
       const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-      const dayIdx = dt.getDay(); // 0=Sun, 1=Mon..6=Sat
+      const dayIdx = dt.getDay();
       if (dayIdx >= 1 && dayIdx <= 6) return DAYS[dayIdx - 1];
       return "સોમવાર";
     }
@@ -1047,50 +1034,6 @@
       box.style.display = 'block';
     }
 
-    function submitSchoolLogin(isAuto) {
-      const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
-      const pin = (document.getElementById('loginPin').value || '').trim();
-      const errBox = document.getElementById('loginErrorBox');
-      errBox.style.display = 'none';
-
-      if (!email || !pin) {
-        if (!isAuto) showLoginError("⚠️ કૃપા કરીને Gmail ID અને Secret PIN બંને લખો.");
-        return;
-      }
-
-      const btn = document.getElementById('btnLoginSubmit');
-      const orig = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = "⏳ ચકાસણી ચાલુ છે...";
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            btn.disabled = false;
-            btn.innerHTML = orig;
-            if (res && res.success && res.school) {
-              if (document.getElementById('rememberLoginChk').checked) {
-                try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
-              }
-              onLoginSuccess(res, email);
-            } else {
-              try { localStorage.removeItem('TT_MULTISCHOOL_AUTH'); } catch (e) {}
-              showLoginError((res && res.message) ? res.message : "❌ લૉગિન નિષ્ફળ ગયું.");
-            }
-          })
-          .withFailureHandler(err => {
-            btn.disabled = false;
-            btn.innerHTML = orig;
-            showLoginError("❌ સર્વર એરર: " + err.message);
-          })
-          .authenticateSchool(email, pin);
-      } else {
-        btn.disabled = false;
-        btn.innerHTML = orig;
-        showLoginError("⚠️ આ એપ Google Apps Script વેબ એપમાં જ ચાલે છે.");
-      }
-    }
-
     function onLoginSuccess(res, loginEmail) {
       currentSession = {
         dise: res.school.dise,
@@ -1168,23 +1111,6 @@
       document.getElementById('admStatus').value = "Active";
     }
 
-    function loadAdminSchools() {
-      const tbody = document.getElementById('adminSchoolsBody');
-      tbody.innerHTML = '<tr><td colspan="7" style="padding:14px;">⏳ શાળાઓની યાદી લોડ થાય છે...</td></tr>';
-      google.script.run
-        .withSuccessHandler(res => {
-          if (res && res.success) {
-            if (res.appUrl) currentSession.appUrl = res.appUrl;
-            adminSchoolsCache = res.schools || [];
-            renderAdminSchoolsTable();
-          } else {
-            alert(res ? res.message : "એરર");
-          }
-        })
-        .withFailureHandler(err => alert("એરર: " + err.message))
-        .getAdminSchoolsList(currentSession.email);
-    }
-
     function renderAdminSchoolsTable() {
       const tbody = document.getElementById('adminSchoolsBody');
       if (!adminSchoolsCache || adminSchoolsCache.length === 0) {
@@ -1223,58 +1149,6 @@
       document.getElementById('admPin').value = s.pin;
       document.getElementById('admExpiry').value = s.expiryDate || "2027-06-30";
       document.getElementById('admStatus').value = s.status || "Active";
-    }
-
-    function saveAdminSchool() {
-      const origDise = document.getElementById('admOriginalDise').value;
-      const obj = {
-        dise: document.getElementById('admDise').value.trim(),
-        schoolName: document.getElementById('admSchoolName').value.trim(),
-        email: document.getElementById('admEmail').value.trim().toLowerCase(),
-        pin: document.getElementById('admPin').value.trim(),
-        expiryDate: document.getElementById('admExpiry').value,
-        status: document.getElementById('admStatus').value
-      };
-      if (!obj.dise || !obj.schoolName || !obj.email || !obj.pin) {
-        alert("⚠️ બધી ફરજિયાત વિગતો ભરો.");
-        return;
-      }
-      const btn = document.getElementById('btnSaveAdminSchool');
-      const orig = btn.innerHTML;
-      btn.disabled = true; btn.innerHTML = "⏳ સેવ થાય છે...";
-
-      google.script.run
-        .withSuccessHandler(res => {
-          btn.disabled = false; btn.innerHTML = orig;
-          if (res && res.success) {
-            adminSchoolsCache = res.schools || [];
-            renderAdminSchoolsTable();
-            resetAdminForm();
-            showToast(res.message, 3500);
-          } else {
-            alert(res ? res.message : "એરર");
-          }
-        })
-        .withFailureHandler(err => {
-          btn.disabled = false; btn.innerHTML = orig;
-          alert("એરર: " + err.message);
-        })
-        .saveAdminSchoolRecord(currentSession.email, obj, origDise);
-    }
-
-    function deleteAdminSchool(dise) {
-      if (!confirm("શું તમે ખરેખર DISE " + dise + " વાળી શાળા રજિસ્ટ્રીમાંથી દૂર કરવા માંગો છો?")) return;
-      google.script.run
-        .withSuccessHandler(res => {
-          if (res && res.success) {
-            adminSchoolsCache = res.schools || [];
-            renderAdminSchoolsTable();
-            showToast(res.message);
-          } else {
-            alert(res ? res.message : "એરર");
-          }
-        })
-        .deleteAdminSchoolRecord(currentSession.email, dise);
     }
 
     function copySchoolInvite(idx) {
@@ -1381,36 +1255,6 @@
       syncAllToCloud("🗑️ '" + found.name + "' ડિલીટ થઈ ગયું!");
     }
 
-    function syncAllToCloud(customMsg) {
-      if (!currentSession || !currentSession.dise) {
-        showToast("⚠️ પહેલા શાળાનું લૉગિન કરો.");
-        return;
-      }
-      const payloadObj = {
-        appData: appData,
-        generatedState: generatedState,
-        savedVersions: savedVersions,
-        savedLogbooks: savedLogbooks
-      };
-      const jsonStr = JSON.stringify(payloadObj);
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        const btn = document.getElementById('btnSaveSetup');
-        const orig = btn ? btn.innerHTML : "";
-        if (btn) { btn.disabled = true; btn.innerHTML = "⏳ સેવ થાય છે..."; }
-        google.script.run
-          .withSuccessHandler(res => {
-            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
-            showToast(customMsg || (res && res.message) || "✅ સેવ થઈ ગયું!", 4000);
-          })
-          .withFailureHandler(err => {
-            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
-            alert("❌ સેવ એરર: " + err.message);
-          })
-          .saveAppData(currentSession.dise, jsonStr);
-      }
-    }
-
     function applyLoadedPayload(payload, toastText) {
       if (!payload) return;
       const incomingApp = payload.appData ? payload.appData : payload;
@@ -1436,27 +1280,6 @@
         renderLogbookView();
       }
       if (toastText) showToast(toastText, 4000);
-    }
-
-    function loadFromCloudManual() {
-      if (!currentSession || !currentSession.dise) return;
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        const btn = document.getElementById('btnLoadCloud');
-        const orig = btn ? btn.innerHTML : "";
-        if (btn) { btn.disabled = true; btn.innerHTML = "⏳ ડેટા આવે છે..."; }
-        showToast("📂 તમારી શાળાનો સેવ કરેલો ડેટા લાવી રહ્યા છીએ...");
-        google.script.run
-          .withSuccessHandler(res => {
-            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
-            if (res && res.success && res.payload) applyLoadedPayload(res.payload, res.message);
-            else alert("⚠️ " + (res ? res.message : "સેવ કરેલો ડેટા મળ્યો નથી."));
-          })
-          .withFailureHandler(err => {
-            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
-            alert("❌ લોડ એરર: " + err.message);
-          })
-          .loadSavedFromDriveOnly(currentSession.dise);
-      }
     }
 
     function showToast(msg, duration = 3500) {
@@ -1676,7 +1499,7 @@
       const tbody = document.getElementById('allocationBody');
       tbody.innerHTML = "";
       if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="padding:20px; color:#64748B;">કોઈ એન્ટ્રી નથી. ઉપરથી <b>"➕ નવી લાઇન ઉમેરો"</b>, <b>"⚡ ઝડપી વર્ગ-વિષય એન્ટ્રી સહાયક"</b> અથવા <b>"🔄 Google Sheet માંથી લાવો"</b> પર ક્લિક કરો.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="padding:20px; color:#64748B;">કોઈ એન્ટ્રી નથી. ઉપરથી <b>"➕ નવી લાઇન ઉમેરો"</b>, <b>"⚡ ઝડપી વર્ગ-વિષય એન્ટ્રી સહાયક"</b> અથવા <b>"⬆️ JSON રિસ્ટોર"</b> પર ક્લિક કરો.</td></tr>';
       } else {
         rows.forEach((r, idx) => {
           const tName = (r.teacher || "").trim();
@@ -1861,48 +1684,6 @@
       });
     }
 
-    function importFromSheets(sheetUrlOrId) {
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        alert("⚠️ આ સુવિધા Google Apps Script વેબ એપમાં જ ચાલે છે.");
-        return;
-      }
-      const btn = document.getElementById('btnImportSheet');
-      const origText = btn ? btn.innerHTML : "";
-      if (btn) { btn.disabled = true; btn.innerHTML = "⏳ ડેટા આવી રહ્યો છે..."; }
-      showToast("🔄 Google Sheet માંથી ડેટા લાવી રહ્યા છીએ...");
-
-      google.script.run
-        .withSuccessHandler(res => {
-          if (btn) { btn.disabled = false; btn.innerHTML = origText; }
-          if (res && res.success && res.data) {
-            ['morning', 'afternoon'].forEach(k => {
-              if (appData.shifts[k] && appData.shifts[k].photoBase64 && !res.data.shifts[k].photoBase64) {
-                res.data.shifts[k].photoBase64 = appData.shifts[k].photoBase64;
-                if (appData.shifts[k].boxMode === 'photo') res.data.shifts[k].boxMode = 'photo';
-              }
-            });
-            appData = res.data;
-            if (currentSession && currentSession.schoolName && (!appData.schoolName || appData.schoolName === "શાળાનું નામ")) {
-              appData.schoolName = currentSession.schoolName;
-            }
-            if ((appData.shifts.morning.rows || []).length > 0) activeShiftKey = 'morning';
-            else if ((appData.shifts.afternoon.rows || []).length > 0) activeShiftKey = 'afternoon';
-            renderSetupUI();
-            showToast('✅ ડેટા આવી ગયો! (સવાર: ' + (res.morningCount || 0) + ' એન્ટ્રી, બપોર: ' + (res.afternoonCount || 0) + ' એન્ટ્રી)', 4500);
-          } else if (res && res.needUrl) {
-            const url = prompt("તમારી Google Sheet ની લિંક (URL) અહીં પેસ્ટ કરો:");
-            if (url && url.trim()) importFromSheets(url.trim());
-          } else {
-            alert("⚠️ " + (res ? res.message : "ડેટા મળ્યો નથી."));
-          }
-        })
-        .withFailureHandler(err => {
-          if (btn) { btn.disabled = false; btn.innerHTML = origText; }
-          alert("❌ Google Sheet એરર: " + err.message);
-        })
-        .importFromGoogleSheets(sheetUrlOrId || "");
-    }
-
     function loadDemoData() {
       appData.schoolName = (currentSession && currentSession.schoolName) ? currentSession.schoolName : "ઝાણું પ્રાથમિક શાળા";
       appData.academicYear = "2026-27";
@@ -1921,9 +1702,6 @@
       showToast("📋 ડેમો ડેટા ભરાઈ ગયો!");
     }
 
-    // =========================================================================
-    // PRINCIPAL CLASSROOM OBSERVATION LOGBOOK LOGIC
-    // =========================================================================
     function getAvailableLogbookClasses() {
       const list = [];
       if (generatedState && generatedState.shiftKeys && generatedState.shiftResults) {
@@ -1956,177 +1734,11 @@
       return (logbookClassSel || "") + "||" + (logbookDateSel || "");
     }
 
-    function getCurrentLogbookRecord() {
-      const k = getLogbookKey();
-      if (!savedLogbooks[k]) {
-        savedLogbooks[k] = {
-          date: logbookDateSel || getTodayIsoDate(),
-          day: logbookDaySel || "સોમવાર",
-          classCombo: logbookClassSel || "",
-          remarks: {},
-          overallRemark: ""
-        };
-      }
-      return savedLogbooks[k];
-    }
-
     function getClassTeacherForCombo(sk, clsName) {
       const sh = appData.shifts[sk];
       if (!sh || !Array.isArray(sh.rows)) return "";
       const found = sh.rows.find(r => (r.cls || '').trim() === clsName && r.isCT === 'હા');
       return found ? (found.teacher || '').trim() : "";
-    }
-
-    function renderLogbookView() {
-      const bar = document.getElementById('logbookControlsBar');
-      const out = document.getElementById('logbookOutput');
-      if (!bar || !out) return;
-
-      const availableClasses = getAvailableLogbookClasses();
-      if (availableClasses.length === 0) {
-        bar.style.display = 'none';
-        out.innerHTML = '<div class="empty-state"><div style="font-size:40px; margin-bottom:8px;">📓</div><h3 style="margin:0 0 6px; color:#1E1B4B;">લોગબુક બનાવવા માટે વર્ગ/સમયપત્રક ડેટા જરૂરી છે</h3><p style="margin:0 0 14px;">સેટઅપ ટેબમાં ધોરણ/વિષય ભરો અથવા સમયપત્રક જનરેટ કરો.</p><button class="btn btn-gen" onclick="switchTab(\'setup\')">⚙️ સેટઅપમાં જાઓ</button></div>';
-        return;
-      }
-
-      const currentComboVal = availableClasses.some(x => (x.sk + '||' + x.cls) === logbookClassSel)
-        ? logbookClassSel
-        : (availableClasses[0].sk + '||' + availableClasses[0].cls);
-      logbookClassSel = currentComboVal;
-
-      if (!logbookDateSel) logbookDateSel = getTodayIsoDate();
-      if (!logbookDaySel) logbookDaySel = getGujaratiDayFromIso(logbookDateSel);
-
-      bar.style.display = 'flex';
-      bar.innerHTML =
-        '<div class="live-control-group">' +
-          '<span style="font-weight:700; font-size:13px;">🏫 ધોરણ/વર્ગ:</span>' +
-          '<select id="lbClassSelect" style="width:auto; padding:6px 10px; font-size:13px; font-weight:700;" onchange="onLogbookClassChange(this.value)">' +
-            availableClasses.map(x => {
-              const v = x.sk + '||' + x.cls;
-              return '<option value="' + escHtml(v) + '"' + (v === logbookClassSel ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
-            }).join('') +
-          '</select>' +
-          '<span style="font-weight:700; font-size:13px;">📅 તારીખ:</span>' +
-          '<input type="date" id="lbDateInput" class="num" value="' + escHtml(logbookDateSel) + '" style="width:auto; padding:5px 8px; font-size:13px;" onchange="onLogbookDateChange(this.value)">' +
-          '<span style="font-weight:700; font-size:13px;">🗓️ વાર:</span>' +
-          '<select id="lbDaySelect" style="width:auto; padding:6px 10px; font-size:13px; font-weight:700;" onchange="onLogbookDayChange(this.value)">' +
-            DAYS.map(d => '<option value="' + d + '"' + (d === logbookDaySel ? ' selected' : '') + '>' + d + '</option>').join('') +
-          '</select>' +
-        '</div>' +
-        '<div class="live-control-group">' +
-          '<button class="btn btn-save btn-sm" onclick="saveCurrentLogbookEntry()">💾 લોગબુક સેવ કરો</button>' +
-          '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ લોગબુક પ્રિન્ટ (A4 ઊભું)</button>' +
-        '</div>';
-
-      const parts = logbookClassSel.split('||');
-      const sk = parts[0] || 'morning';
-      const clsName = parts[1] || '';
-      const sh = appData.shifts[sk];
-      const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
-      const isSat = (logbookDaySel === 'શનિવાર');
-      const timingsList = isSat ? (sh.satTimings || []) : (sh.mfTimings || []);
-      const ctName = getClassTeacherForCombo(sk, clsName);
-      const record = getCurrentLogbookRecord();
-
-      let periodIdxCounter = 0;
-      let rowsHtml = "";
-
-      timingsList.forEach((tItem, rIdx) => {
-        if (tItem.type === 'રિશેષ') {
-          rowsHtml +=
-            '<tr style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; font-weight:700;">' +
-              '<td class="num" style="text-align:center;">◙</td>' +
-              '<td class="num" style="text-align:center; white-space:nowrap;">' + escHtml(tItem.time) + '</td>' +
-              '<td colspan="3" style="text-align:center;">' + escHtml(tItem.label || 'રિશેષ') + '</td>' +
-            '</tr>';
-        } else {
-          const pIdx = periodIdxCounter++;
-          let subjText = "-";
-          let tchrText = "-";
-
-          if (generatedState && generatedState.shiftResults && generatedState.shiftResults[sk] &&
-              generatedState.shiftResults[sk].scheduleGrid &&
-              generatedState.shiftResults[sk].scheduleGrid[clsName] &&
-              generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel]) {
-            const slotObj = generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel][pIdx];
-            if (slotObj) {
-              subjText = slotObj.s || "-";
-              tchrText = slotObj.t || "-";
-            }
-          } else if (sh && Array.isArray(sh.rows)) {
-            const clsRows = sh.rows.filter(r => (r.cls || '').trim() === clsName);
-            if (clsRows.length > 0) {
-              const pick = clsRows[pIdx % clsRows.length];
-              subjText = pick.subject || "-";
-              tchrText = pick.teacher || "-";
-            }
-          }
-
-          const savedRemarkVal = (record.remarks && record.remarks[pIdx]) ? record.remarks[pIdx] : "";
-          const pNo = tItem.label ? tItem.label : (pIdx + 1);
-
-          rowsHtml +=
-            '<tr>' +
-              '<td class="num" style="text-align:center; font-weight:700; width:56px;">' + escHtml(pNo) + '</td>' +
-              '<td class="num" style="text-align:center; white-space:nowrap; width:125px;">' + escHtml(tItem.time) + '</td>' +
-              '<td style="font-weight:700; text-align:center; width:155px;">' + escHtml(subjText) + '</td>' +
-              '<td style="font-weight:600; text-align:center; width:155px;">' + escHtml(tchrText) + '</td>' +
-              '<td>' +
-                '<input type="text" class="logbook-remark-input" data-pidx="' + pIdx + '" value="' + escHtml(savedRemarkVal) + '" placeholder="આચાર્યના સૂચનો / નિરીક્ષણ અહીં લખો..." oninput="onLogbookPeriodRemarkInput(' + pIdx + ', this.value)">' +
-              '</td>' +
-            '</tr>';
-        }
-      });
-
-      const presetChipsHtml = LOGBOOK_PRESET_REMARKS.map(txt =>
-        '<button type="button" class="preset-chip no-print" onclick="applyPresetRemarkToAll(\'' + escHtml(txt) + '\')">+ ' + escHtml(txt) + '</button>'
-      ).join('');
-
-      out.innerHTML =
-        '<div id="logbookPrintCard" class="logbook-card" style="border-color:' + tc.BORDER_CLR + ';">' +
-          '<div class="logbook-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + ';">' +
-            '<div style="font-size:18px; font-weight:700;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-            '<div style="font-size:13px; opacity:0.92; margin-top:2px;">શાળાનું નામ: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • DISE: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + '</div>' +
-          '</div>' +
-
-          '<div class="logbook-meta-grid" style="border-color:' + tc.BORDER_CLR + ';">' +
-            '<div class="logbook-meta-cell"><strong>🏫 ધોરણ / વર્ગ:</strong> ' + escHtml(clsName) + ' (' + escHtml(sk === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી') + ')</div>' +
-            '<div class="logbook-meta-cell"><strong>👨‍🏫 વર્ગશિક્ષક:</strong> ' + escHtml(ctName || 'નિર્ધારિત નથી') + '</div>' +
-            '<div class="logbook-meta-cell"><strong>📅 તારીખ:</strong> <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span></div>' +
-            '<div class="logbook-meta-cell"><strong>🗓️ વાર:</strong> ' + escHtml(logbookDaySel) + '</div>' +
-          '</div>' +
-
-          '<div class="no-print" style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
-            '<span style="font-size:12px; font-weight:700; color:#334155;">⚡ ઝડપી સૂચન ઉમેરો:</span>' +
-            presetChipsHtml +
-          '</div>' +
-
-          '<div class="table-scroll">' +
-            '<table class="logbook-table" style="border-color:' + tc.BORDER_CLR + ';">' +
-              '<thead>' +
-                '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
-                  '<th style="width:56px;">તાસ</th>' +
-                  '<th style="width:125px;">સમય</th>' +
-                  '<th style="width:155px;">વિષય</th>' +
-                  '<th style="width:155px;">શિક્ષકનું નામ</th>' +
-                  '<th>આચાર્યના નિરીક્ષણ અને સૂચનો</th>' +
-                '</tr>' +
-              '</thead>' +
-              '<tbody>' + rowsHtml + '</tbody>' +
-            '</table>' +
-          '</div>' +
-
-          '<div style="margin-top:12px;">' +
-            '<label class="field-label">📝 આચાર્યનો એકંદર અભિપ્રાય / વિશેષ સૂચન:</label>' +
-            '<textarea id="lbOverallRemark" rows="2" placeholder="વર્ગના એકંદર શિક્ષણ કાર્ય, સ્વચ્છતા અને શિસ્ત અંગેનો અભિપ્રાય લખો..." oninput="onLogbookOverallRemarkInput(this.value)">' + escHtml(record.overallRemark || '') + '</textarea>' +
-          '</div>' +
-
-          '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:46px;">' +
-            '<span>વર્ગશિક્ષકની સહી</span>' +
-            '<span>આચાર્યની સહી</span>' +
-          '</div>' +
-        '</div>';
     }
 
     function onLogbookClassChange(val) {
@@ -2145,29 +1757,9 @@
       renderLogbookView();
     }
 
-    function onLogbookPeriodRemarkInput(pIdx, val) {
-      const rec = getCurrentLogbookRecord();
-      if (!rec.remarks) rec.remarks = {};
-      rec.remarks[pIdx] = val;
-    }
-
     function onLogbookOverallRemarkInput(val) {
       const rec = getCurrentLogbookRecord();
       rec.overallRemark = val;
-    }
-
-    function applyPresetRemarkToAll(presetText) {
-      const rec = getCurrentLogbookRecord();
-      if (!rec.remarks) rec.remarks = {};
-      const inputs = document.querySelectorAll('.logbook-remark-input');
-      inputs.forEach(inp => {
-        const idx = parseInt(inp.getAttribute('data-pidx'), 10);
-        if (!inp.value.trim()) {
-          inp.value = presetText;
-          rec.remarks[idx] = presetText;
-        }
-      });
-      showToast("✅ ખાલી તાસમાં સૂચન ભરાઈ ગયું! જરૂર મુજબ ફેરફાર કરી શકો છો.", 3000);
     }
 
     function saveCurrentLogbookEntry() {
@@ -2181,92 +1773,12 @@
       syncAllToCloud("📓 " + formatDdMmYyyy(logbookDateSel) + " ની આચાર્ય લોગબુક સેવ થઈ ગઈ!");
     }
 
-    function buildLogbookPrintableHtml() {
-      const parts = (logbookClassSel || "morning||").split('||');
-      const sk = parts[0] || 'morning';
-      const clsName = parts[1] || '';
-      const sh = appData.shifts[sk];
-      const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
-      const isSat = (logbookDaySel === 'શનિવાર');
-      const timingsList = isSat ? (sh.satTimings || []) : (sh.mfTimings || []);
-      const ctName = getClassTeacherForCombo(sk, clsName);
-      const record = getCurrentLogbookRecord();
-
-      let pCounter = 0;
-      let trs = "";
-      timingsList.forEach(tItem => {
-        if (tItem.type === 'રિશેષ') {
-          trs += '<tr style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; font-weight:700;">' +
-            '<td class="num">◙</td><td class="num">' + escHtml(tItem.time) + '</td><td colspan="3">' + escHtml(tItem.label || 'રિશેષ') + '</td></tr>';
-        } else {
-          const pIdx = pCounter++;
-          let subjText = "-";
-          let tchrText = "-";
-          if (generatedState && generatedState.shiftResults && generatedState.shiftResults[sk] &&
-              generatedState.shiftResults[sk].scheduleGrid &&
-              generatedState.shiftResults[sk].scheduleGrid[clsName] &&
-              generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel]) {
-            const slotObj = generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel][pIdx];
-            if (slotObj) { subjText = slotObj.s || "-"; tchrText = slotObj.t || "-"; }
-          } else if (sh && Array.isArray(sh.rows)) {
-            const clsRows = sh.rows.filter(r => (r.cls || '').trim() === clsName);
-            if (clsRows.length > 0) {
-              const pick = clsRows[pIdx % clsRows.length];
-              subjText = pick.subject || "-"; tchrText = pick.teacher || "-";
-            }
-          }
-          const rmk = (record.remarks && record.remarks[pIdx]) ? record.remarks[pIdx] : "";
-          const pNo = tItem.label ? tItem.label : (pIdx + 1);
-          trs += '<tr>' +
-            '<td class="num" style="font-weight:700; text-align:center;">' + escHtml(pNo) + '</td>' +
-            '<td class="num" style="text-align:center; white-space:nowrap;">' + escHtml(tItem.time) + '</td>' +
-            '<td style="font-weight:700; text-align:center;">' + escHtml(subjText) + '</td>' +
-            '<td style="font-weight:600; text-align:center;">' + escHtml(tchrText) + '</td>' +
-            '<td style="text-align:left; padding:6px 8px;">' + escHtml(rmk) + '</td>' +
-          '</tr>';
-        }
-      });
-
-      const overallTxt = (document.getElementById('lbOverallRemark')?.value ?? record.overallRemark ?? "");
-
-      return '<div class="tt-page-card logbook-portrait-card" style="border:2px solid ' + tc.BORDER_CLR + '; border-radius:8px; padding:12px;">' +
-        '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:10px; font-weight:700; font-size:17px; text-align:center; border-radius:6px 6px 0 0;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-        '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:6px 10px; font-size:13px; font-weight:700; display:flex; justify-content:space-between; border:1px solid ' + tc.BORDER_CLR + ';">' +
-          '<span>શાળા:- ' + escHtml(appData.schoolName || '') + '</span>' +
-          (currentSession ? '<span>DISE: <span class="num">' + escHtml(currentSession.dise) + '</span></span>' : '') +
-        '</div>' +
-        '<div style="display:grid; grid-template-columns:1fr 1fr; border:1px solid ' + tc.BORDER_CLR + '; border-top:none; background:#F8FAFC; font-size:13px;">' +
-          '<div style="padding:6px 10px; border-right:1px solid ' + tc.BORDER_CLR + '; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>ધોરણ / વર્ગ:</strong> ' + escHtml(clsName) + ' (' + escHtml(sk === 'morning' ? 'સવાર' : 'બપોર') + ')</div>' +
-          '<div style="padding:6px 10px; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>વર્ગશિક્ષક:</strong> ' + escHtml(ctName || '-') + '</div>' +
-          '<div style="padding:6px 10px; border-right:1px solid ' + tc.BORDER_CLR + ';"><strong>તારીખ:</strong> <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span></div>' +
-          '<div style="padding:6px 10px;"><strong>વાર:</strong> ' + escHtml(logbookDaySel) + '</div>' +
-        '</div>' +
-        '<table class="audit-table" style="width:100%; border-collapse:collapse; border:2px solid ' + tc.BORDER_CLR + '; margin-top:10px; font-size:12px;">' +
-          '<thead><tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
-            '<th style="width:48px; border:1px solid ' + tc.BORDER_CLR + ';">તાસ</th>' +
-            '<th style="width:110px; border:1px solid ' + tc.BORDER_CLR + ';">સમય</th>' +
-            '<th style="width:130px; border:1px solid ' + tc.BORDER_CLR + ';">વિષય</th>' +
-            '<th style="width:130px; border:1px solid ' + tc.BORDER_CLR + ';">શિક્ષક</th>' +
-            '<th style="border:1px solid ' + tc.BORDER_CLR + ';">આચાર્યના સૂચનો / નિરીક્ષણ</th>' +
-          '</tr></thead>' +
-          '<tbody>' + trs + '</tbody>' +
-        '</table>' +
-        '<div style="margin-top:10px; border:1.5px solid ' + tc.BORDER_CLR + '; border-radius:6px; padding:8px 10px; background:#F8FAFC; min-height:56px; font-size:12.5px;">' +
-          '<strong>આચાર્યનો એકંદર અભિપ્રાય:</strong> ' + escHtml(overallTxt) +
-        '</div>' +
-        '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:46px;">' +
-          '<span>વર્ગશિક્ષકની સહી</span>' +
-          '<span>આચાર્યની સહી</span>' +
-        '</div>' +
-      '</div>';
-    }
-
     function printLogbookPortrait() {
       const htmlContent = buildLogbookPrintableHtml();
       openPrintWindowWithHtml(htmlContent, 'portrait', 'આચાર્ય લોગબુક - ' + (appData.schoolName || ''));
     }
   </script>
-<!-- SCRIPT BLOCK 2: AI ENGINE (DUAL-SHIFT 1-CLICK), 2-PAGE VERIFY REPORT & 1-SEC EXCEL -->
+
   <script>
     const EXP_TABLE_SIZE = 16384;
     const expTableInt = new Int32Array(EXP_TABLE_SIZE);
@@ -3630,12 +3142,512 @@
       });
     }
   </script>
-  <!-- APPS SCRIPT BACKEND BRIDGE & JSON BACKUP/RESTORE -->
+
   <script>
-    (function setupJsonAndAppsScriptBridge() {
+    (function setupNumberOneLogbookAndGitHubBridge() {
+      const CUSTOM_SUGG_KEY = 'GH_TT_CUSTOM_LOGBOOK_SUGGESTIONS_V1';
       const SCRIPT_URL_KEY = 'GH_TT_APPS_SCRIPT_URL_V1';
       const GH_REGISTRY_KEY = 'GH_TT_SCHOOLS_REGISTRY_V1';
       const GH_DATA_PREFIX = 'GH_TT_SCHOOL_DATA_V1_';
+
+      const DEFAULT_PAMPHLET_CHIPS = [
+        "શૈક્ષણિક કાર્ય અત્યંત સંતોષકારક છે.",
+        "TLM નો અસરકારક અને પ્રત્યક્ષ ઉપયોગ કરેલ છે.",
+        "બાળકોના લેખન કાર્ય અને નોટબુકની નિયમિત ચકાસણી થયેલ છે.",
+        "મૂલ્યાંકન અને ગૃહકાર્ય વ્યવસ્થિત આપેલ છે.",
+        "બાળકોની સહભાગીતા અને પ્રતિભાવ ઉત્તમ રહ્યા.",
+        "વિષયવસ્તુની પૂર્વ તૈયારી અને રોજનીશી અદ્યતન છે.",
+        "ધીમી ગતિએ શીખતા બાળકો પર વિશેષ ધ્યાન આપવું.",
+        "વધુ TLM / પ્રવૃત્તિ દ્વારા સમજૂતી વધુ સ્પષ્ટ કરવી."
+      ];
+
+      const DEFAULT_OVERALL_PAMPHLET = [
+        "અત્યંત સંતોષકારક — વર્ગનું શિક્ષણ અને શિસ્ત ઉત્તમ છે.",
+        "સંતોષકારક — નિયમિત આયોજન અને સૂચનોનું પાલન થાય છે.",
+        "સારો પ્રયાસ — દર્શાવેલ સૂચનો મુજબ વધુ સુધારો કરવો."
+      ];
+
+      function getCustomSuggestions() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_SUGG_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          }
+        } catch (e) {}
+        return [
+          "કા.પા. કાર્યમાં વિષય, વિષયાંગ અને તારીખ મુજબ સુઘડ લખાણ કરાવવું.",
+          "દરેક બાળક વાંચન-લેખનમાં સક્રિય ભાગ લે તેવી પ્રવૃત્તિ કરાવવી."
+        ];
+      }
+
+      function saveCustomSuggestions(arr) {
+        try { localStorage.setItem(CUSTOM_SUGG_KEY, JSON.stringify(arr)); } catch (e) {}
+      }
+
+      function getAllSubjectsList() {
+        const set = new Set([
+          "ગુજરાતી", "ગણિત", "પર્યાવરણ", "સા.વિ.", "અંગ્રેજી", "હિન્દી",
+          "સંસ્કૃત", "વિજ્ઞાન", "રમત ગમત", "ભગવદ્ ગીતા", "ચિત્ર",
+          "કોમ્પ્યુટર/વાંચન", "કાર્યાનુભવ", "બાલસભા/સંગીત", "શારીરિક શિક્ષણ", "રમે તેની રમત"
+        ]);
+        ['morning', 'afternoon'].forEach(k => {
+          (appData.shifts[k]?.rows || []).forEach(r => {
+            if (r.subject && r.subject.trim()) set.add(r.subject.trim());
+          });
+        });
+        return Array.from(set);
+      }
+
+      function getAllTeachersList() {
+        const set = new Set();
+        ['morning', 'afternoon'].forEach(k => {
+          (appData.shifts[k]?.rows || []).forEach(r => {
+            if (r.teacher && r.teacher.trim()) set.add(r.teacher.trim());
+          });
+        });
+        return Array.from(set);
+      }
+
+      window.getCurrentLogbookRecord = function() {
+        const k = getLogbookKey();
+        if (!savedLogbooks[k]) {
+          savedLogbooks[k] = {
+            date: logbookDateSel || getTodayIsoDate(),
+            day: logbookDaySel || "સોમવાર",
+            classCombo: logbookClassSel || "",
+            regCount: "",
+            presentCount: "",
+            unitName: "",
+            topicPoints: "",
+            tlmUsed: "હા (અસરકારક ઉપયોગ)",
+            techUsed: "હા",
+            diaryStatus: "અદ્યતન અને વ્યવસ્થિત",
+            goodPoints: "",
+            evalHomework: "",
+            periodsCustom: {},
+            overallRemark: ""
+          };
+        }
+        return savedLogbooks[k];
+      };
+
+      window.renderLogbookView = function() {
+        const bar = document.getElementById('logbookControlsBar');
+        const out = document.getElementById('logbookOutput');
+        if (!bar || !out) return;
+
+        const availableClasses = getAvailableLogbookClasses();
+        if (availableClasses.length === 0) {
+          bar.style.display = 'none';
+          out.innerHTML = '<div class="empty-state"><div style="font-size:40px; margin-bottom:8px;">📓</div><h3 style="margin:0 0 6px; color:#1E1B4B;">લોગબુક બનાવવા માટે વર્ગ/સમયપત્રક ડેટા જરૂરી છે</h3><p style="margin:0 0 14px;">સેટઅપ ટેબમાં ધોરણ/વિષય ભરો અથવા સમયપત્રક જનરેટ કરો.</p><button class="btn btn-gen" onclick="switchTab(\'setup\')">⚙️ સેટઅપમાં જાઓ</button></div>';
+          return;
+        }
+
+        const currentComboVal = availableClasses.some(x => (x.sk + '||' + x.cls) === logbookClassSel)
+          ? logbookClassSel
+          : (availableClasses[0].sk + '||' + availableClasses[0].cls);
+        logbookClassSel = currentComboVal;
+
+        if (!logbookDateSel) logbookDateSel = getTodayIsoDate();
+        if (!logbookDaySel) logbookDaySel = getGujaratiDayFromIso(logbookDateSel);
+
+        bar.style.display = 'flex';
+        bar.innerHTML =
+          '<div class="live-control-group">' +
+            '<span style="font-weight:700; font-size:13px;">🏫 ધોરણ/વર્ગ:</span>' +
+            '<select id="lbClassSelect" style="width:auto; padding:6px 10px; font-size:13px; font-weight:700;" onchange="onLogbookClassChange(this.value)">' +
+              availableClasses.map(x => {
+                const v = x.sk + '||' + x.cls;
+                return '<option value="' + escHtml(v) + '"' + (v === logbookClassSel ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
+              }).join('') +
+            '</select>' +
+            '<span style="font-weight:700; font-size:13px;">📅 તારીખ:</span>' +
+            '<input type="date" id="lbDateInput" class="num" value="' + escHtml(logbookDateSel) + '" style="width:auto; padding:5px 8px; font-size:13px;" onchange="onLogbookDateChange(this.value)">' +
+            '<span style="font-weight:700; font-size:13px;">🗓️ વાર:</span>' +
+            '<select id="lbDaySelect" style="width:auto; padding:6px 10px; font-size:13px; font-weight:700;" onchange="onLogbookDayChange(this.value)">' +
+              DAYS.map(d => '<option value="' + d + '"' + (d === logbookDaySel ? ' selected' : '') + '>' + d + '</option>').join('') +
+            '</select>' +
+          '</div>' +
+          '<div class="live-control-group">' +
+            '<button class="btn btn-save btn-sm" onclick="saveCurrentLogbookEntry()">💾 લોગબુક સેવ કરો</button>' +
+            '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ લોગબુક પ્રિન્ટ (A4 ઊભું)</button>' +
+          '</div>';
+
+        const parts = logbookClassSel.split('||');
+        const sk = parts[0] || 'morning';
+        const clsName = parts[1] || '';
+        const sh = appData.shifts[sk];
+        const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
+        const isSat = (logbookDaySel === 'શનિવાર');
+        const timingsList = isSat ? (sh.satTimings || []) : (sh.mfTimings || []);
+        const ctName = getClassTeacherForCombo(sk, clsName);
+        const record = getCurrentLogbookRecord();
+        if (!record.periodsCustom) record.periodsCustom = {};
+
+        const allSubjects = getAllSubjectsList();
+        const allTeachers = getAllTeachersList();
+        const customSuggs = getCustomSuggestions();
+
+        let periodIdxCounter = 0;
+        let rowsHtml = "";
+
+        timingsList.forEach((tItem) => {
+          if (tItem.type === 'રિશેષ') {
+            rowsHtml +=
+              '<tr style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; font-weight:700;">' +
+                '<td class="num" style="text-align:center;">◙</td>' +
+                '<td class="num" style="text-align:center; white-space:nowrap;">' + escHtml(tItem.time) + '</td>' +
+                '<td colspan="3" style="text-align:center;">' + escHtml(tItem.label || 'રિશેષ') + '</td>' +
+              '</tr>';
+          } else {
+            const pIdx = periodIdxCounter++;
+            let defaultSubj = "";
+            let defaultTchr = "";
+
+            if (generatedState && generatedState.shiftResults && generatedState.shiftResults[sk] &&
+                generatedState.shiftResults[sk].scheduleGrid &&
+                generatedState.shiftResults[sk].scheduleGrid[clsName] &&
+                generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel]) {
+              const slotObj = generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel][pIdx];
+              if (slotObj) {
+                defaultSubj = slotObj.s || "";
+                defaultTchr = slotObj.t || "";
+              }
+            } else if (sh && Array.isArray(sh.rows)) {
+              const clsRows = sh.rows.filter(r => (r.cls || '').trim() === clsName);
+              if (clsRows.length > 0) {
+                const pick = clsRows[pIdx % clsRows.length];
+                defaultSubj = pick.subject || "";
+                defaultTchr = pick.teacher || "";
+              }
+            }
+
+            const pCust = record.periodsCustom[pIdx] || {};
+            const pNoVal = (pCust.pNo !== undefined && pCust.pNo !== "") ? pCust.pNo : (tItem.label ? tItem.label : String(pIdx + 1));
+            const subjVal = (pCust.subject !== undefined && pCust.subject !== "") ? pCust.subject : defaultSubj;
+            const tchrVal = (pCust.teacher !== undefined && pCust.teacher !== "") ? pCust.teacher : defaultTchr;
+            const remarkVal = (pCust.remark !== undefined) ? pCust.remark : ((record.remarks && record.remarks[pIdx]) ? record.remarks[pIdx] : "");
+
+            const subjOptionsHtml = ['<option value="">-- વિષય પસંદ કરો --</option>']
+              .concat(allSubjects.map(s => '<option value="' + escHtml(s) + '"' + (s === subjVal ? ' selected' : '') + '>' + escHtml(s) + '</option>'))
+              .join('');
+
+            const tchrOptionsHtml = ['<option value="">-- શિક્ષક પસંદ કરો --</option>']
+              .concat(allTeachers.map(t => '<option value="' + escHtml(t) + '"' + (t === tchrVal ? ' selected' : '') + '>' + escHtml(t) + '</option>'))
+              .join('');
+
+            rowsHtml +=
+              '<tr>' +
+                '<td style="width:66px; text-align:center;">' +
+                  '<input type="text" class="num" style="width:52px; text-align:center; padding:4px; font-weight:700;" value="' + escHtml(pNoVal) + '" onchange="onLbPeriodField(' + pIdx + ',\'pNo\',this.value)">' +
+                '</td>' +
+                '<td class="num" style="width:120px; text-align:center; white-space:nowrap; font-size:12px;">' + escHtml(tItem.time) + '</td>' +
+                '<td style="width:165px;">' +
+                  '<select style="padding:4px 6px; font-size:12.5px; font-weight:700;" onchange="onLbPeriodField(' + pIdx + ',\'subject\',this.value)">' + subjOptionsHtml + '</select>' +
+                '</td>' +
+                '<td style="width:165px;">' +
+                  '<select style="padding:4px 6px; font-size:12.5px; font-weight:600;" onchange="onLbPeriodField(' + pIdx + ',\'teacher\',this.value)">' + tchrOptionsHtml + '</select>' +
+                '</td>' +
+                '<td>' +
+                  '<input type="text" class="logbook-remark-input" data-pidx="' + pIdx + '" value="' + escHtml(remarkVal) + '" placeholder="સૂચન / નિરીક્ષણ લખો અથવા નીચેથી પસંદ કરો..." oninput="onLbPeriodField(' + pIdx + ',\'remark\',this.value)">' +
+                '</td>' +
+              '</tr>';
+          }
+        });
+
+        const pamphletChipsHtml = DEFAULT_PAMPHLET_CHIPS.map(txt =>
+          '<button type="button" class="preset-chip no-print" onclick="applyLbChipToActiveOrEmpty(\'' + escHtml(txt) + '\')">+ ' + escHtml(txt) + '</button>'
+        ).join('');
+
+        const customChipsHtml = customSuggs.map((txt, idx) =>
+          '<span style="display:inline-flex; align-items:center; gap:4px; background:#FEF3C7; border:1px solid #F59E0B; border-radius:999px; padding:3px 9px; font-size:12px; font-weight:600;">' +
+            '<span style="cursor:pointer;" onclick="applyLbChipToActiveOrEmpty(\'' + escHtml(txt) + '\')">★ ' + escHtml(txt) + '</span>' +
+            '<button type="button" title="સુધારો" style="border:none; background:none; cursor:pointer; font-size:11px;" onclick="editCustomLogbookSuggestion(' + idx + ')">✏️</button>' +
+            '<button type="button" title="દૂર કરો" style="border:none; background:none; cursor:pointer; font-size:11px; color:#B91C1C;" onclick="deleteCustomLogbookSuggestion(' + idx + ')">✖</button>' +
+          '</span>'
+        ).join('');
+
+        const overallPamphletHtml = DEFAULT_OVERALL_PAMPHLET.map(txt =>
+          '<button type="button" class="preset-chip no-print" onclick="setOverallRemarkFromPamphlet(\'' + escHtml(txt) + '\')">+ ' + escHtml(txt) + '</button>'
+        ).join('');
+
+        out.innerHTML =
+          '<div id="logbookPrintCard" class="logbook-card" style="border-color:' + tc.BORDER_CLR + ';">' +
+            '<div class="logbook-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + ';">' +
+              '<div style="font-size:19px; font-weight:700;">⭐ આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+              '<div style="font-size:13px; opacity:0.92; margin-top:2px;">શાળાનું નામ: ' + escHtml(appData.schoolName || '') + (currentSession ? ' • ડાયસ કોડ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + '</div>' +
+            '</div>' +
+
+            '<div class="logbook-meta-grid" style="border-color:' + tc.BORDER_CLR + ';">' +
+              '<div class="logbook-meta-cell"><strong>🏫 ધોરણ / વર્ગ:</strong> ' + escHtml(clsName) + ' (' + escHtml(sk === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી') + ')</div>' +
+              '<div class="logbook-meta-cell"><strong>👨‍🏫 વર્ગશિક્ષક:</strong> ' + escHtml(ctName || 'નિર્ધારિત નથી') + '</div>' +
+              '<div class="logbook-meta-cell"><strong>📅 તારીખ:</strong> <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span></div>' +
+              '<div class="logbook-meta-cell"><strong>🗓️ વાર:</strong> ' + escHtml(logbookDaySel) + '</div>' +
+              '<div class="logbook-meta-cell" style="display:flex; align-items:center; gap:8px;">' +
+                '<strong>👥 રજી. સંખ્યા:</strong>' +
+                '<input type="number" class="num" style="width:90px; padding:4px 7px;" value="' + escHtml(record.regCount || '') + '" placeholder="કુલ" oninput="onLbMetaField(\'regCount\',this.value)">' +
+              '</div>' +
+              '<div class="logbook-meta-cell" style="display:flex; align-items:center; gap:8px;">' +
+                '<strong>🙋 હાજર સંખ્યા:</strong>' +
+                '<input type="number" class="num" style="width:90px; padding:4px 7px;" value="' + escHtml(record.presentCount || '') + '" placeholder="હાજર" oninput="onLbMetaField(\'presentCount\',this.value)">' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-2" style="margin-top:10px; background:#F8FAFC; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">' +
+              '<div>' +
+                '<label class="field-label">📖 એકમ / પાઠનું નામ</label>' +
+                '<input type="text" value="' + escHtml(record.unitName || '') + '" placeholder="દા.ત. ઈંટોની ઈમારત / પાઠ્યપુસ્તક એકમ" oninput="onLbMetaField(\'unitName\',this.value)">' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">📌 વિષયવસ્તુના મુખ્ય મુદ્દા</label>' +
+                '<input type="text" value="' + escHtml(record.topicPoints || '') + '" placeholder="મુખ્ય મુદ્દાઓ લખો..." oninput="onLbMetaField(\'topicPoints\',this.value)">' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-3" style="margin-top:10px; background:#F8FAFC; padding:10px; border:1px solid #CBD5E1; border-radius:8px;">' +
+              '<div>' +
+                '<label class="field-label">🧩 સંદર્ભ સાહિત્ય / TLM ઉપયોગ</label>' +
+                '<select onchange="onLbMetaField(\'tlmUsed\',this.value)">' +
+                  ['હા (અસરકારક ઉપયોગ)', 'હા (આંશિક)', 'ના', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (record.tlmUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">💻 ટેકનોલોજીનો ઉપયોગ</label>' +
+                '<select onchange="onLbMetaField(\'techUsed\',this.value)">' +
+                  ['હા', 'ના', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (record.techUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">📘 પૂર્વ તૈયારી અને રોજનીશી</label>' +
+                '<select onchange="onLbMetaField(\'diaryStatus\',this.value)">' +
+                  ['અદ્યતન અને વ્યવસ્થિત', 'નિયમિત', 'સુધારાની જરૂર'].map(o => '<option value="' + o + '"' + (record.diaryStatus === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="no-print" style="margin-top:10px; background:#EEF2FF; border:1px solid #C7D2FE; border-radius:8px; padding:10px;">' +
+              '<div style="font-size:12.5px; font-weight:700; color:#1E1B4B; margin-bottom:6px;">📋 તૈયાર સૂચન પેમ્ફલેટ (ક્લિક કરો એટલે સૂચન ભરાશે અને પછી તમે સુધારી શકશો):</div>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">' + pamphletChipsHtml + '</div>' +
+              '<div style="font-size:12.5px; font-weight:700; color:#92400E; margin-bottom:6px;">⭐ તમારા પસંદગીના સૂચનો (ઉમેરો, સુધારો અથવા ક્લિક કરીને વાપરો):</div>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">' + customChipsHtml + '</div>' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                '<input type="text" id="newLbCustomSuggInput" style="flex:1; min-width:220px; padding:5px 8px; font-size:12.5px;" placeholder="નવું પસંદગીનું સૂચન અહીં લખો...">' +
+                '<button type="button" class="btn btn-save btn-sm" onclick="addNewLbCustomSuggestion()">➕ પસંદગીનું સૂચન ઉમેરો</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="table-scroll">' +
+              '<table class="logbook-table" style="border-color:' + tc.BORDER_CLR + ';">' +
+                '<thead>' +
+                  '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
+                    '<th style="width:66px;">તાસ</th>' +
+                    '<th style="width:120px;">સમય</th>' +
+                    '<th style="width:165px;">વિષય (પસંદ કરો)</th>' +
+                    '<th style="width:165px;">શિક્ષક (પસંદ કરો)</th>' +
+                    '<th>આચાર્યના નિરીક્ષણ અને સૂચનો (એડિટેબલ)</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody>' + rowsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+
+            '<div class="grid-2" style="margin-top:12px;">' +
+              '<div>' +
+                '<label class="field-label">✨ શિક્ષણકાર્યની સારી બાબતો</label>' +
+                '<textarea rows="2" placeholder="સારી બાબતો લખો..." oninput="onLbMetaField(\'goodPoints\',this.value)">' + escHtml(record.goodPoints || '') + '</textarea>' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">📝 મૂલ્યાંકન / ગૃહકાર્ય અને ધ્યાનમાં રાખવા જેવી બાબતો</label>' +
+                '<textarea rows="2" placeholder="મૂલ્યાંકન, ગૃહકાર્ય કે સુધારાની બાબત લખો..." oninput="onLbMetaField(\'evalHomework\',this.value)">' + escHtml(record.evalHomework || '') + '</textarea>' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="margin-top:12px;">' +
+              '<label class="field-label">🏆 એકંદરે આચાર્યનો અભિપ્રાય (તૈયાર પેમ્ફલેટમાંથી પસંદ કરો અથવા જાતે લખો/સુધારો):</label>' +
+              '<div class="no-print" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">' + overallPamphletHtml + '</div>' +
+              '<textarea id="lbOverallRemark" rows="2" placeholder="એકંદરે આચાર્યનો અભિપ્રાય લખો..." oninput="onLogbookOverallRemarkInput(this.value)">' + escHtml(record.overallRemark || '') + '</textarea>' +
+            '</div>' +
+
+            '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:46px;">' +
+              '<span>શિક્ષકની સહી</span>' +
+              '<span>આચાર્યની સહી / સિક્કો</span>' +
+            '</div>' +
+          '</div>';
+      };
+
+      window.onLbMetaField = function(field, val) {
+        const rec = getCurrentLogbookRecord();
+        rec[field] = val;
+      };
+
+      window.onLbPeriodField = function(pIdx, field, val) {
+        const rec = getCurrentLogbookRecord();
+        if (!rec.periodsCustom) rec.periodsCustom = {};
+        if (!rec.periodsCustom[pIdx]) rec.periodsCustom[pIdx] = {};
+        rec.periodsCustom[pIdx][field] = val;
+        if (field === 'remark') {
+          if (!rec.remarks) rec.remarks = {};
+          rec.remarks[pIdx] = val;
+        }
+      };
+
+      window.applyLbChipToActiveOrEmpty = function(textVal) {
+        const rec = getCurrentLogbookRecord();
+        if (!rec.periodsCustom) rec.periodsCustom = {};
+        const inputs = document.querySelectorAll('.logbook-remark-input');
+        let targetInp = null;
+        for (let i = 0; i < inputs.length; i++) {
+          if (!inputs[i].value.trim()) {
+            targetInp = inputs[i];
+            break;
+          }
+        }
+        if (!targetInp && inputs.length > 0) targetInp = inputs[0];
+        if (targetInp) {
+          const idx = parseInt(targetInp.getAttribute('data-pidx'), 10);
+          const nextVal = targetInp.value.trim() ? (targetInp.value.trim() + " " + textVal) : textVal;
+          targetInp.value = nextVal;
+          if (!rec.periodsCustom[idx]) rec.periodsCustom[idx] = {};
+          rec.periodsCustom[idx].remark = nextVal;
+          if (!rec.remarks) rec.remarks = {};
+          rec.remarks[idx] = nextVal;
+          showToast("✅ સૂચન ઉમેરાયું! તમે અંદર ક્લિક કરીને સુધારો પણ કરી શકો છો.", 3000);
+        }
+      };
+
+      window.setOverallRemarkFromPamphlet = function(txt) {
+        const el = document.getElementById('lbOverallRemark');
+        const rec = getCurrentLogbookRecord();
+        const nextVal = (el && el.value.trim()) ? (el.value.trim() + " " + txt) : txt;
+        if (el) el.value = nextVal;
+        rec.overallRemark = nextVal;
+      };
+
+      window.addNewLbCustomSuggestion = function() {
+        const inp = document.getElementById('newLbCustomSuggInput');
+        const val = (inp?.value || '').trim();
+        if (!val) { showToast("⚠️ પહેલા પસંદગીનું સૂચન લખો."); return; }
+        const list = getCustomSuggestions();
+        list.push(val);
+        saveCustomSuggestions(list);
+        if (inp) inp.value = "";
+        renderLogbookView();
+        showToast("⭐ નવું પસંદગીનું સૂચન સેવ થઈ ગયું!");
+      };
+
+      window.editCustomLogbookSuggestion = function(idx) {
+        const list = getCustomSuggestions();
+        if (!list[idx]) return;
+        const updated = prompt("સૂચનમાં સુધારો કરો:", list[idx]);
+        if (updated === null) return;
+        const clean = updated.trim();
+        if (!clean) return;
+        list[idx] = clean;
+        saveCustomSuggestions(list);
+        renderLogbookView();
+        showToast("✏️ સૂચન સુધારાઈ ગયું!");
+      };
+
+      window.deleteCustomLogbookSuggestion = function(idx) {
+        const list = getCustomSuggestions();
+        list.splice(idx, 1);
+        saveCustomSuggestions(list);
+        renderLogbookView();
+      };
+
+      window.buildLogbookPrintableHtml = function() {
+        const parts = (logbookClassSel || "morning||").split('||');
+        const sk = parts[0] || 'morning';
+        const clsName = parts[1] || '';
+        const sh = appData.shifts[sk];
+        const tc = THEMES[sh?.themeKey] || THEMES.Theme1;
+        const isSat = (logbookDaySel === 'શનિવાર');
+        const timingsList = isSat ? (sh.satTimings || []) : (sh.mfTimings || []);
+        const ctName = getClassTeacherForCombo(sk, clsName);
+        const record = getCurrentLogbookRecord();
+        if (!record.periodsCustom) record.periodsCustom = {};
+
+        let pCounter = 0;
+        let trs = "";
+        timingsList.forEach(tItem => {
+          if (tItem.type === 'રિશેષ') {
+            trs += '<tr style="background:' + tc.RECESS_BG + '; color:' + tc.RECESS_TXT + '; font-weight:700;">' +
+              '<td class="num">◙</td><td class="num">' + escHtml(tItem.time) + '</td><td colspan="3">' + escHtml(tItem.label || 'રિશેષ') + '</td></tr>';
+          } else {
+            const pIdx = pCounter++;
+            let defaultSubj = "-";
+            let defaultTchr = "-";
+            if (generatedState && generatedState.shiftResults && generatedState.shiftResults[sk] &&
+                generatedState.shiftResults[sk].scheduleGrid &&
+                generatedState.shiftResults[sk].scheduleGrid[clsName] &&
+                generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel]) {
+              const slotObj = generatedState.shiftResults[sk].scheduleGrid[clsName][logbookDaySel][pIdx];
+              if (slotObj) { defaultSubj = slotObj.s || "-"; defaultTchr = slotObj.t || "-"; }
+            } else if (sh && Array.isArray(sh.rows)) {
+              const clsRows = sh.rows.filter(r => (r.cls || '').trim() === clsName);
+              if (clsRows.length > 0) {
+                const pick = clsRows[pIdx % clsRows.length];
+                defaultSubj = pick.subject || "-"; defaultTchr = pick.teacher || "-";
+              }
+            }
+            const pCust = record.periodsCustom[pIdx] || {};
+            const pNo = (pCust.pNo !== undefined && pCust.pNo !== "") ? pCust.pNo : (tItem.label ? tItem.label : String(pIdx + 1));
+            const subj = (pCust.subject !== undefined && pCust.subject !== "") ? pCust.subject : defaultSubj;
+            const tchr = (pCust.teacher !== undefined && pCust.teacher !== "") ? pCust.teacher : defaultTchr;
+            const rmk = (pCust.remark !== undefined) ? pCust.remark : ((record.remarks && record.remarks[pIdx]) ? record.remarks[pIdx] : "");
+
+            trs += '<tr>' +
+              '<td class="num" style="font-weight:700; text-align:center;">' + escHtml(pNo) + '</td>' +
+              '<td class="num" style="text-align:center; white-space:nowrap;">' + escHtml(tItem.time) + '</td>' +
+              '<td style="font-weight:700; text-align:center;">' + escHtml(subj) + '</td>' +
+              '<td style="font-weight:600; text-align:center;">' + escHtml(tchr) + '</td>' +
+              '<td style="text-align:left; padding:5px 7px;">' + escHtml(rmk) + '</td>' +
+            '</tr>';
+          }
+        });
+
+        const overallTxt = (document.getElementById('lbOverallRemark')?.value ?? record.overallRemark ?? "");
+
+        return '<div class="tt-page-card logbook-portrait-card" style="border:2px solid ' + tc.BORDER_CLR + '; border-radius:8px; padding:10px;">' +
+          '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:9px; font-weight:700; font-size:16px; text-align:center; border-radius:6px 6px 0 0;">આચાર્ય વર્ગ નિરીક્ષણ લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+          '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; font-size:12.5px; font-weight:700; display:flex; justify-content:space-between; border:1px solid ' + tc.BORDER_CLR + ';">' +
+            '<span>શાળા:- ' + escHtml(appData.schoolName || '') + '</span>' +
+            (currentSession ? '<span>ડાયસ કોડ: <span class="num">' + escHtml(currentSession.dise) + '</span></span>' : '') +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; border:1px solid ' + tc.BORDER_CLR + '; border-top:none; background:#F8FAFC; font-size:12px;">' +
+            '<div style="padding:4px 8px; border-right:1px solid ' + tc.BORDER_CLR + '; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>ધોરણ / વર્ગ:</strong> ' + escHtml(clsName) + ' (' + escHtml(sk === 'morning' ? 'સવાર' : 'બપોર') + ')</div>' +
+            '<div style="padding:4px 8px; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>વર્ગશિક્ષક:</strong> ' + escHtml(ctName || '-') + '</div>' +
+            '<div style="padding:4px 8px; border-right:1px solid ' + tc.BORDER_CLR + '; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>તારીખ:</strong> <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span></div>' +
+            '<div style="padding:4px 8px; border-bottom:1px solid ' + tc.BORDER_CLR + ';"><strong>વાર:</strong> ' + escHtml(logbookDaySel) + '</div>' +
+            '<div style="padding:4px 8px; border-right:1px solid ' + tc.BORDER_CLR + ';"><strong>રજી. સંખ્યા:</strong> <span class="num">' + escHtml(record.regCount || '-') + '</span></div>' +
+            '<div style="padding:4px 8px;"><strong>હાજર સંખ્યા:</strong> <span class="num">' + escHtml(record.presentCount || '-') + '</span></div>' +
+          '</div>' +
+          '<div style="border:1px solid ' + tc.BORDER_CLR + '; border-top:none; padding:5px 8px; font-size:12px; background:#FFFFFF;">' +
+            '<div><strong>એકમ / પાઠ:</strong> ' + escHtml(record.unitName || '-') + ' &nbsp;|&nbsp; <strong>મુદ્દા:</strong> ' + escHtml(record.topicPoints || '-') + '</div>' +
+            '<div style="margin-top:2px;"><strong>TLM:</strong> ' + escHtml(record.tlmUsed || '-') + ' &nbsp;|&nbsp; <strong>ટેકનોલોજી:</strong> ' + escHtml(record.techUsed || '-') + ' &nbsp;|&nbsp; <strong>રોજનીશી:</strong> ' + escHtml(record.diaryStatus || '-') + '</div>' +
+          '</div>' +
+          '<table class="audit-table" style="width:100%; border-collapse:collapse; border:2px solid ' + tc.BORDER_CLR + '; margin-top:8px; font-size:11px;">' +
+            '<thead><tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
+              '<th style="width:45px; border:1px solid ' + tc.BORDER_CLR + ';">તાસ</th>' +
+              '<th style="width:105px; border:1px solid ' + tc.BORDER_CLR + ';">સમય</th>' +
+              '<th style="width:125px; border:1px solid ' + tc.BORDER_CLR + ';">વિષય</th>' +
+              '<th style="width:125px; border:1px solid ' + tc.BORDER_CLR + ';">શિક્ષક</th>' +
+              '<th style="border:1px solid ' + tc.BORDER_CLR + ';">આચાર્યના સૂચનો / નિરીક્ષણ</th>' +
+            '</tr></thead>' +
+            '<tbody>' + trs + '</tbody>' +
+          '</table>' +
+          '<div style="margin-top:8px; border:1.5px solid ' + tc.BORDER_CLR + '; border-radius:6px; padding:6px 9px; background:#F8FAFC; font-size:12px;">' +
+            (record.goodPoints ? '<div><strong>સારી બાબતો:</strong> ' + escHtml(record.goodPoints) + '</div>' : '') +
+            (record.evalHomework ? '<div><strong>મૂલ્યાંકન / ગૃહકાર્ય:</strong> ' + escHtml(record.evalHomework) + '</div>' : '') +
+            '<div style="margin-top:3px;"><strong>એકંદરે આચાર્યનો અભિપ્રાય:</strong> ' + escHtml(overallTxt) + '</div>' +
+          '</div>' +
+          '<div class="tt-sig-row" style="color:' + tc.MAIN_BG + '; padding-top:42px;">' +
+            '<span>શિક્ષકની સહી</span>' +
+            '<span>આચાર્યની સહી / સિક્કો</span>' +
+          '</div>' +
+        '</div>';
+      };
 
       function getBackendUrl() {
         try {
@@ -3648,9 +3660,7 @@
       }
 
       window.onAppsScriptUrlChange = function(val) {
-        try {
-          localStorage.setItem(SCRIPT_URL_KEY, (val || '').trim());
-        } catch (e) {}
+        try { localStorage.setItem(SCRIPT_URL_KEY, (val || '').trim()); } catch (e) {}
       };
 
       window.saveAppsScriptUrlFromInput = function() {
@@ -3668,7 +3678,6 @@
         } catch (e) {}
       }
 
-      // JSON Backup Export
       window.exportJsonBackup = function() {
         const bundle = {
           app: 'Advanced_School_Timetable_MultiSchool',
@@ -3694,7 +3703,6 @@
         showToast("⬇️ JSON બેકઅપ ફાઇલ ડાઉનલોડ થઈ ગઈ!", 3500);
       };
 
-      // JSON Backup Restore
       window.importJsonBackup = function(ev) {
         const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
         if (!file) return;
@@ -3731,7 +3739,6 @@
         ev.target.value = '';
       };
 
-      // Call external Apps Script Web App via JSONP when running outside google.script.run
       function callExternalScriptJsonp(action, params, onDone, onErr) {
         const baseUrl = getBackendUrl();
         if (!baseUrl) {
@@ -3761,7 +3768,7 @@
 
         scriptEl.onerror = function() {
           cleanup();
-          if (onErr) onErr(new Error("Apps Script URL લોડ થઈ શક્યું નથી (Deploy access 'Anyone' છે કે કેમ તપાસો)."));
+          if (onErr) onErr(new Error("Apps Script URL લોડ થઈ શક્યું નથી."));
         };
 
         scriptEl.src = baseUrl + sep + q.toString();
@@ -3779,11 +3786,8 @@
           'ping',
           {},
           res => {
-            if (res && res.ok) {
-              showToast("✅ Apps Script બેકએન્ડ સફળતાપૂર્વક જોડાયેલ છે!", 4000);
-            } else {
-              alert("⚠️ જવાબ મળ્યો, પણ Code.gs માં JSONP હેન્ડલર અપડેટ કરવું પડશે: " + JSON.stringify(res || {}));
-            }
+            if (res && res.ok) showToast("✅ Apps Script બેકએન્ડ સફળતાપૂર્વક જોડાયેલ છે!", 4000);
+            else alert("⚠️ જવાબ મળ્યો, પણ Code.gs માં JSONP હેન્ડલર અપડેટ કરવું પડશે.");
           },
           err => alert("❌ કનેક્શન એરર: " + err.message)
         );
