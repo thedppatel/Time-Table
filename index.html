@@ -1108,874 +1108,9 @@
     let logbookDateSel = "";
     let logbookDaySel = "સોમવાર";
     let logbookPerPageCount = 2;
-
-    function getTodayIsoDate() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return yyyy + '-' + mm + '-' + dd;
-    }
-
-    function formatDdMmYyyy(isoStr) {
-      if (!isoStr || isoStr.indexOf('-') === -1) return isoStr || "";
-      const p = isoStr.split('-');
-      return p[2] + '/' + p[1] + '/' + p[0];
-    }
-
-    function getGujaratiDayFromIso(isoStr) {
-      if (!isoStr) return "સોમવાર";
-      const parts = isoStr.split('-').map(Number);
-      if (parts.length !== 3) return "સોમવાર";
-      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-      const dayIdx = dt.getDay();
-      if (dayIdx >= 1 && dayIdx <= 6) return DAYS[dayIdx - 1];
-      return "સોમવાર";
-    }
-
-    function escHtml(str) {
-      const d = document.createElement('div');
-      d.textContent = (str == null ? '' : String(str));
-      return d.innerHTML.split(String.fromCharCode(34)).join(String.fromCharCode(38) + 'quot;');
-    }
-
-    // Helper: Get active School Logo / Photo uploaded in Setup (checks active shift first, then morning, then afternoon)
-    function getSchoolLogoBase64(preferredShiftKey) {
-      if (preferredShiftKey && appData.shifts[preferredShiftKey] && appData.shifts[preferredShiftKey].photoBase64) {
-        return appData.shifts[preferredShiftKey].photoBase64;
-      }
-      if (appData.shifts.morning && appData.shifts.morning.photoBase64) {
-        return appData.shifts.morning.photoBase64;
-      }
-      if (appData.shifts.afternoon && appData.shifts.afternoon.photoBase64) {
-        return appData.shifts.afternoon.photoBase64;
-      }
-      return "";
-    }
-
-    function makeDefaultShift(key) {
-      const mf = (key === "afternoon") ? [
-        { type: "રિશેષ", time: "12.00 to 12.20", label: "પ્રાર્થના સંમેલન" },
-        { type: "તાસ", time: "12.20 to 12.55", label: "1" },
-        { type: "તાસ", time: "12.55 to 01.30", label: "2" },
-        { type: "રિશેષ", time: "01.30 to 01.40", label: "નાની રીશેષ" },
-        { type: "તાસ", time: "01.40 to 02.15", label: "3" },
-        { type: "તાસ", time: "02.15 to 02.50", label: "4" },
-        { type: "રિશેષ", time: "02.50 to 03.30", label: "મોટી રીશેષ" },
-        { type: "તાસ", time: "03.30 to 04.05", label: "5" },
-        { type: "તાસ", time: "04.05 to 04.40", label: "6" },
-        { type: "રિશેષ", time: "04.40 to 04.50", label: "નાની રીશેષ" },
-        { type: "તાસ", time: "04.50 to 05.25", label: "7" },
-        { type: "તાસ", time: "05.25 to 06.00", label: "8" },
-        { type: "રિશેષ", time: "06.00 to 06.15", label: "દફતરી કાર્ય" }
-      ] : [
-        { type: "રિશેષ", time: "11.00 to 11.20", label: "પ્રાર્થના સંમેલન" },
-        { type: "તાસ", time: "11.20 to 11.55", label: "1" },
-        { type: "તાસ", time: "11.55 to 12.30", label: "2" },
-        { type: "રિશેષ", time: "12.30 to 12.40", label: "નાની રીશેષ" },
-        { type: "તાસ", time: "12.40 to 01.15", label: "3" },
-        { type: "તાસ", time: "01.15 to 01.50", label: "4" },
-        { type: "રિશેષ", time: "01.50 to 02.30", label: "મોટી રીશેષ" },
-        { type: "તાસ", time: "02.30 to 03.05", label: "5" },
-        { type: "તાસ", time: "03.05 to 03.40", label: "6" },
-        { type: "રિશેષ", time: "03.40 to 03.50", label: "નાની રીશેષ" },
-        { type: "તાસ", time: "03.50 to 04.25", label: "7" },
-        { type: "તાસ", time: "04.25 to 05.00", label: "8" },
-        { type: "રિશેષ", time: "05.00 to 05.15", label: "દફતરી કાર્ય" }
-      ];
-      const sat = [
-        { type: "રિશેષ", time: "07.30 to 07.50", label: "પ્રાર્થના સંમેલન" },
-        { type: "તાસ", time: "07.50 to 08.25", label: "1" },
-        { type: "તાસ", time: "08.25 to 09.00", label: "2" },
-        { type: "રિશેષ", time: "09.00 to 09.20", label: "નાની રીશેષ" },
-        { type: "તાસ", time: "09.20 to 10.00", label: "3" },
-        { type: "તાસ", time: "10.00 to 10.40", label: "4" },
-        { type: "તાસ", time: "10.40 to 11.20", label: "5" },
-        { type: "રિશેષ", time: "11.20 to 11.30", label: "દફતરી કાર્ય" }
-      ];
-      return {
-        enabled: key === "morning",
-        themeKey: "Theme1",
-        boxMode: "text",
-        suvichar: "શિક્ષણ એ સૌથી શક્તિશાળી શસ્ત્ર છે, જેનાથી તમે દુનિયા બદલી શકો છો.",
-        photoBase64: "",
-        mfTimings: mf,
-        satTimings: sat,
-        rows: []
-      };
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      logbookDateSel = getTodayIsoDate();
-      logbookDaySel = getGujaratiDayFromIso(logbookDateSel);
-
-      const sel = document.getElementById('shiftThemeSelect');
-      sel.innerHTML = "";
-      Object.keys(THEMES).forEach(k => {
-        const opt = document.createElement('option');
-        opt.value = k;
-        opt.textContent = THEMES[k].NAME;
-        sel.appendChild(opt);
-      });
-      if (typeof renderEmptyOutputs === 'function') renderEmptyOutputs();
-      if (typeof renderLogbookView === 'function') renderLogbookView();
-
-      try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const paramDise = (urlParams.get('dise') || '').trim();
-        if (paramDise && typeof prefillSchoolByDiseParam === 'function') {
-          prefillSchoolByDiseParam(paramDise);
-        } else {
-          const savedAuth = localStorage.getItem('TT_MULTISCHOOL_AUTH');
-          if (savedAuth) {
-            const parsed = JSON.parse(savedAuth);
-            if (parsed && parsed.email) {
-              document.getElementById('loginEmail').value = parsed.email;
-            }
-          }
-        }
-        document.getElementById('loginPin').value = "";
-      } catch (e) {}
-    });
-
-    function showLoginError(msg) {
-      const box = document.getElementById('loginErrorBox');
-      box.textContent = msg;
-      box.style.display = 'block';
-    }
-
-    function onLoginSuccess(res, loginEmail) {
-      currentSession = {
-        dise: res.school.dise,
-        schoolName: res.school.schoolName,
-        email: loginEmail,
-        isAdmin: !!res.isAdmin,
-        appUrl: res.appUrl || window.location.href,
-        expiryDate: res.school.expiryDate || ""
-      };
-
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('mainAppShell').style.display = 'block';
-
-      document.getElementById('topbarSchoolTitle').textContent = currentSession.schoolName;
-      document.getElementById('topbarSubInfo').textContent =
-        "DISE: " + currentSession.dise + (currentSession.isAdmin ? " • 🛡️ Super Admin Mode" : (" • Valid till: " + currentSession.expiryDate));
-
-      document.getElementById('btnAdminPanel').style.display = currentSession.isAdmin ? 'inline-flex' : 'none';
-
-      const schoolLocCombined = [
-        res.school.taluka ? ("તા. " + res.school.taluka) : "",
-        res.school.district ? ("જિ. " + res.school.district) : ""
-      ].filter(Boolean).join(", ") || "તા. દસ્ક્રોઈ, જિ. અમદાવાદ";
-
-      appData = {
-        schoolName: currentSession.schoolName,
-        schoolLocation: schoolLocCombined,
-        academicYear: "2026-27",
-        shifts: { morning: makeDefaultShift("morning"), afternoon: makeDefaultShift("afternoon") }
-      };
-      generatedState = null;
-      savedVersions = [];
-      savedLogbooks = {};
-      currentVersionId = "";
-
-      if (res.payload && (res.payload.appData || res.payload.shifts)) {
-        const msg = res.payload.savedSource === "firebase"
-          ? "🔥 Firebase Cloud માંથી '" + currentSession.schoolName + "' નો તાજો ડેટા લોડ થઈ ગયો!"
-          : "✅ '" + currentSession.schoolName + "' નો સેવ કરેલો ડેટા લોડ થઈ ગયો!";
-        applyLoadedPayload(res.payload, msg);
-      } else {
-        renderSetupUI();
-        renderSavedVersionsBar();
-        if (typeof renderEmptyOutputs === 'function') renderEmptyOutputs();
-        if (typeof renderLogbookView === 'function') renderLogbookView();
-        showToast("👋 સ્વાગત છે, " + currentSession.schoolName + "!", 3500);
-      }
-    }
-
-    function logoutSchool() {
-      if (!confirm("શું તમે લૉગઆઉટ કરવા માંગો છો?")) return;
-      try { localStorage.removeItem('TT_MULTISCHOOL_AUTH'); } catch (e) {}
-      currentSession = null;
-      generatedState = null;
-      savedVersions = [];
-      savedLogbooks = {};
-      document.getElementById('loginPin').value = "";
-      document.getElementById('mainAppShell').style.display = 'none';
-      document.getElementById('loginScreen').style.display = 'flex';
-    }
-
-    function openAdminModal() {
-      if (!currentSession || !currentSession.isAdmin) return;
-      document.getElementById('adminModal').classList.add('show');
-      resetAdminForm();
-      loadAdminSchools();
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminModal').classList.remove('show');
-    }
-
-    function resetAdminForm() {
-      document.getElementById('adminFormTitle').textContent = "➕ નવી શાળા ઉમેરો / વિગત સુધારો";
-      document.getElementById('admOriginalDise').value = "";
-      document.getElementById('admDise').value = "";
-      document.getElementById('admSchoolName').value = "";
-      document.getElementById('admTaluka').value = "";
-      document.getElementById('admDistrict').value = "";
-      document.getElementById('admEmail').value = "";
-      document.getElementById('admPin').value = Math.floor(1000 + Math.random() * 9000).toString();
-      document.getElementById('admExpiry').value = "2027-06-30";
-      document.getElementById('admStatus').value = "Active";
-    }
-
-    function buildSchoolInviteText(s) {
-      const baseUrl = (currentSession && currentSession.appUrl ? currentSession.appUrl : window.location.href).split('?')[0].split('#')[0];
-      const directLink = baseUrl + '?dise=' + encodeURIComponent(s.dise);
-      const locLine = (s.taluka || s.district)
-        ? ("📍 તાલુકો: " + (s.taluka || "-") + ", જિલ્લો: " + (s.district || "-") + "\n")
-        : "";
-      return (
-        "🏫 *એડવાન્સ શાળા સમયપત્રક & આચાર્ય લોગબુક એપ*\n" +
-        "શાળા: *" + s.schoolName + "* (DISE: " + s.dise + ")\n" +
-        locLine +
-        "🔗 લિંક: " + directLink + "\n" +
-        "📧 Gmail ID: " + s.email + "\n" +
-        "🔑 Secret PIN: *" + s.pin + "*\n" +
-        "📅 માન્યતા: " + (s.expiryDate || "")
-      );
-    }
-
-    function shareSchoolWhatsApp(idx) {
-      const s = adminSchoolsCache[idx];
-      if (!s) return;
-      const msg = buildSchoolInviteText(s);
-      const waUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
-      window.open(waUrl, "_blank");
-    }
-
-    function renderAdminSchoolsTable() {
-      const tbody = document.getElementById('adminSchoolsBody');
-      if (!adminSchoolsCache || adminSchoolsCache.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8">કોઈ શાળા રજિસ્ટર્ડ નથી.</td></tr>';
-        return;
-      }
-      const svgCopy = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-      const svgWa = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
-      const svgPause = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect></svg>';
-      const svgPlay = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
-      const svgEdit = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
-      const svgDel = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
-
-      tbody.innerHTML = adminSchoolsCache.map((s, idx) => {
-        const isActive = (s.status || "Active") === "Active";
-        const badge = isActive
-          ? '<span class="badge ok">✅ Active</span>'
-          : '<span class="badge err">⛔ Suspended</span>';
-        const isPrimaryAdmin = (s.dise === '24070607601');
-        const locText = [s.taluka ? ('તા. ' + s.taluka) : '', s.district ? ('જિ. ' + s.district) : ''].filter(Boolean).join(', ') || '-';
-        return '<tr>' +
-          '<td class="num" style="font-weight:700;">' + escHtml(s.dise) + '</td>' +
-          '<td style="font-weight:700; text-align:left;">' + escHtml(s.schoolName) + '</td>' +
-          '<td style="font-size:12.5px; text-align:left;">' + escHtml(locText) + '</td>' +
-          '<td class="num" style="font-size:12.5px;">' + escHtml(s.email) + '</td>' +
-          '<td class="num" style="font-weight:700; color:#2563EB;">' + escHtml(s.pin) + '</td>' +
-          '<td class="num">' + escHtml(s.expiryDate || '') + '</td>' +
-          '<td>' + badge + '</td>' +
-          '<td style="white-space:nowrap;">' +
-            '<div class="act-btn-group">' +
-              '<button type="button" class="act-icon-btn act-copy" title="લિંક અને લૉગિન વિગત કોપી કરો" onclick="copySchoolInvite(' + idx + ')">' + svgCopy + '</button>' +
-              '<button type="button" class="act-icon-btn act-wa" title="સીધું WhatsApp પર મોકલો" onclick="shareSchoolWhatsApp(' + idx + ')">' + svgWa + '</button>' +
-              '<button type="button" class="act-icon-btn ' + (isActive ? 'act-pause' : 'act-resume') + '" title="' + (isActive ? 'શાળા સસ્પેન્ડ (Pause) કરો' : 'શાળા ફરી ચાલુ (Active) કરો') + '" onclick="toggleAdminSchoolStatus(' + idx + ')">' + (isActive ? svgPause : svgPlay) + '</button>' +
-              '<button type="button" class="act-icon-btn act-edit" title="વિગત સુધારો (Edit)" onclick="editAdminSchool(' + idx + ')">' + svgEdit + '</button>' +
-              '<button type="button" class="act-icon-btn act-del" title="શાળા ડિલીટ કરો" onclick="deleteAdminSchool(\'' + escHtml(s.dise) + '\')">' + svgDel + '</button>' +
-            '</div>' +
-          '</td>' +
-        '</tr>';
-      }).join('');
-    }
-
-    function editAdminSchool(idx) {
-      const s = adminSchoolsCache[idx];
-      if (!s) return;
-      document.getElementById('adminFormTitle').textContent = "✏️ શાળાની વિગત સુધારો: " + s.schoolName;
-      document.getElementById('admOriginalDise').value = s.dise;
-      document.getElementById('admDise').value = s.dise;
-      document.getElementById('admSchoolName').value = s.schoolName;
-      document.getElementById('admTaluka').value = s.taluka || "";
-      document.getElementById('admDistrict').value = s.district || "";
-      document.getElementById('admEmail').value = s.email;
-      document.getElementById('admPin').value = s.pin;
-      document.getElementById('admExpiry').value = s.expiryDate || "2027-06-30";
-      document.getElementById('admStatus').value = s.status || "Active";
-    }
-
-    function copySchoolInvite(idx) {
-      const s = adminSchoolsCache[idx];
-      if (!s) return;
-      const msg = buildSchoolInviteText(s);
-      navigator.clipboard.writeText(msg).then(() => {
-        showToast("📋 '" + s.schoolName + "' ની લિંક અને લૉગિન વિગત કોપી થઈ ગઈ!", 4500);
-      }).catch(() => {
-        prompt("આ મેસેજ કોપી કરો:", msg);
-      });
-    }
-
-    function renderSavedVersionsBar() {
-      const panel = document.getElementById('savedVersionsPanel');
-      if (!panel) return;
-      if (!savedVersions || savedVersions.length === 0) {
-        panel.style.display = 'none';
-        panel.innerHTML = '';
-        return;
-      }
-      panel.style.display = 'block';
-      let cards = savedVersions.map((v) => {
-        const isActive = (v.id === currentVersionId);
-        const clashes = v.generatedState ? (v.generatedState.totalClashesFound || 0) : 0;
-        const statusBadge = clashes === 0
-          ? '<span class="badge ok">✅ 0 ક્લેશ</span>'
-          : '<span class="badge warn">⚠️ ' + clashes + ' ક્લેશ</span>';
-        return '<div class="ver-item' + (isActive ? ' active-ver' : '') + '">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
-            '<strong style="font-size:14px;">📁 ' + escHtml(v.name) + '</strong>' + statusBadge +
-          '</div>' +
-          '<div style="font-size:12px; color:#64748B;">🕒 ' + escHtml(v.savedAt || '') + '</div>' +
-          '<div style="display:flex; gap:6px; margin-top:4px;">' +
-            '<button class="btn btn-save btn-sm" style="flex:1; justify-content:center;" onclick="selectSavedVersion(\'' + escHtml(v.id) + '\')">👁️ આ પસંદ કરો</button>' +
-            '<button class="btn btn-danger" title="ડિલીટ કરો" onclick="deleteSavedVersion(\'' + escHtml(v.id) + '\')">🗑️ ડિલીટ</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-
-      panel.innerHTML =
-        '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
-          '<strong style="font-size:14.5px;">📚 તમારી શાળામાં સેવ થયેલા સમયપત્રકો (' + savedVersions.length + ') — સરખાવીને શ્રેષ્ઠ પસંદ કરો:</strong>' +
-          '<span style="font-size:12px; color:#78350F;">કોઈ પણ વર્ઝન પસંદ કરશો એટલે ચારેય ટેબ તરત બદલાઈ જશે.</span>' +
-        '</div>' +
-        '<div class="ver-card-grid">' + cards + '</div>';
-    }
-
-    function saveCurrentAsVersion() {
-      if (!generatedState) {
-        showToast("⚠️ પહેલા '⚡ સમયપત્રક જનરેટ કરો' દબાવો, પછી સેવ કરો!");
-        return;
-      }
-      const defaultName = "સમયપત્રક વર્ઝન " + (savedVersions.length + 1) + " (" + (generatedState.totalClashesFound === 0 ? "0 ક્લેશ" : generatedState.totalClashesFound + " ક્લેશ") + ")";
-      const verName = prompt("આ સમયપત્રકને શું નામ આપવું છે?", defaultName);
-      if (verName === null) return;
-
-      const cleanName = verName.trim() || defaultName;
-      const nowStr = new Date().toLocaleString('gu-IN', { hour12: true });
-      const newVer = {
-        id: 'ver_' + Date.now(),
-        name: cleanName,
-        savedAt: nowStr,
-        appData: JSON.parse(JSON.stringify(appData)),
-        generatedState: JSON.parse(JSON.stringify(generatedState))
-      };
-
-      savedVersions.unshift(newVer);
-      currentVersionId = newVer.id;
-      renderSavedVersionsBar();
-      syncAllToCloud("📌 '" + cleanName + "' સેવ થઈ ગયું!");
-    }
-
-    function selectSavedVersion(verId) {
-      const found = savedVersions.find(v => v.id === verId);
-      if (!found) return;
-      currentVersionId = found.id;
-      appData = JSON.parse(JSON.stringify(found.appData));
-      generatedState = JSON.parse(JSON.stringify(found.generatedState));
-      filterClassVal = "ALL";
-      filterTeacherVal = "ALL";
-      renderSetupUI();
-      if (typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-      renderSavedVersionsBar();
-      switchTab('class');
-      showToast("✅ '" + found.name + "' લોડ થઈ ગયું!");
-    }
-
-    function deleteSavedVersion(verId) {
-      const found = savedVersions.find(v => v.id === verId);
-      if (!found) return;
-      if (!confirm("શું તમે ખરેખર '" + found.name + "' ને કાયમ માટે ડિલીટ કરવા માંગો છો?")) return;
-
-      savedVersions = savedVersions.filter(v => v.id !== verId);
-      if (currentVersionId === verId) currentVersionId = "";
-      renderSavedVersionsBar();
-      syncAllToCloud("🗑️ '" + found.name + "' ડિલીટ થઈ ગયું!");
-    }
-
-    function applyLoadedPayload(payload, toastText) {
-      if (!payload) return;
-      const incomingApp = payload.appData ? payload.appData : payload;
-      if (incomingApp && incomingApp.shifts) {
-        appData = incomingApp;
-        if (!appData.schoolLocation) appData.schoolLocation = "તા. દસ્ક્રોઈ, જિ. અમદાવાદ";
-        if ((appData.shifts.morning.rows || []).length > 0 && appData.shifts.morning.enabled) activeShiftKey = 'morning';
-        else if ((appData.shifts.afternoon.rows || []).length > 0) activeShiftKey = 'afternoon';
-        renderSetupUI();
-      }
-      if (Array.isArray(payload.savedVersions)) {
-        savedVersions = payload.savedVersions;
-        renderSavedVersionsBar();
-      }
-      if (payload.savedLogbooks && typeof payload.savedLogbooks === 'object') {
-        savedLogbooks = payload.savedLogbooks;
-      }
-      if (payload.generatedState && payload.generatedState.shiftKeys) {
-        generatedState = payload.generatedState;
-        filterClassVal = "ALL";
-        filterTeacherVal = "ALL";
-        if (typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-      } else if (typeof renderLogbookView === 'function') {
-        renderLogbookView();
-      }
-      if (toastText) showToast(toastText, 4000);
-    }
-
-    function showToast(msg, duration = 3500) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.add('show');
-      clearTimeout(box._t);
-      box._t = setTimeout(() => box.classList.remove('show'), duration);
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      if (tab === 'logbook' && typeof renderLogbookView === 'function') {
-        renderLogbookView();
-      }
-    }
-
-    function updateActiveShiftsIndicator() {
-      const ind = document.getElementById('activeShiftsIndicator');
-      if (!ind) return;
-      const mHas = (appData.shifts.morning.rows || []).length > 0;
-      const aHas = (appData.shifts.afternoon.rows || []).length > 0;
-      if (mHas && aHas) ind.textContent = "☀️ સવાર + 🌤️ બપોર બંને પાળીનો ડેટા તૈયાર (એક ક્લિકે બંને બનશે)";
-      else if (mHas) ind.textContent = "☀️ સવારની પાળીનો ડેટા તૈયાર";
-      else if (aHas) ind.textContent = "🌤️ બપોરની પાળીનો ડેટા તૈયાર";
-      else ind.textContent = "ડેટા ભરવાનો બાકી";
-    }
-
-    function renderSetupUI() {
-      document.getElementById('schoolName').value = appData.schoolName || "";
-      const locEl = document.getElementById('schoolLocation');
-      if (locEl) locEl.value = appData.schoolLocation || "";
-      document.getElementById('academicYear').value = appData.academicYear || "";
-      selectActiveShift(activeShiftKey);
-      updateActiveShiftsIndicator();
-    }
-
-    function selectActiveShift(key) {
-      activeShiftKey = key;
-      document.getElementById('pill-morning').classList.toggle('active', key === 'morning');
-      document.getElementById('pill-afternoon').classList.toggle('active', key === 'afternoon');
-
-      const sh = appData.shifts[key];
-      document.getElementById('shiftEnabledChk').checked = !!sh.enabled;
-      document.getElementById('shiftEnabledLabel').textContent = (key === 'morning' ? "સવારની" : "બપોરની") + " પાળી ચાલુ રાખો";
-      const tLbl = document.getElementById('timingShiftTitleLabel');
-      if (tLbl) tLbl.textContent = (key === 'morning' ? "☀️ સવારની પાળી" : "🌤️ બપોરની પાળી");
-      document.getElementById('shiftConfigBody').style.opacity = sh.enabled ? "1" : "0.45";
-      document.getElementById('shiftConfigBody').style.pointerEvents = sh.enabled ? "auto" : "none";
-
-      document.getElementById('shiftThemeSelect').value = sh.themeKey || "Theme1";
-      renderThemeSwatches(sh.themeKey || "Theme1");
-
-      const mode = sh.boxMode || "text";
-      document.querySelectorAll('input[name="boxMode"]').forEach(r => r.checked = (r.value === mode));
-      document.getElementById('boxTextContainer').style.display = (mode === 'text') ? 'block' : 'none';
-      document.getElementById('boxPhotoContainer').style.display = (mode === 'photo') ? 'block' : 'none';
-      document.getElementById('shiftSuvichar').value = sh.suvichar || "";
-
-      const imgEl = document.getElementById('shiftPhotoPreview');
-      const phEl = document.getElementById('shiftPhotoPlaceholder');
-      if (sh.photoBase64) {
-        imgEl.src = sh.photoBase64;
-        imgEl.style.display = 'block';
-        phEl.style.display = 'none';
-      } else {
-        imgEl.src = "";
-        imgEl.style.display = 'none';
-        phEl.style.display = 'block';
-      }
-
-      renderTimingsTable('mf');
-      renderTimingsTable('sat');
-      renderAllocationTable();
-      updateActiveShiftsIndicator();
-    }
-
-    function toggleShiftEnabled() {
-      appData.shifts[activeShiftKey].enabled = document.getElementById('shiftEnabledChk').checked;
-      selectActiveShift(activeShiftKey);
-    }
-
-    function onSchoolInfoChange() {
-      appData.schoolName = document.getElementById('schoolName').value;
-      const locEl = document.getElementById('schoolLocation');
-      if (locEl) appData.schoolLocation = locEl.value;
-      appData.academicYear = document.getElementById('academicYear').value;
-      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-      if (typeof renderLogbookView === 'function') renderLogbookView();
-    }
-
-    function renderThemeSwatches(themeKey) {
-      const tc = THEMES[themeKey] || THEMES.Theme1;
-      document.getElementById('themeSwatchBar').innerHTML =
-        '<div style="flex:2; background:' + tc.MAIN_BG + ';"></div>' +
-        '<div style="flex:2; background:' + tc.SUB_BG + ';"></div>' +
-        '<div style="flex:2; background:' + tc.RECESS_BG + ';"></div>' +
-        '<div style="flex:1; background:' + tc.ALT_BG + ';"></div>' +
-        '<div style="flex:1; background:' + tc.BORDER_CLR + ';"></div>';
-    }
-
-    function onShiftThemeChange() {
-      const val = document.getElementById('shiftThemeSelect').value;
-      appData.shifts[activeShiftKey].themeKey = val;
-      renderThemeSwatches(val);
-      if (generatedState && typeof renderAllGeneratedViews === 'function') {
-        renderAllGeneratedViews();
-        showToast("🎨 " + THEMES[val].NAME + " લાઈવ અપડેટ થઈ ગઈ!");
-      }
-      if (typeof renderLogbookView === 'function') renderLogbookView();
-    }
-
-    function onBoxModeChange(mode) {
-      appData.shifts[activeShiftKey].boxMode = mode;
-      document.getElementById('boxTextContainer').style.display = (mode === 'text') ? 'block' : 'none';
-      document.getElementById('boxPhotoContainer').style.display = (mode === 'photo') ? 'block' : 'none';
-      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-      if (typeof renderLogbookView === 'function') renderLogbookView();
-    }
-
-    function onSuvicharChange() {
-      appData.shifts[activeShiftKey].suvichar = document.getElementById('shiftSuvichar').value;
-      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-    }
-
-    function onPhotoUpload(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          let w = img.width, h = img.height;
-          if (w > 400 || h > 400) {
-            const ratio = Math.min(400 / w, 400 / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          appData.shifts[activeShiftKey].photoBase64 = canvas.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85);
-          appData.shifts[activeShiftKey].boxMode = "photo";
-          selectActiveShift(activeShiftKey);
-          if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-          if (typeof renderLogbookView === 'function') renderLogbookView();
-          showToast("📷 શાળાનો લોગો / ફોટો અપલોડ થઈ ગયો! (સમયપત્રક અને લોગબુક બંનેમાં દેખાશે)");
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-      ev.target.value = "";
-    }
-
-    function clearShiftPhoto() {
-      appData.shifts[activeShiftKey].photoBase64 = "";
-      selectActiveShift(activeShiftKey);
-      if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-      if (typeof renderLogbookView === 'function') renderLogbookView();
-    }
-
-    function renderTimingsTable(which) {
-      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
-      const tbody = document.getElementById(which === 'mf' ? 'mfTimingsBody' : 'satTimingsBody');
-      tbody.innerHTML = "";
-      list.forEach((item, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td><select onchange="updateTiming(\'' + which + '\',' + idx + ',\'type\',this.value)">' +
-          '<option value="તાસ"' + (item.type === 'તાસ' ? ' selected' : '') + '>તાસ</option>' +
-          '<option value="રિશેષ"' + (item.type === 'રિશેષ' ? ' selected' : '') + '>રિશેષ</option></select></td>' +
-          '<td><input type="text" class="num" value="' + escHtml(item.time) + '" oninput="updateTiming(\'' + which + '\',' + idx + ',\'time\',this.value)"></td>' +
-          '<td><input type="text" value="' + escHtml(item.label) + '" oninput="updateTiming(\'' + which + '\',' + idx + ',\'label\',this.value)"></td>' +
-          '<td><button class="btn btn-danger" onclick="deleteTiming(\'' + which + '\',' + idx + ')">✖</button></td>';
-        tbody.appendChild(tr);
-      });
-    }
-
-    function updateTiming(which, idx, field, val) {
-      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
-      list[idx][field] = val;
-      if (field === 'type') renderClassBadges();
-    }
-
-    function addTimingRow(which) {
-      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
-      list.push({ type: "તાસ", time: "", label: "" });
-      renderTimingsTable(which);
-      renderClassBadges();
-    }
-
-    function deleteTiming(which, idx) {
-      const list = which === 'mf' ? appData.shifts[activeShiftKey].mfTimings : appData.shifts[activeShiftKey].satTimings;
-      list.splice(idx, 1);
-      renderTimingsTable(which);
-      renderClassBadges();
-    }
-
-    function resetActiveShiftTimingsToDefault() {
-      const label = activeShiftKey === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી';
-      if (!confirm("શું તમે '" + label + "' ના સોમ-શુક્ર અને શનિવારના સમયને ફરીથી ડિફોલ્ટ સેટ કરવા માંગો છો?")) return;
-      const def = makeDefaultShift(activeShiftKey);
-      appData.shifts[activeShiftKey].mfTimings = def.mfTimings;
-      appData.shifts[activeShiftKey].satTimings = def.satTimings;
-      renderTimingsTable('mf');
-      renderTimingsTable('sat');
-      renderClassBadges();
-      showToast("🔄 '" + label + "' નો સમય ડિફોલ્ટ મુજબ રીસેટ થઈ ગયો!");
-    }
-
-    function updateTeacherDatalist() {
-      const dl = document.getElementById('teacherSuggestions');
-      if (!dl) return;
-      const set = new Set();
-      ['morning', 'afternoon'].forEach(k => {
-        (appData.shifts[k].rows || []).forEach(r => {
-          if (r.teacher && r.teacher.trim()) set.add(r.teacher.trim());
-        });
-      });
-      dl.innerHTML = Array.from(set).map(t => '<option value="' + escHtml(t) + '">').join('');
-    }
-
-    function renderAllocationTable() {
-      updateTeacherDatalist();
-      const sh = appData.shifts[activeShiftKey];
-      const rows = sh.rows;
-      const maxSlots = getShiftWeeklySlots(sh);
-
-      const tTotals = {};
-      rows.forEach(r => {
-        const t = (r.teacher || "").trim();
-        if (t) tTotals[t] = (tTotals[t] || 0) + (parseInt(r.periods, 10) || 0);
-      });
-
-      const tbody = document.getElementById('allocationBody');
-      tbody.innerHTML = "";
-      if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="padding:20px; color:#64748B;">કોઈ એન્ટ્રી નથી. ઉપરથી <b>"➕ નવી લાઇન ઉમેરો"</b>, <b>"⚡ ઝડપી વર્ગ-વિષય એન્ટ્રી સહાયક"</b> અથવા <b>"⬆️ JSON રિસ્ટોર"</b> પર ક્લિક કરો.</td></tr>';
-      } else {
-        rows.forEach((r, idx) => {
-          const tName = (r.teacher || "").trim();
-          const isOver = tName && (tTotals[tName] || 0) > maxSlots;
-          const overStyle = isOver ? ' style="background:#FEE2E2 !important; color:#B91C1C !important; border-color:#DC2626 !important; font-weight:700;"' : '';
-          const tr = document.createElement('tr');
-          tr.innerHTML =
-            '<td class="num" style="font-weight:600; color:#64748B;">' + (idx + 1) + '</td>' +
-            '<td><input type="text" value="' + escHtml(r.cls) + '" placeholder="વર્ગ / ધોરણ" oninput="updateRow(' + idx + ',\'cls\',this.value)"></td>' +
-            '<td><input type="text" value="' + escHtml(r.subject) + '" placeholder="વિષય" oninput="updateRow(' + idx + ',\'subject\',this.value)"></td>' +
-            '<td><input type="text" list="teacherSuggestions" class="tchr-inp"' + overStyle + ' value="' + escHtml(r.teacher) + '" placeholder="શિક્ષક પસંદ કરો / લખો" oninput="updateRow(' + idx + ',\'teacher\',this.value)"></td>' +
-            '<td><input type="number" class="num" min="1" max="60" value="' + (r.periods || '') + '" oninput="updateRow(' + idx + ',\'periods\',parseInt(this.value,10)||0)"></td>' +
-            '<td><select onchange="updateRow(' + idx + ',\'consec\',this.value)"><option value="ના"' + (r.consec !== 'હા' ? ' selected' : '') + '>ના</option><option value="હા"' + (r.consec === 'હા' ? ' selected' : '') + '>હા</option></select></td>' +
-            '<td><select onchange="updateRow(' + idx + ',\'isCT\',this.value)"><option value="ના"' + (r.isCT !== 'હા' ? ' selected' : '') + '>ના</option><option value="હા"' + (r.isCT === 'હા' ? ' selected' : '') + '>હા</option></select></td>' +
-            '<td><button class="btn btn-light btn-sm" style="padding:4px 6px;" onclick="duplicateRow(' + idx + ')">📋</button> <button class="btn btn-danger" onclick="deleteRow(' + idx + ')">✖</button></td>';
-          tbody.appendChild(tr);
-        });
-      }
-      renderClassBadges();
-      updateActiveShiftsIndicator();
-    }
-
-    function updateRow(idx, field, val) {
-      appData.shifts[activeShiftKey].rows[idx][field] = val;
-      if (field === 'teacher') { updateTeacherDatalist(); renderClassBadges(); }
-      else if (field === 'cls' || field === 'periods') renderClassBadges();
-    }
-
-    function addAllocationRow() {
-      const rows = appData.shifts[activeShiftKey].rows;
-      const lastCls = rows.length > 0 ? rows[rows.length - 1].cls : "";
-      rows.push({ cls: lastCls, subject: "", teacher: "", periods: 6, consec: "ના", isCT: "ના" });
-      appData.shifts[activeShiftKey].enabled = true;
-      renderAllocationTable();
-    }
-
-    function duplicateRow(idx) {
-      const rows = appData.shifts[activeShiftKey].rows;
-      rows.splice(idx + 1, 0, { ...rows[idx] });
-      renderAllocationTable();
-    }
-
-    function deleteRow(idx) {
-      appData.shifts[activeShiftKey].rows.splice(idx, 1);
-      renderAllocationTable();
-    }
-
-    function clearShiftRows() {
-      if (!confirm("શું તમે આ પાળીની બધી જ એન્ટ્રી કાઢી નાખવા માંગો છો?")) return;
-      appData.shifts[activeShiftKey].rows = [];
-      renderAllocationTable();
-    }
-
-    function addUniversalClassSubjects() {
-      const clsName = (document.getElementById('quickClassName')?.value || '').trim();
-      const ctName = (document.getElementById('quickClassTeacher')?.value || '').trim();
-      const subjRaw = (document.getElementById('quickSubjectsList')?.value || '').trim();
-
-      if (!clsName) { showToast("⚠️ કૃપા કરીને વર્ગ / ધોરણનું નામ લખો!"); return; }
-      if (!subjRaw) { showToast("⚠️ કૃપા કરીને ઓછામાં ઓછો એક વિષય લખો!"); return; }
-
-      const subjects = subjRaw.split(',').map(s => s.trim()).filter(Boolean);
-      if (subjects.length === 0) return;
-
-      const sh = appData.shifts[activeShiftKey];
-      sh.enabled = true;
-      const targetSlots = getShiftWeeklySlots(sh);
-
-      const baseP = Math.floor(targetSlots / subjects.length);
-      let rem = targetSlots % subjects.length;
-
-      subjects.forEach((sub, idx) => {
-        const pCount = baseP + (rem > 0 ? 1 : 0);
-        if (rem > 0) rem--;
-        const isLight = LIGHT_KEYWORDS.some(k => sub.toLowerCase().indexOf(k) !== -1);
-        sh.rows.push({
-          cls: clsName,
-          subject: sub,
-          teacher: idx === 0 ? ctName : "",
-          periods: Math.max(1, pCount),
-          consec: (!isLight && pCount >= 7) ? "હા" : "ના",
-          isCT: (idx === 0 && ctName) ? "હા" : "ના"
-        });
-      });
-
-      document.getElementById('quickClassName').value = "";
-      renderSetupUI();
-      showToast('✅ "' + clsName + '" ના ' + subjects.length + ' વિષયો (કુલ ' + targetSlots + ' તાસ) ઉમેરાઈ ગયા! હવે શિક્ષક પસંદ કરો.', 4500);
-    }
-
-    function autoBalanceClassPeriods() {
-      const sh = appData.shifts[activeShiftKey];
-      const maxSlots = getShiftWeeklySlots(sh);
-      const classGroups = {};
-      sh.rows.forEach((r, idx) => {
-        const c = (r.cls || "").trim();
-        if (c) {
-          if (!classGroups[c]) classGroups[c] = [];
-          classGroups[c].push(idx);
-        }
-      });
-
-      const clsNames = Object.keys(classGroups);
-      if (clsNames.length === 0) { showToast("⚠️ ટેબલમાં કોઈ વર્ગ નથી."); return; }
-
-      clsNames.forEach(c => {
-        const indices = classGroups[c];
-        let sum = indices.reduce((acc, i) => acc + (parseInt(sh.rows[i].periods, 10) || 1), 0);
-        let ptr = 0;
-        while (sum < maxSlots) {
-          const rIdx = indices[ptr % indices.length];
-          sh.rows[rIdx].periods = (parseInt(sh.rows[rIdx].periods, 10) || 0) + 1;
-          sum++; ptr++;
-        }
-        while (sum > maxSlots && sum > indices.length) {
-          const rIdx = indices[ptr % indices.length];
-          if ((parseInt(sh.rows[rIdx].periods, 10) || 0) > 1) {
-            sh.rows[rIdx].periods--;
-            sum--;
-          }
-          ptr++;
-        }
-      });
-
-      renderAllocationTable();
-      showToast("⚖️ બધા જ વર્ગોના તાસ આપમેળે " + maxSlots + " મુજબ બેલેન્સ થઈ ગયા!", 4000);
-    }
-
-    function getShiftWeeklySlots(sh) {
-      const mfP = sh.mfTimings.filter(t => t.type === "તાસ").length;
-      const satP = sh.satTimings.filter(t => t.type === "તાસ").length;
-      return (mfP * 5) + satP;
-    }
-
-    function renderClassBadges() {
-      const sh = appData.shifts[activeShiftKey];
-      const maxSlots = getShiftWeeklySlots(sh);
-      const clsTotals = {}, tchrTotals = {};
-
-      sh.rows.forEach(r => {
-        const c = (r.cls || "").trim(), t = (r.teacher || "").trim(), p = parseInt(r.periods, 10) || 0;
-        if (c) clsTotals[c] = (clsTotals[c] || 0) + p;
-        if (t) tchrTotals[t] = (tchrTotals[t] || 0) + p;
-      });
-
-      const box = document.getElementById('classSummaryBadges');
-      let html = '<span class="badge num">🏫 ધોરણ સ્લોટ (મર્યાદા ' + maxSlots + '):</span>';
-      Object.keys(clsTotals).forEach(c => {
-        const t = clsTotals[c];
-        const cls = t === maxSlots ? 'ok' : (t > maxSlots ? 'err' : 'warn');
-        const icon = t === maxSlots ? '✅' : (t > maxSlots ? '❌' : '⚠️');
-        html += '<span class="badge ' + cls + ' num">' + escHtml(c) + ': ' + t + '/' + maxSlots + ' ' + icon + '</span>';
-      });
-      box.innerHTML = html;
-
-      const tBox = document.getElementById('teacherSummaryBadges');
-      if (tBox) {
-        let tHtml = '<span class="badge num">👨‍🏫 શિક્ષક તાસ (મહત્તમ ' + maxSlots + '):</span>';
-        Object.keys(tchrTotals).forEach(t => {
-          const cnt = tchrTotals[t];
-          const isOver = cnt > maxSlots;
-          tHtml += '<span class="badge ' + (isOver ? 'err' : 'ok') + ' num">' + escHtml(t) + ': ' + cnt + '/' + maxSlots + (isOver ? ' ❌ વધુ તાસ!' : ' ✅') + '</span>';
-        });
-        tBox.innerHTML = tHtml;
-      }
-
-      document.querySelectorAll('#allocationBody tr').forEach(tr => {
-        const inp = tr.querySelector('.tchr-inp');
-        if (!inp) return;
-        const tName = inp.value.trim();
-        if (tName && (tchrTotals[tName] || 0) > maxSlots) {
-          inp.style.setProperty('background', '#FEE2E2', 'important');
-          inp.style.setProperty('color', '#B91C1C', 'important');
-          inp.style.setProperty('border-color', '#DC2626', 'important');
-          inp.style.fontWeight = '700';
-        } else {
-          inp.style.removeProperty('background');
-          inp.style.removeProperty('color');
-          inp.style.removeProperty('border-color');
-          inp.style.fontWeight = '';
-        }
-      });
-    }
-
-    function loadDemoData() {
-      appData.schoolName = (currentSession && currentSession.schoolName) ? currentSession.schoolName : "ઝાણું પ્રાથમિક શાળા";
-      appData.academicYear = "2026-27";
-      appData.shifts.morning.enabled = true;
-      appData.shifts.morning.rows = [
-        { cls: "ધોરણ 6", subject: "ગણિત", teacher: "રાજેશભાઈ", periods: 8, consec: "હા", isCT: "હા" },
-        { cls: "ધોરણ 6", subject: "વિજ્ઞાન", teacher: "મહેશભાઈ", periods: 7, consec: "ના", isCT: "ના" },
-        { cls: "ધોરણ 6", subject: "ગુજરાતી", teacher: "દુર્ગાબેન", periods: 8, consec: "ના", isCT: "ના" },
-        { cls: "ધોરણ 6", subject: "સા.વિજ્ઞાન", teacher: "પરેશભાઈ", periods: 7, consec: "ના", isCT: "ના" },
-        { cls: "ધોરણ 6", subject: "અંગ્રેજી", teacher: "નીતાબેન", periods: 7, consec: "ના", isCT: "ના" },
-        { cls: "ધોરણ 6", subject: "હિન્દી", teacher: "કિરણબેન", periods: 4, consec: "ના", isCT: "ના" },
-        { cls: "ધોરણ 6", subject: "ચિત્ર / રમત", teacher: "રાજેશભાઈ", periods: 4, consec: "ના", isCT: "ના" }
-      ];
-      activeShiftKey = "morning";
-      renderSetupUI();
-      showToast("📋 ડેમો ડેટા ભરાઈ ગયો!");
-    }
-
+    let activeLogbookDraftEntries = [];
+    let editingLogbookRef = null; // { key: string, entryIdx: number } when editing a saved entry
+    let selectedSavedLogbookIds = {}; // map of "key::entryIdx" -> true
     function getAvailableLogbookClasses() {
       const list = [];
       if (generatedState && generatedState.shiftKeys && generatedState.shiftResults) {
@@ -2025,10 +1160,49 @@
     }
 
     function saveCurrentLogbookEntry() {
-      const rec = getCurrentLogbookRecord();
-      rec.date = logbookDateSel;
-      rec.day = logbookDaySel;
-      savedLogbooks[getLogbookKey()] = rec;
+      if (!activeLogbookDraftEntries || activeLogbookDraftEntries.length === 0) {
+        showToast("⚠️ સેવ કરવા માટે પહેલા '➕ તાસ ઉમેરો' પર ક્લિક કરીને વિગત ભરો.");
+        return;
+      }
+      const k = getLogbookKey();
+      if (editingLogbookRef && editingLogbookRef.key) {
+        const oldRec = savedLogbooks[editingLogbookRef.key];
+        if (oldRec && Array.isArray(oldRec.entries) && oldRec.entries[editingLogbookRef.entryIdx]) {
+          if (editingLogbookRef.key === k) {
+            oldRec.entries[editingLogbookRef.entryIdx] = JSON.parse(JSON.stringify(activeLogbookDraftEntries[0]));
+            if (activeLogbookDraftEntries.length > 1) {
+              for (let i = 1; i < activeLogbookDraftEntries.length; i++) {
+                oldRec.entries.push(JSON.parse(JSON.stringify(activeLogbookDraftEntries[i])));
+              }
+            }
+          } else {
+            oldRec.entries.splice(editingLogbookRef.entryIdx, 1);
+            if (oldRec.entries.length === 0) delete savedLogbooks[editingLogbookRef.key];
+            if (!savedLogbooks[k]) {
+              savedLogbooks[k] = { date: logbookDateSel, day: logbookDaySel, perPage: logbookPerPageCount, entries: [] };
+            }
+            activeLogbookDraftEntries.forEach(ent => savedLogbooks[k].entries.push(JSON.parse(JSON.stringify(ent))));
+          }
+        }
+        editingLogbookRef = null;
+      } else {
+        if (!savedLogbooks[k]) {
+          savedLogbooks[k] = {
+            date: logbookDateSel,
+            day: logbookDaySel,
+            perPage: logbookPerPageCount,
+            entries: []
+          };
+        }
+        if (!Array.isArray(savedLogbooks[k].entries)) savedLogbooks[k].entries = [];
+        activeLogbookDraftEntries.forEach(ent => {
+          savedLogbooks[k].entries.push(JSON.parse(JSON.stringify(ent)));
+        });
+      }
+
+      // Clear draft editor after saving so the tab shows the clean saved logbook table
+      activeLogbookDraftEntries = [];
+      renderLogbookView();
       syncAllToCloud("📓 " + formatDdMmYyyy(logbookDateSel) + " ની આચાર્ય લોગબુક Firebase Cloud માં સેવ થઈ ગઈ!");
     }
 
@@ -2056,6 +1230,7 @@
 
     function printLogbookPortrait() {
       const htmlContent = buildLogbookPrintableHtml();
+      if (!htmlContent) return;
       triggerDirectNativePrint(htmlContent, 'portrait');
     }
 
@@ -2927,7 +2102,8 @@
       closePrintModal();
 
       if (scope === 'logbook') {
-        triggerDirectNativePrint(buildLogbookPrintableHtml(), orient);
+        const lbHtml = buildLogbookPrintableHtml();
+        if (lbHtml) triggerDirectNativePrint(lbHtml, orient);
         return;
       }
 
@@ -3622,25 +2798,91 @@
         };
       }
 
-      window.getCurrentLogbookRecord = function() {
-        const k = getLogbookKey();
-        if (!savedLogbooks[k]) {
-          const avail = getAvailableLogbookClasses();
-          const defCombo = logbookClassSel || (avail.length > 0 ? (avail[0].sk + '||' + avail[0].cls) : 'morning||');
-          const pParts = defCombo.split('||');
-          savedLogbooks[k] = {
-            date: logbookDateSel || getTodayIsoDate(),
-            day: logbookDaySel || "સોમવાર",
-            perPage: logbookPerPageCount,
-            entries: [
-              createDefaultObservationEntry(pParts[0] || 'morning', pParts[1] || '', logbookDaySel || 'સોમવાર', 0)
-            ]
-          };
+      window.getFlattenedSavedLogbooks = function() {
+        const flat = [];
+        const keys = Object.keys(savedLogbooks || {});
+        // Sort newest date first
+        keys.sort((a, b) => {
+          const da = (savedLogbooks[a]?.date || a.split('||')[0] || '');
+          const db = (savedLogbooks[b]?.date || b.split('||')[0] || '');
+          return db.localeCompare(da);
+        });
+        keys.forEach(k => {
+          const rec = savedLogbooks[k];
+          if (!rec || !Array.isArray(rec.entries)) return;
+          const kParts = k.split('||');
+          const dateVal = rec.date || kParts[0] || "";
+          const dayVal = rec.day || kParts[1] || getGujaratiDayFromIso(dateVal);
+          rec.entries.forEach((ent, idx) => {
+            const uid = k + "::" + idx;
+            flat.push({
+              uid: uid,
+              key: k,
+              entryIdx: idx,
+              date: dateVal,
+              day: dayVal,
+              entry: ent
+            });
+          });
+        });
+        return flat;
+      };
+
+      window.toggleSavedLogbookSelect = function(uid, checked) {
+        if (checked) selectedSavedLogbookIds[uid] = true;
+        else delete selectedSavedLogbookIds[uid];
+        renderLogbookView();
+      };
+
+      window.toggleAllSavedLogbooks = function(checked) {
+        const flat = getFlattenedSavedLogbooks();
+        selectedSavedLogbookIds = {};
+        if (checked) {
+          flat.forEach(item => { selectedSavedLogbookIds[item.uid] = true; });
         }
-        if (!Array.isArray(savedLogbooks[k].entries)) {
-          savedLogbooks[k].entries = [];
+        renderLogbookView();
+      };
+
+      window.editSavedLogbookRow = function(key, entryIdx) {
+        const rec = savedLogbooks[key];
+        if (!rec || !Array.isArray(rec.entries) || !rec.entries[entryIdx]) return;
+        const kParts = key.split('||');
+        logbookDateSel = rec.date || kParts[0] || getTodayIsoDate();
+        logbookDaySel = rec.day || kParts[1] || getGujaratiDayFromIso(logbookDateSel);
+        const targetEnt = JSON.parse(JSON.stringify(rec.entries[entryIdx]));
+        if (targetEnt.shiftKey && targetEnt.clsName) {
+          logbookClassSel = targetEnt.shiftKey + '||' + targetEnt.clsName;
         }
-        return savedLogbooks[k];
+        editingLogbookRef = { key: key, entryIdx: entryIdx };
+        activeLogbookDraftEntries = [targetEnt];
+        renderLogbookView();
+        showToast("✏️ નિરીક્ષણ નોંધ એડિટ કરવા માટે ખુલી ગઈ છે — સુધારીને '💾 સેવ કરો' દબાવો.", 4000);
+      };
+
+      window.deleteSavedLogbookRow = function(key, entryIdx) {
+        const rec = savedLogbooks[key];
+        if (!rec || !Array.isArray(rec.entries) || !rec.entries[entryIdx]) return;
+        const ent = rec.entries[entryIdx];
+        if (!confirm("શું તમે '" + (ent.clsName || '') + " — તાસ " + (ent.pLabel || '') + " (" + (ent.teacher || '') + ")' ની સેવ કરેલી લોગબુક ડિલીટ કરવા માંગો છો?")) return;
+
+        const uid = key + "::" + entryIdx;
+        delete selectedSavedLogbookIds[uid];
+        rec.entries.splice(entryIdx, 1);
+        if (rec.entries.length === 0) {
+          delete savedLogbooks[key];
+        }
+        if (editingLogbookRef && editingLogbookRef.key === key && editingLogbookRef.entryIdx === entryIdx) {
+          editingLogbookRef = null;
+          activeLogbookDraftEntries = [];
+        }
+        renderLogbookView();
+        syncAllToCloud("🗑️ સેવ કરેલી લોગબુક ડિલીટ થઈ ગઈ!");
+      };
+
+      window.cancelDraftLogbookEditor = function() {
+        activeLogbookDraftEntries = [];
+        editingLogbookRef = null;
+        renderLogbookView();
       };
 
       window.addObservedPeriodCard = function(comboVal, chosenPIdx) {
@@ -3648,25 +2890,20 @@
         const pParts = useCombo.split('||');
         const sk = pParts[0] || 'morning';
         const clsName = pParts[1] || '';
-        const rec = getCurrentLogbookRecord();
 
         const targetIdx = (chosenPIdx !== undefined && chosenPIdx !== null && chosenPIdx !== "")
           ? parseInt(chosenPIdx, 10)
-          : (rec.entries.length % 8);
+          : (activeLogbookDraftEntries.length % 8);
 
         const newEnt = createDefaultObservationEntry(sk, clsName, logbookDaySel, targetIdx);
-        rec.entries.push(newEnt);
+        activeLogbookDraftEntries.push(newEnt);
         renderLogbookView();
         showToast("➕ " + clsName + " — તાસ " + newEnt.pLabel + " (" + (newEnt.subject || "વિષય") + ") ઉમેરાયો!", 3500);
       };
 
       window.removeObservedPeriodCard = function(entryIdx) {
-        const rec = getCurrentLogbookRecord();
-        if (rec.entries.length <= 1) {
-          showToast("⚠️ ઓછામાં ઓછો એક તાસ નિરીક્ષણ રાખવું જરૂરી છે.");
-          return;
-        }
-        rec.entries.splice(entryIdx, 1);
+        activeLogbookDraftEntries.splice(entryIdx, 1);
+        if (activeLogbookDraftEntries.length === 0) editingLogbookRef = null;
         renderLogbookView();
       };
 
@@ -3674,8 +2911,7 @@
         const pParts = (newComboVal || 'morning||').split('||');
         const sk = pParts[0] || 'morning';
         const clsName = pParts[1] || '';
-        const rec = getCurrentLogbookRecord();
-        const item = rec.entries[entryIdx];
+        const item = activeLogbookDraftEntries[entryIdx];
         if (!item) return;
 
         item.shiftKey = sk;
@@ -3690,8 +2926,7 @@
 
       window.onObsPeriodDropdownChange = function(entryIdx, newPIdxStr) {
         const pIdx = parseInt(newPIdxStr, 10);
-        const rec = getCurrentLogbookRecord();
-        const item = rec.entries[entryIdx];
+        const item = activeLogbookDraftEntries[entryIdx];
         if (!item) return;
 
         const slot = getTimetableSlotInfo(item.shiftKey || 'morning', item.clsName || '', logbookDaySel, pIdx);
@@ -3704,23 +2939,20 @@
       };
 
       window.onObsFieldChange = function(entryIdx, field, val) {
-        const rec = getCurrentLogbookRecord();
-        if (rec.entries[entryIdx]) {
-          rec.entries[entryIdx][field] = val;
+        if (activeLogbookDraftEntries[entryIdx]) {
+          activeLogbookDraftEntries[entryIdx][field] = val;
         }
       };
 
       window.onObsTemplateSelectChange = function(entryIdx, field, val) {
-        const rec = getCurrentLogbookRecord();
-        if (!rec.entries[entryIdx]) return;
-        rec.entries[entryIdx][field] = val;
+        if (!activeLogbookDraftEntries[entryIdx]) return;
+        activeLogbookDraftEntries[entryIdx][field] = val;
         const customInp = document.getElementById('customInp_' + entryIdx + '_' + field);
         if (customInp) customInp.value = val;
       };
 
       window.toggleCustomTemplateWriter = function(entryIdx, field) {
-        const rec = getCurrentLogbookRecord();
-        const item = rec.entries[entryIdx];
+        const item = activeLogbookDraftEntries[entryIdx];
         if (!item) return;
         if (!item._customOpen) item._customOpen = {};
         item._customOpen[field] = !item._customOpen[field];
@@ -3740,11 +2972,10 @@
           showToast("⚠️ પહેલા લખાણ લખો, પછી સેવ કરો.");
           return;
         }
-        const rec = getCurrentLogbookRecord();
-        if (rec.entries[entryIdx]) {
-          rec.entries[entryIdx][field] = cleanVal;
-          if (!rec.entries[entryIdx]._customOpen) rec.entries[entryIdx]._customOpen = {};
-          rec.entries[entryIdx]._customOpen[field] = false;
+        if (activeLogbookDraftEntries[entryIdx]) {
+          activeLogbookDraftEntries[entryIdx][field] = cleanVal;
+          if (!activeLogbookDraftEntries[entryIdx]._customOpen) activeLogbookDraftEntries[entryIdx]._customOpen = {};
+          activeLogbookDraftEntries[entryIdx]._customOpen[field] = false;
         }
         const added = savePermanentFieldTemplate(field, cleanVal);
         renderLogbookView();
@@ -3755,8 +2986,6 @@
 
       window.onLogbookPerPageChange = function(val) {
         logbookPerPageCount = parseInt(val, 10) || 2;
-        const rec = getCurrentLogbookRecord();
-        rec.perPage = logbookPerPageCount;
         renderLogbookView();
       };
 
@@ -3767,8 +2996,7 @@
           ? optionsList
           : [currentVal].concat(optionsList);
 
-        const rec = getCurrentLogbookRecord();
-        const isOpen = !!(rec.entries[eIdx] && rec.entries[eIdx]._customOpen && rec.entries[eIdx]._customOpen[fieldKey]);
+        const isOpen = !!(activeLogbookDraftEntries[eIdx] && activeLogbookDraftEntries[eIdx]._customOpen && activeLogbookDraftEntries[eIdx]._customOpen[fieldKey]);
 
         const optsHtml = ['<option value="">-- તૈયાર ટેમ્પ્લેટ પસંદ કરો --</option>']
           .concat(allOpts.map(txt =>
@@ -3778,15 +3006,15 @@
         return '<div class="tpl-field-box">' +
           '<label class="field-label">' + labelTitle + '</label>' +
           '<div class="tpl-row">' +
-            '<select style="flex:1; min-width:240px; font-weight:600;" onchange="onObsTemplateSelectChange(' + eIdx + ', \'' + fieldKey + '\', this.value)">' +
+            '<select style="flex:1; min-width:240px; font-weight:600;" onchange="onObsTemplateSelectChange(' + eIdx + ', '' + fieldKey + '', this.value)">' +
               optsHtml +
             '</select>' +
-            '<button type="button" class="btn btn-custom-write btn-sm" onclick="toggleCustomTemplateWriter(' + eIdx + ', \'' + fieldKey + '\')">➕ જાતે લખો</button>' +
+            '<button type="button" class="btn btn-custom-write btn-sm" onclick="toggleCustomTemplateWriter(' + eIdx + ', '' + fieldKey + '')">➕ જાતે લખો</button>' +
           '</div>' +
           (isOpen
             ? '<div class="tpl-custom-panel">' +
-                '<input type="text" id="customInp_' + eIdx + '_' + fieldKey + '" style="flex:1; min-width:240px;" value="' + escHtml(currentVal || '') + '" placeholder="' + escHtml(placeholderTxt) + '" oninput="onObsFieldChange(' + eIdx + ', \'' + fieldKey + '\', this.value)" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); saveCustomTextAsPermanentTemplate(' + eIdx + ', \'' + fieldKey + '\'); }">' +
-                '<button type="button" class="btn btn-save btn-sm" onclick="saveCustomTextAsPermanentTemplate(' + eIdx + ', \'' + fieldKey + '\')">💾 કાયમી ટેમ્પ્લેટ બનાવો</button>' +
+                '<input type="text" id="customInp_' + eIdx + '_' + fieldKey + '" style="flex:1; min-width:240px;" value="' + escHtml(currentVal || '') + '" placeholder="' + escHtml(placeholderTxt) + '" oninput="onObsFieldChange(' + eIdx + ', '' + fieldKey + '', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveCustomTextAsPermanentTemplate(' + eIdx + ', '' + fieldKey + ''); }">' +
+                '<button type="button" class="btn btn-save btn-sm" onclick="saveCustomTextAsPermanentTemplate(' + eIdx + ', '' + fieldKey + '')">💾 કાયમી ટેમ્પ્લેટ બનાવો</button>' +
               '</div>'
             : '') +
         '</div>';
@@ -3800,7 +3028,7 @@
         const availableClasses = getAvailableLogbookClasses();
         if (availableClasses.length === 0) {
           bar.style.display = 'none';
-          out.innerHTML = '<div class="empty-state"><div style="font-size:40px; margin-bottom:8px;">📓</div><h3 style="margin:0 0 6px; color:#1E1B4B;">લોગબુક બનાવવા માટે વર્ગ/સમયપત્રક ડેટા જરૂરી છે</h3><p style="margin:0 0 14px;">સેટઅપ ટેબમાં ધોરણ/વિષય ભરો અથવા સમયપત્રક જનરેટ કરો.</p><button class="btn btn-gen" onclick="switchTab(\'setup\')">⚙️ સેટઅપમાં જાઓ</button></div>';
+          out.innerHTML = '<div class="empty-state"><div style="font-size:40px; margin-bottom:8px;">📓</div><h3 style="margin:0 0 6px; color:#1E1B4B;">લોગબુક બનાવવા માટે વર્ગ/સમયપત્રક ડેટા જરૂરી છે</h3><p style="margin:0 0 14px;">સેટઅપ ટેબમાં ધોરણ/વિષય ભરો અથવા સમયપત્રક જનરેટ કરો.</p><button class="btn btn-gen" onclick="switchTab('setup')">⚙️ સેટઅપમાં જાઓ</button></div>';
           return;
         }
 
@@ -3817,13 +3045,19 @@
         const tc = THEMES[topSh?.themeKey] || THEMES.Theme1;
         const isSat = (logbookDaySel === 'શનિવાર');
         const topPeriodTimings = (isSat ? (topSh?.satTimings || []) : (topSh?.mfTimings || [])).filter(t => t.type === 'તાસ');
-        const record = getCurrentLogbookRecord();
-        if (record.perPage) logbookPerPageCount = record.perPage;
 
         const allSubjects = getAllSubjectsList();
         const allTeachers = getAllTeachersList();
         const allTemplates = getAllFieldTemplates();
         const schoolLogoSrc = getSchoolLogoBase64(topSk);
+
+        const flatSaved = getFlattenedSavedLogbooks();
+        // Clean stale selection IDs
+        const validUids = new Set(flatSaved.map(x => x.uid));
+        Object.keys(selectedSavedLogbookIds).forEach(uid => {
+          if (!validUids.has(uid)) delete selectedSavedLogbookIds[uid];
+        });
+        const selectedCount = Object.keys(selectedSavedLogbookIds).length;
 
         const classPickerOpts = availableClasses.map(x => {
           const v = x.sk + '||' + x.cls;
@@ -3839,167 +3073,244 @@
         bar.style.display = 'flex';
         bar.innerHTML =
           '<div class="live-control-group">' +
-            '<span style="font-weight:700; font-size:13px;">🏫 વર્ગ:</span>' +
-            '<select id="lbClassSelect" style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookClassChange(this.value)">' + classPickerOpts + '</select>' +
-            '<span style="font-weight:700; font-size:13px;">📅 તારીખ:</span>' +
-            '<input type="date" id="lbDateInput" class="num" value="' + escHtml(logbookDateSel) + '" style="width:auto; padding:5px 8px; font-size:13px;" onchange="onLogbookDateChange(this.value)">' +
-            '<span style="font-weight:700; font-size:13px;">🗓️ વાર:</span>' +
-            '<select id="lbDaySelect" style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookDayChange(this.value)">' +
+            '<span style="font-weight:700; font-size:13.5px;">🏫 વર્ગ:</span>' +
+            '<select id="lbClassSelect" style="width:auto; padding:6px 9px; font-size:13.5px; font-weight:700;" onchange="onLogbookClassChange(this.value)">' + classPickerOpts + '</select>' +
+            '<span style="font-weight:700; font-size:13.5px;">📅 તારીખ:</span>' +
+            '<input type="date" id="lbDateInput" class="num" value="' + escHtml(logbookDateSel) + '" style="width:auto; padding:5px 8px; font-size:13.5px;" onchange="onLogbookDateChange(this.value)">' +
+            '<span style="font-weight:700; font-size:13.5px;">🗓️ વાર:</span>' +
+            '<select id="lbDaySelect" style="width:auto; padding:6px 9px; font-size:13.5px; font-weight:700;" onchange="onLogbookDayChange(this.value)">' +
               DAYS.map(d => '<option value="' + d + '"' + (d === logbookDaySel ? ' selected' : '') + '>' + d + '</option>').join('') +
             '</select>' +
-            '<span style="font-weight:700; font-size:13px;">📄 A4 પેજ લેઆઉટ:</span>' +
-            '<select style="width:auto; padding:6px 9px; font-size:13px; font-weight:700;" onchange="onLogbookPerPageChange(this.value)">' +
+            '<span style="font-weight:700; font-size:13.5px;">📄 પ્રિન્ટ લેઆઉટ:</span>' +
+            '<select style="width:auto; padding:6px 9px; font-size:13.5px; font-weight:700;" onchange="onLogbookPerPageChange(this.value)">' +
               '<option value="1"' + (logbookPerPageCount === 1 ? ' selected' : '') + '>1 નોંધ / પેજ (પૂર્ણ 13-મુદ્દા ફોર્મ)</option>' +
               '<option value="2"' + (logbookPerPageCount === 2 ? ' selected' : '') + '>2 નોંધ / પેજ (સંતુલિત ટેબલ)</option>' +
               '<option value="3"' + (logbookPerPageCount === 3 ? ' selected' : '') + '>3 નોંધ / પેજ (કોમ્પેક્ટ ટેબલ)</option>' +
             '</select>' +
           '</div>' +
           '<div class="live-control-group">' +
-            '<select id="lbQuickAddPeriodSel" style="width:auto; padding:5px 8px; font-size:12.5px;">' + periodPickerOpts + '</select>' +
-            '<button class="btn btn-gen btn-sm" onclick="addObservedPeriodCard(document.getElementById(\'lbClassSelect\').value, document.getElementById(\'lbQuickAddPeriodSel\').value)">➕ તાસ ઉમેરો</button>' +
-            '<button class="btn btn-save btn-sm" onclick="saveCurrentLogbookEntry()">💾 સેવ કરો</button>' +
-            '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ સીધું પ્રિન્ટ પ્રિવ્યૂ</button>' +
+            '<select id="lbQuickAddPeriodSel" style="width:auto; padding:5px 8px; font-size:13px;">' + periodPickerOpts + '</select>' +
+            '<button class="btn btn-gen btn-sm" onclick="addObservedPeriodCard(document.getElementById('lbClassSelect').value, document.getElementById('lbQuickAddPeriodSel').value)">➕ તાસ ઉમેરો</button>' +
+            (activeLogbookDraftEntries.length > 0
+              ? '<button class="btn btn-save btn-sm" onclick="saveCurrentLogbookEntry()">💾 સેવ કરો</button>' +
+                '<button class="btn btn-light btn-sm" onclick="cancelDraftLogbookEditor()">✖ બંધ કરો</button>'
+              : '') +
+            '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ ' + (selectedCount > 0 ? ('પસંદ કરેલ પ્રિન્ટ (' + selectedCount + ')') : 'પ્રિન્ટ પ્રિવ્યૂ') + '</button>' +
           '</div>';
 
-        const entryCardsHtml = record.entries.map((ent, eIdx) => {
-          const eSk = ent.shiftKey || 'morning';
-          const eCls = ent.clsName || topCls;
-          const eSh = appData.shifts[eSk];
-          const ePeriodTimings = (isSat ? (eSh?.satTimings || []) : (eSh?.mfTimings || [])).filter(t => t.type === 'તાસ');
+        // 1. Draft Editor Cards (ONLY shown when user clicks "+ તાસ ઉમેરો" or "✏️ એડિટ")
+        let draftEditorSectionHtml = "";
+        if (activeLogbookDraftEntries.length > 0) {
+          const entryCardsHtml = activeLogbookDraftEntries.map((ent, eIdx) => {
+            const eSk = ent.shiftKey || 'morning';
+            const eCls = ent.clsName || topCls;
+            const eSh = appData.shifts[eSk];
+            const ePeriodTimings = (isSat ? (eSh?.satTimings || []) : (eSh?.mfTimings || [])).filter(t => t.type === 'તાસ');
 
-          const cardClassOpts = availableClasses.map(x => {
-            const v = x.sk + '||' + x.cls;
-            const curV = eSk + '||' + eCls;
-            return '<option value="' + escHtml(v) + '"' + (v === curV ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
-          }).join('');
+            const cardClassOpts = availableClasses.map(x => {
+              const v = x.sk + '||' + x.cls;
+              const curV = eSk + '||' + eCls;
+              return '<option value="' + escHtml(v) + '"' + (v === curV ? ' selected' : '') + '>' + escHtml(x.cls) + ' (' + escHtml(x.shiftLabel) + ')</option>';
+            }).join('');
 
-          const pSelectHtml = ePeriodTimings.map((pt, i) => {
-            const pVal = pt.label ? String(pt.label) : String(i + 1);
-            const selected = (parseInt(ent.pIdx, 10) === i);
-            return '<option value="' + i + '"' + (selected ? ' selected' : '') + '>તાસ ' + escHtml(pVal) + '</option>';
-          }).join('');
+            const pSelectHtml = ePeriodTimings.map((pt, i) => {
+              const pVal = pt.label ? String(pt.label) : String(i + 1);
+              const selected = (parseInt(ent.pIdx, 10) === i);
+              return '<option value="' + i + '"' + (selected ? ' selected' : '') + '>તાસ ' + escHtml(pVal) + '</option>';
+            }).join('');
 
-          const subjOpts = ['<option value="">-- વિષય પસંદ કરો --</option>']
-            .concat(allSubjects.map(s => '<option value="' + escHtml(s) + '"' + (s === ent.subject ? ' selected' : '') + '>' + escHtml(s) + '</option>'))
-            .join('');
+            const subjOpts = ['<option value="">-- વિષય પસંદ કરો --</option>']
+              .concat(allSubjects.map(s => '<option value="' + escHtml(s) + '"' + (s === ent.subject ? ' selected' : '') + '>' + escHtml(s) + '</option>'))
+              .join('');
 
-          const tchrOpts = ['<option value="">-- શિક્ષક પસંદ કરો --</option>']
-            .concat(allTeachers.map(t => '<option value="' + escHtml(t) + '"' + (t === ent.teacher ? ' selected' : '') + '>' + escHtml(t) + '</option>'))
-            .join('');
+            const tchrOpts = ['<option value="">-- શિક્ષક પસંદ કરો --</option>']
+              .concat(allTeachers.map(t => '<option value="' + escHtml(t) + '"' + (t === ent.teacher ? ' selected' : '') + '>' + escHtml(t) + '</option>'))
+              .join('');
 
-          return '<div class="obs-entry-card" style="border-color:' + tc.BORDER_CLR + ';">' +
-            '<div class="obs-entry-top" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
-              '<span>📌 નિરીક્ષણ નોંધ #' + (eIdx + 1) + ' • ' + escHtml(eCls) + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span> (' + escHtml(formatDdMmYyyy(logbookDateSel)) + ', ' + escHtml(logbookDaySel) + ')</span>' +
-              '<button type="button" class="btn btn-danger no-print" onclick="removeObservedPeriodCard(' + eIdx + ')">🗑️ દૂર કરો</button>' +
-            '</div>' +
-
-            '<div class="obs-grid-4">' +
-              '<div>' +
-                '<label class="field-label">1. શિક્ષકનું નામ</label>' +
-                '<select style="font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', \'teacher\', this.value)">' + tchrOpts + '</select>' +
+            return '<div class="obs-entry-card" style="border-color:' + tc.BORDER_CLR + ';">' +
+              '<div class="obs-entry-top" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
+                '<span>' + (editingLogbookRef ? '✏️ સેવ કરેલી નોંધ સુધારો' : ('📌 નવી નિરીક્ષણ નોંધ #' + (eIdx + 1))) + ' • ' + escHtml(eCls) + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span> (' + escHtml(formatDdMmYyyy(logbookDateSel)) + ', ' + escHtml(logbookDaySel) + ')</span>' +
+                '<button type="button" class="btn btn-danger no-print" onclick="removeObservedPeriodCard(' + eIdx + ')">🗑️ દૂર કરો</button>' +
               '</div>' +
-              '<div>' +
-                '<label class="field-label">2. ધોરણ / વર્ગ</label>' +
-                '<select style="font-weight:700;" onchange="onObsClassDropdownChange(' + eIdx + ', this.value)">' + cardClassOpts + '</select>' +
-              '</div>' +
-              '<div>' +
-                '<label class="field-label">🕒 તાસ અને વિષય (3)</label>' +
-                '<div style="display:flex; gap:6px;">' +
-                  '<select style="width:95px; font-weight:700;" onchange="onObsPeriodDropdownChange(' + eIdx + ', this.value)">' + pSelectHtml + '</select>' +
-                  '<select style="flex:1; font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', \'subject\', this.value)">' + subjOpts + '</select>' +
+
+              '<div class="obs-grid-4">' +
+                '<div>' +
+                  '<label class="field-label">1. શિક્ષકનું નામ</label>' +
+                  '<select style="font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', 'teacher', this.value)">' + tchrOpts + '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">2. ધોરણ / વર્ગ</label>' +
+                  '<select style="font-weight:700;" onchange="onObsClassDropdownChange(' + eIdx + ', this.value)">' + cardClassOpts + '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">🕒 તાસ અને વિષય (3)</label>' +
+                  '<div style="display:flex; gap:6px;">' +
+                    '<select style="width:95px; font-weight:700;" onchange="onObsPeriodDropdownChange(' + eIdx + ', this.value)">' + pSelectHtml + '</select>' +
+                    '<select style="flex:1; font-weight:700;" onchange="onObsFieldChange(' + eIdx + ', 'subject', this.value)">' + subjOpts + '</select>' +
+                  '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">👥 રજી. સંખ્યા / હાજર સંખ્યા</label>' +
+                  '<div style="display:flex; gap:6px;">' +
+                    '<input type="number" class="num" value="' + escHtml(ent.regCount || '') + '" placeholder="રજી." oninput="onObsFieldChange(' + eIdx + ', 'regCount', this.value)">' +
+                    '<input type="number" class="num" value="' + escHtml(ent.presentCount || '') + '" placeholder="હાજર" oninput="onObsFieldChange(' + eIdx + ', 'presentCount', this.value)">' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
-              '<div>' +
-                '<label class="field-label">👥 રજી. સંખ્યા / હાજર સંખ્યા</label>' +
-                '<div style="display:flex; gap:6px;">' +
-                  '<input type="number" class="num" value="' + escHtml(ent.regCount || '') + '" placeholder="રજી." oninput="onObsFieldChange(' + eIdx + ', \'regCount\', this.value)">' +
-                  '<input type="number" class="num" value="' + escHtml(ent.presentCount || '') + '" placeholder="હાજર" oninput="onObsFieldChange(' + eIdx + ', \'presentCount\', this.value)">' +
+
+              '<div class="obs-grid-2">' +
+                '<div>' +
+                  '<label class="field-label">4. એકમ / પાઠનું નામ</label>' +
+                  '<input type="text" value="' + escHtml(ent.unitName || '') + '" placeholder="દા.ત. ઈંટોની ઈમારત" oninput="onObsFieldChange(' + eIdx + ', 'unitName', this.value)">' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">5. વિષયવસ્તુના મુદ્દા</label>' +
+                  '<input type="text" value="' + escHtml(ent.topicPoints || '') + '" placeholder="દા.ત. એકમના દાખલાની ગણતરી" oninput="onObsFieldChange(' + eIdx + ', 'topicPoints', this.value)">' +
                 '</div>' +
               '</div>' +
-            '</div>' +
 
-            '<div class="obs-grid-2">' +
-              '<div>' +
-                '<label class="field-label">4. એકમ / પાઠનું નામ</label>' +
-                '<input type="text" value="' + escHtml(ent.unitName || '') + '" placeholder="દા.ત. ઈંટોની ઈમારત" oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
+              '<div class="obs-grid-4">' +
+                '<div>' +
+                  '<label class="field-label">6. સંદર્ભ સાહિત્ય / TLM નો ઉપયોગ</label>' +
+                  '<select onchange="onObsFieldChange(' + eIdx + ', 'tlmUsed', this.value)">' +
+                    ['હા', 'હા (અસરકારક ઉપયોગ)', 'ના', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.tlmUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">7. ટેકનોલોજીનો ઉપયોગ</label>' +
+                  '<select onchange="onObsFieldChange(' + eIdx + ', 'techUsed', this.value)">' +
+                    ['કરેલ છે', 'કરેલ નથી', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.techUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">8. વિષયવસ્તુની પૂર્વ તૈયારી</label>' +
+                  '<select onchange="onObsFieldChange(' + eIdx + ', 'prepLevel', this.value)">' +
+                    ['ઉત્તમ', 'સારી', 'મધ્યમ', 'સુધારાની જરૂર'].map(o => '<option value="' + o + '"' + (ent.prepLevel === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">9. રોજનીશી મુજબ આયોજન</label>' +
+                  '<select onchange="onObsFieldChange(' + eIdx + ', 'diaryStatus', this.value)">' +
+                    ['હા', 'અદ્યતન', 'ના'].map(o => '<option value="' + o + '"' + (ent.diaryStatus === o ? ' selected' : '') + '>' + o + '</option>').join('') +
+                  '</select>' +
+                '</div>' +
               '</div>' +
-              '<div>' +
-                '<label class="field-label">5. વિષયવસ્તુના મુદ્દા</label>' +
-                '<input type="text" value="' + escHtml(ent.topicPoints || '') + '" placeholder="દા.ત. એકમના દાખલાની ગણતરી" oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
-              '</div>' +
-            '</div>' +
 
-            '<div class="obs-grid-4">' +
-              '<div>' +
-                '<label class="field-label">6. સંદર્ભ સાહિત્ય / TLM નો ઉપયોગ</label>' +
-                '<select onchange="onObsFieldChange(' + eIdx + ', \'tlmUsed\', this.value)">' +
-                  ['હા', 'હા (અસરકારક ઉપયોગ)', 'ના', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.tlmUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-                '</select>' +
-              '</div>' +
-              '<div>' +
-                '<label class="field-label">7. ટેકનોલોજીનો ઉપયોગ</label>' +
-                '<select onchange="onObsFieldChange(' + eIdx + ', \'techUsed\', this.value)">' +
-                  ['કરેલ છે', 'કરેલ નથી', 'જરૂર મુજબ'].map(o => '<option value="' + o + '"' + (ent.techUsed === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-                '</select>' +
-              '</div>' +
-              '<div>' +
-                '<label class="field-label">8. વિષયવસ્તુની પૂર્વ તૈયારી</label>' +
-                '<select onchange="onObsFieldChange(' + eIdx + ', \'prepLevel\', this.value)">' +
-                  ['ઉત્તમ', 'સારી', 'મધ્યમ', 'સુધારાની જરૂર'].map(o => '<option value="' + o + '"' + (ent.prepLevel === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-                '</select>' +
-              '</div>' +
-              '<div>' +
-                '<label class="field-label">9. રોજનીશી મુજબ આયોજન</label>' +
-                '<select onchange="onObsFieldChange(' + eIdx + ', \'diaryStatus\', this.value)">' +
-                  ['હા', 'અદ્યતન', 'ના'].map(o => '<option value="' + o + '"' + (ent.diaryStatus === o ? ' selected' : '') + '>' + o + '</option>').join('') +
-                '</select>' +
-              '</div>' +
-            '</div>' +
+              buildTemplateSelectorBlock(eIdx, 'goodPoints', '10. શિક્ષણકાર્યની સારી બાબતો', ent.goodPoints, allTemplates, 'શિક્ષણકાર્યની સારી બાબત જાતે લખો...') +
+              buildTemplateSelectorBlock(eIdx, 'evalHomework', '11. મૂલ્યાંકન / ગૃહકાર્ય', ent.evalHomework, allTemplates, 'મૂલ્યાંકન / ગૃહકાર્યની નોંધ જાતે લખો...') +
+              buildTemplateSelectorBlock(eIdx, 'watchPoints', '12. શિક્ષણકાર્ય દરમિયાન ધ્યાનમાં રાખવા જેવી બાબતો', ent.watchPoints, allTemplates, 'ધ્યાનમાં રાખવા જેવી બાબત જાતે લખો...') +
+              buildTemplateSelectorBlock(eIdx, 'overallRemark', '13. એકંદરે આચાર્યનો અભિપ્રાય (દરેક તાસની લૉગબુક નીચે)', ent.overallRemark, allTemplates, 'એકંદરે આચાર્યનો અભિપ્રાય જાતે લખો...') +
+            '</div>';
+          }).join('');
 
-            buildTemplateSelectorBlock(eIdx, 'goodPoints', '10. શિક્ષણકાર્યની સારી બાબતો', ent.goodPoints, allTemplates, 'શિક્ષણકાર્યની સારી બાબત જાતે લખો...') +
-            buildTemplateSelectorBlock(eIdx, 'evalHomework', '11. મૂલ્યાંકન / ગૃહકાર્ય', ent.evalHomework, allTemplates, 'મૂલ્યાંકન / ગૃહકાર્યની નોંધ જાતે લખો...') +
-            buildTemplateSelectorBlock(eIdx, 'watchPoints', '12. શિક્ષણકાર્ય દરમિયાન ધ્યાનમાં રાખવા જેવી બાબતો', ent.watchPoints, allTemplates, 'ધ્યાનમાં રાખવા જેવી બાબત જાતે લખો...') +
-            buildTemplateSelectorBlock(eIdx, 'overallRemark', '13. એકંદરે આચાર્યનો અભિપ્રાય (દરેક તાસની લૉગબુક નીચે)', ent.overallRemark, allTemplates, 'એકંદરે આચાર્યનો અભિપ્રાય જાતે લખો...') +
-          '</div>';
-        }).join('');
+          draftEditorSectionHtml =
+            '<div class="card" style="border:2px solid ' + tc.BORDER_CLR + '; margin-bottom:18px;">' +
+              '<div class="lb-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; border-radius:8px; margin-bottom:14px; padding:10px 14px;">' +
+                '<div class="lb-header-text">' +
+                  '<div style="font-size:18.5px; font-weight:700;">📓 શિક્ષક નિરીક્ષણ - લોગબુક એન્ટ્રી (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+                  '<div style="font-size:13px; opacity:0.95; margin-top:2px;">શાળા: ' + escHtml(appData.schoolName || '') + (appData.schoolLocation ? ' • ' + escHtml(appData.schoolLocation) : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ')</div>' +
+                '</div>' +
+                (schoolLogoSrc ? '<img class="lb-header-logo" src="' + schoolLogoSrc + '" alt="શાળા લોગો">' : '') +
+              '</div>' +
+              entryCardsHtml +
+              '<div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">' +
+                '<button class="btn btn-light" onclick="cancelDraftLogbookEditor()">✖ રદ કરો</button>' +
+                '<button class="btn btn-save" onclick="saveCurrentLogbookEntry()">💾 લોગબુક સેવ કરો (Firebase)</button>' +
+              '</div>' +
+            '</div>';
+        }
 
-        out.innerHTML =
+        // 2. Compact Column Table of Saved Logbooks (Always clean table view, never open cards)
+        const allChecked = flatSaved.length > 0 && selectedCount === flatSaved.length;
+        let savedTableRowsHtml = "";
+        if (flatSaved.length === 0) {
+          savedTableRowsHtml = '<tr><td colspan="9" style="padding:26px; color:#64748B; font-size:14.5px;">હજુ કોઈ આચાર્ય લોગબુક સેવ થયેલ નથી. ઉપરથી <b>વર્ગ, તારીખ અને તાસ</b> પસંદ કરીને <b>"➕ તાસ ઉમેરો"</b> દબાવો.</td></tr>';
+        } else {
+          savedTableRowsHtml = flatSaved.map((item, idx) => {
+            const e = item.entry || {};
+            const isChecked = !!selectedSavedLogbookIds[item.uid];
+            const rowBg = isChecked ? '#EFF6FF' : (idx % 2 === 1 ? '#F8FAFC' : '#FFFFFF');
+            return '<tr style="background:' + rowBg + ';">' +
+              '<td class="num" style="font-weight:700;">' + (idx + 1) + '</td>' +
+              '<td><input type="checkbox" style="width:18px; height:18px; cursor:pointer;" ' + (isChecked ? 'checked ' : '') + 'onchange="toggleSavedLogbookSelect('' + escHtml(item.uid) + '', this.checked)"></td>' +
+              '<td class="num" style="white-space:nowrap; font-weight:600;">' + escHtml(formatDdMmYyyy(item.date)) + '<div style="font-size:12px; color:#475569;">' + escHtml(item.day) + '</div></td>' +
+              '<td style="font-weight:700;">' + escHtml(e.clsName || '-') + '</td>' +
+              '<td class="num" style="font-weight:700;">તાસ ' + escHtml(e.pLabel || '-') + '</td>' +
+              '<td style="font-weight:700; text-align:left;">' + escHtml(e.teacher || '-') + '</td>' +
+              '<td style="font-weight:600;">' + escHtml(e.subject || '-') + '</td>' +
+              '<td style="text-align:left; font-size:13px;">' + escHtml(e.unitName ? (e.unitName + ' — ') : '') + escHtml(e.overallRemark || '') + '</td>' +
+              '<td style="white-space:nowrap;">' +
+                '<div class="act-btn-group">' +
+                  '<button type="button" class="act-icon-btn act-edit" title="આ લોગબુક એડિટ કરો" onclick="editSavedLogbookRow('' + escHtml(item.key) + '', ' + item.entryIdx + ')">✏️</button>' +
+                  '<button type="button" class="act-icon-btn act-del" title="આ લોગબુક ડિલીટ કરો" onclick="deleteSavedLogbookRow('' + escHtml(item.key) + '', ' + item.entryIdx + ')">🗑️</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        const savedTableSectionHtml =
           '<div class="card" style="border:2px solid ' + tc.BORDER_CLR + ';">' +
-            '<div class="lb-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; border-radius:8px; margin-bottom:14px; padding:10px 14px;">' +
-              '<div class="lb-header-text">' +
-                '<div style="font-size:18.5px; font-weight:700;">📓 શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-                '<div style="font-size:12.5px; opacity:0.95; margin-top:2px;">શાળા: ' + escHtml(appData.schoolName || '') + (appData.schoolLocation ? ' • ' + escHtml(appData.schoolLocation) : '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ')</div>' +
+            '<div class="card-title">' +
+              '<span>📋 સેવ થયેલી આચાર્ય લોગબુકની યાદી (' + flatSaved.length + ' નોંધ) — પ્રિન્ટ માટે ટીક (☑️) કરો</span>' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ પસંદ કરેલ પ્રિન્ટ લો (' + selectedCount + ')</button>' +
               '</div>' +
-              (schoolLogoSrc ? '<img class="lb-header-logo" src="' + schoolLogoSrc + '" alt="શાળા લોગો">' : '') +
             '</div>' +
-
-            entryCardsHtml +
-
-            '<div class="tt-sig-row" style="color:#0F172A; padding-top:34px;">' +
-              '<span>શિક્ષકની સહી</span>' +
-              '<span>આચાર્યની સહી / સિક્કો</span>' +
+            '<div class="table-scroll">' +
+              '<table class="setup-table" style="min-width:860px;">' +
+                '<thead>' +
+                  '<tr style="background:' + tc.MAIN_BG + '; color:#FFFFFF;">' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:44px;">ક્રમ</th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:54px;"><input type="checkbox" title="બધા પસંદ કરો" style="width:17px; height:17px; cursor:pointer;" ' + (allChecked ? 'checked ' : '') + 'onchange="toggleAllSavedLogbooks(this.checked)"></th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:115px;">તારીખ / વાર</th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:125px;">ધોરણ / વર્ગ</th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:75px;">તાસ</th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:155px;">શિક્ષકનું નામ</th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:120px;">વિષય</th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF;">એકમ / આચાર્યનો અભિપ્રાય</th>' +
+                    '<th style="background:' + tc.MAIN_BG + '; color:#FFFFFF; width:110px;">એક્શન</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody>' + savedTableRowsHtml + '</tbody>' +
+              '</table>' +
             '</div>' +
           '</div>';
+
+        out.innerHTML = draftEditorSectionHtml + savedTableSectionHtml;
       };
 
-      // Build executive-grade A4 Portrait Logbook pages with School Logo/Photo in Top-Right Corner
+      // Build executive-grade A4 Portrait Logbook pages from TICKED saved entries (or current draft if open)
       window.buildLogbookPrintableHtml = function() {
         const parts = (logbookClassSel || "morning||").split('||');
         const topSk = parts[0] || 'morning';
         const topSh = appData.shifts[topSk];
         const tc = THEMES[topSh?.themeKey] || THEMES.Theme1;
-        const record = getCurrentLogbookRecord();
-        const perPage = parseInt(record.perPage || logbookPerPageCount || 2, 10);
+        const perPage = parseInt(logbookPerPageCount || 2, 10);
         const schoolLogoSrc = getSchoolLogoBase64(topSk);
 
-        const entries = record.entries && record.entries.length > 0 ? record.entries : [];
-        const pages = [];
-        for (let i = 0; i < entries.length; i += perPage) {
-          pages.push(entries.slice(i, i + perPage));
+        const flatSaved = getFlattenedSavedLogbooks();
+        const tickedItems = flatSaved.filter(item => !!selectedSavedLogbookIds[item.uid]);
+
+        let itemsToPrint = [];
+        if (tickedItems.length > 0) {
+          itemsToPrint = tickedItems.map(item => Object.assign({}, item.entry, { _pDate: item.date, _pDay: item.day }));
+        } else if (activeLogbookDraftEntries && activeLogbookDraftEntries.length > 0) {
+          itemsToPrint = activeLogbookDraftEntries.map(ent => Object.assign({}, ent, { _pDate: logbookDateSel, _pDay: logbookDaySel }));
+        } else {
+          showToast("⚠️ પ્રિન્ટ લેવા માટે નીચેના ટેબલમાંથી ઓછામાં ઓછી ૧ લોગબુક ટીક (☑️) કરો!", 4200);
+          return "";
         }
-        if (pages.length === 0) pages.push([]);
+
+        const pages = [];
+        for (let i = 0; i < itemsToPrint.length; i += perPage) {
+          pages.push(itemsToPrint.slice(i, i + perPage));
+        }
 
         return pages.map((pageEntries, pPageIdx) => {
+          const pageDate = pageEntries[0]?._pDate || logbookDateSel;
+          const pageDay = pageEntries[0]?._pDay || logbookDaySel;
+
           const cardsHtml = pageEntries.map((ent, idxInPage) => {
             const globalNum = pPageIdx * perPage + idxInPage + 1;
             const regStr = ent.regCount || "-";
@@ -4014,13 +3325,14 @@
             const evalStr = ent.evalHomework || "";
             const watchStr = ent.watchPoints || "";
             const ovStr = ent.overallRemark || "";
+            const entryDateNote = (ent._pDate && ent._pDate !== pageDate) ? (' • તા. ' + formatDdMmYyyy(ent._pDate)) : '';
 
             if (perPage === 1) {
               return '<table class="lb-tbl-1">' +
                 '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700; border-bottom:2px solid #0F172A;">' +
                   '<td style="width:44px; text-align:center;">ક્રમ</td>' +
                   '<td style="width:36%;">નિરીક્ષણ મુદ્દા</td>' +
-                  '<td>વિગત / નોંધ (નોંધ #' + globalNum + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' : <span class="num">' + escHtml(ent.time) + '</span>' : '') + ')</td>' +
+                  '<td>વિગત / નોંધ (નોંધ #' + globalNum + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>' + (ent.time ? ' : <span class="num">' + escHtml(ent.time) + '</span>' : '') + escHtml(entryDateNote) + ')</td>' +
                 '</tr>' +
                 '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">1</td><td style="font-weight:700;">શિક્ષકનું નામ</td><td style="font-weight:700;">' + escHtml(ent.teacher || '-') + '</td></tr>' +
                 '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">2</td><td style="font-weight:700;">ધોરણ / વર્ગ &nbsp;|&nbsp; રજી. / હાજર સંખ્યા</td><td><strong>' + escHtml(ent.clsName || '-') + '</strong> &nbsp;&nbsp;•&nbsp;&nbsp; રજી. સંખ્યા: <strong class="num">' + escHtml(regStr) + '</strong> &nbsp;|&nbsp; હાજર સંખ્યા: <strong class="num">' + escHtml(presStr) + '</strong></td></tr>' +
@@ -4041,7 +3353,7 @@
             if (perPage === 2) {
               return '<table class="lb-tbl-2">' +
                 '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700; border-bottom:1.5px solid #0F172A;">' +
-                  '<td colspan="4" style="padding:5px 8px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' &nbsp;|&nbsp; 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) &nbsp;|&nbsp; 3. વિષય: ' + escHtml(ent.subject || '-') + '</td>' +
+                  '<td colspan="4" style="padding:5px 8px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' &nbsp;|&nbsp; 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) &nbsp;|&nbsp; 3. વિષય: ' + escHtml(ent.subject || '-') + escHtml(entryDateNote) + '</td>' +
                 '</tr>' +
                 '<tr class="lb-zebra-odd">' +
                   '<td style="width:24%; font-weight:700;">રજી. / હાજર સંખ્યા</td><td style="width:26%;"><span class="num">' + escHtml(regStr) + '</span> / <span class="num">' + escHtml(presStr) + '</span></td>' +
@@ -4072,7 +3384,7 @@
 
             return '<table class="lb-tbl-3">' +
               '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700; border-bottom:1.5px solid #0F172A;">' +
-                '<td colspan="4" style="padding:3.5px 7px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' | 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) | 3. વિષય: ' + escHtml(ent.subject || '-') + ' | રજી./હાજર: <span class="num">' + escHtml(regStr) + '/' + escHtml(presStr) + '</span></td>' +
+                '<td colspan="4" style="padding:3.5px 7px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' | 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) | 3. વિષય: ' + escHtml(ent.subject || '-') + ' | રજી./હાજર: <span class="num">' + escHtml(regStr) + '/' + escHtml(presStr) + '</span>' + escHtml(entryDateNote) + '</td>' +
               '</tr>' +
               '<tr class="lb-zebra-odd">' +
                 '<td style="width:22%; font-weight:700;">4-5. એકમ / મુદ્દા</td><td style="width:28%;">' + escHtml(unitStr) + ' — ' + escHtml(topicStr) + '</td>' +
@@ -4102,7 +3414,7 @@
               '</div>' +
               '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; font-size:13px; font-weight:700; display:flex; justify-content:space-between; border:1.5px solid #0F172A; border-top:none;">' +
                 '<span>' + (currentSession ? 'ડાયસ કોડ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : 'વર્ગ નિરીક્ષણ નોંધ') + '</span>' +
-                '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
+                '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(pageDate)) + '</span> (' + escHtml(pageDay) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
               '</div>' +
             '</div>' +
             '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
