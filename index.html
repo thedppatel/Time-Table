@@ -238,7 +238,7 @@
       .topbar { position: relative; }
     }
 
-    .field-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .field-label { display: block; font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 5px; }
     input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
       width: 100%;
       padding: 8px 10px;
@@ -383,12 +383,12 @@
     .tt-sub-row td { font-size: 13.5px; font-weight: 700; padding: 6px 10px; border-bottom: 2.5px solid #334155; }
     .tt-gap-row td { height: 5px; padding: 0 !important; background: #FFFFFF !important; border-left: 2.5px solid #334155; border-right: 2.5px solid #334155; border-top: 2px solid #334155; border-bottom: 2px solid #334155; }
     .tt-head-row th { font-size: 13px; font-weight: 700; padding: 7px 4px; }
-    .tt-time-cell { font-family: 'Roboto', sans-serif; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-    .tt-period-cell { background: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.3; }
-    .tt-period-sub { display: block; font-size: 11px; font-weight: 600; opacity: 0.88; margin-top: 2px; }
+    .tt-time-cell { font-family: 'Roboto', sans-serif; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .tt-period-cell { background: #FFFFFF; font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+    .tt-period-sub { display: block; font-size: 12px; font-weight: 600; opacity: 0.92; margin-top: 2px; }
     .tt-recess-cell { font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; }
     .tt-suvichar-cell { padding: 8px !important; vertical-align: middle !important; text-align: center !important; }
-    .tt-suvichar-text { color: #800000; font-size: 13.5px; font-weight: 700; line-height: 1.5; white-space: pre-wrap; }
+    .tt-suvichar-text { color: #800000; font-size: 14.5px; font-weight: 700; line-height: 1.55; white-space: pre-wrap; }
     .tt-suvichar-img { max-width: 100%; max-height: 175px; object-fit: contain; display: block; margin: 0 auto; border-radius: 4px; }
     .tt-sig-row { display: flex; justify-content: space-between; padding: 34px 42px 4px; font-size: 13.5px; font-weight: 700; }
     table.audit-table { min-width: 420px; table-layout: auto; margin-bottom: 14px; font-size: 13px; }
@@ -507,11 +507,12 @@
       height: 100%;
       border-collapse: collapse;
       border: 2px solid #0F172A;
-      font-size: 13.5px;
+      font-size: 15.5px;
+      line-height: 1.38;
     }
     .lb-tbl-1 td {
       border: 1px solid #334155;
-      padding: 7px 10px;
+      padding: 7.5px 11px;
       vertical-align: middle;
     }
     .lb-tbl-2 {
@@ -519,11 +520,12 @@
       height: 100%;
       border-collapse: collapse;
       border: 1.8px solid #0F172A;
-      font-size: 11.5px;
+      font-size: 14px;
+      line-height: 1.35;
     }
     .lb-tbl-2 td {
       border: 1px solid #334155;
-      padding: 4.5px 8px;
+      padding: 5.5px 9px;
       vertical-align: middle;
     }
     .lb-tbl-3 {
@@ -531,11 +533,12 @@
       height: 100%;
       border-collapse: collapse;
       border: 1.6px solid #0F172A;
-      font-size: 10.3px;
+      font-size: 12.2px;
+      line-height: 1.3;
     }
     .lb-tbl-3 td {
       border: 1px solid #334155;
-      padding: 3px 6px;
+      padding: 4px 7px;
       vertical-align: middle;
     }
     .lb-zebra-even { background: #F8FAFC; }
@@ -648,11 +651,11 @@
       </details>
 
       <div style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
-        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13.5px; cursor:pointer;">
           <input type="checkbox" id="rememberLoginChk" checked style="width:16px; height:16px;">
-          <span>આ ડિવાઇસમાં લૉગિન યાદ રાખો</span>
+          <span>ફક્ત Gmail ID યાદ રાખો (PIN ફરજિયાત)</span>
         </label>
-        <span id="fbLoginStatusBadge" class="badge ok" style="font-size:11.5px;">🔥 Firebase Ready</span>
+        <span id="fbLoginStatusBadge" class="badge ok" style="font-size:12px;">🔥 Firebase Ready</span>
       </div>
 
       <button id="btnLoginSubmit" class="btn btn-save" style="width:100%; justify-content:center; padding:11px; font-size:15px;" onclick="submitSchoolLogin()">
@@ -821,31 +824,33 @@
               </div>
             </details>
 
-            <details style="margin-bottom:14px; border:1px solid #CBD5E1; border-radius:8px; padding:10px; background:#F8FAFC;">
-              <summary style="cursor:pointer; font-weight:700; color:#1E1B4B; font-size:14.5px;">
-                ⏱️ સોમ-શુક્ર અને શનિવારના સમયનું સેટિંગ જોવા/બદલવા અહીં ક્લિક કરો
+            <details open style="margin-bottom:14px; border:2px solid #0D9488; border-radius:10px; padding:12px; background:#F0FDFA;">
+              <summary style="cursor:pointer; font-weight:700; color:#115E59; font-size:15.5px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <span>⏱️ <span id="timingShiftTitleLabel">સવારની પાળી</span> — સોમ-શુક્ર અને શનિવારના તાસ/રિશેષનો સમય સેટિંગ</span>
+                <button type="button" class="btn btn-light btn-sm" onclick="event.preventDefault(); resetActiveShiftTimingsToDefault();">🔄 આ પાળીનો ડિફોલ્ટ સમય રીસેટ કરો</button>
               </summary>
-              <div class="grid-2" style="margin-top:12px;">
-                <div>
+              <div style="font-size:13px; color:#334155; margin-top:6px;">💡 ઉપરથી <b>☀️ સવારની પાળી</b> અથવા <b>🌤️ બપોરની પાળી</b> પસંદ કરીને બંને પાળીના સમય અલગ-અલગ બદલી કે ઉમેરી શકો છો.</div>
+              <div class="grid-2" style="margin-top:10px;">
+                <div style="background:#FFFFFF; padding:10px; border-radius:8px; border:1px solid #99F6E4;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <strong>સોમ થી શુક્ર સમય</strong>
-                    <button class="btn btn-light btn-sm" onclick="addTimingRow('mf')">+ ઉમેરો</button>
+                    <strong style="font-size:14.5px; color:#1E1B4B;">સોમ થી શુક્ર સમય</strong>
+                    <button class="btn btn-save btn-sm" onclick="addTimingRow('mf')">+ તાસ/રિશેષ ઉમેરો</button>
                   </div>
                   <div class="table-scroll">
                     <table class="setup-table" style="min-width:300px;">
-                      <thead><tr><th style="width:90px;">પ્રકાર</th><th>સમય</th><th style="width:110px;">વિગત/ક્રમ</th><th style="width:40px;">✖</th></tr></thead>
+                      <thead><tr><th style="width:95px;">પ્રકાર</th><th>સમય</th><th style="width:120px;">વિગત/ક્રમ</th><th style="width:42px;">✖</th></tr></thead>
                       <tbody id="mfTimingsBody"></tbody>
                     </table>
                   </div>
                 </div>
-                <div>
+                <div style="background:#FFFFFF; padding:10px; border-radius:8px; border:1px solid #99F6E4;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <strong>શનિવારનો સમય</strong>
-                    <button class="btn btn-light btn-sm" onclick="addTimingRow('sat')">+ ઉમેરો</button>
+                    <strong style="font-size:14.5px; color:#1E1B4B;">શનિવારનો સમય</strong>
+                    <button class="btn btn-save btn-sm" onclick="addTimingRow('sat')">+ તાસ/રિશેષ ઉમેરો</button>
                   </div>
                   <div class="table-scroll">
                     <table class="setup-table" style="min-width:300px;">
-                      <thead><tr><th style="width:90px;">પ્રકાર</th><th>સમય</th><th style="width:110px;">વિગત/ક્રમ</th><th style="width:40px;">✖</th></tr></thead>
+                      <thead><tr><th style="width:95px;">પ્રકાર</th><th>સમય</th><th style="width:120px;">વિગત/ક્રમ</th><th style="width:42px;">✖</th></tr></thead>
                       <tbody id="satTimingsBody"></tbody>
                     </table>
                   </div>
@@ -1024,7 +1029,7 @@
     // FIREBASE CONFIGURATION (તમારો Firebase Realtime Database URL અહીં મૂકી શકો છો
     // અથવા એપમાં લૉગિન / સેટઅપ સ્ક્રીન પર પેસ્ટ કરીને સેવ કરી શકો છો)
     // =========================================================================
-    const DEFAULT_FIREBASE_DB_URL = "https://time-table-64a3a-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const DEFAULT_FIREBASE_DB_URL = "https://time-table-64a3a-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     const DAYS = ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'];
     const LIGHT_KEYWORDS = [
@@ -1189,13 +1194,11 @@
         const savedAuth = localStorage.getItem('TT_MULTISCHOOL_AUTH');
         if (savedAuth) {
           const parsed = JSON.parse(savedAuth);
-          if (parsed && parsed.email && parsed.pin) {
+          if (parsed && parsed.email) {
             document.getElementById('loginEmail').value = parsed.email;
-            document.getElementById('loginPin').value = parsed.pin;
-            submitSchoolLogin(true);
-            return;
           }
         }
+        document.getElementById('loginPin').value = "";
       } catch (e) {}
     });
 
@@ -1501,6 +1504,8 @@
       const sh = appData.shifts[key];
       document.getElementById('shiftEnabledChk').checked = !!sh.enabled;
       document.getElementById('shiftEnabledLabel').textContent = (key === 'morning' ? "સવારની" : "બપોરની") + " પાળી ચાલુ રાખો";
+      const tLbl = document.getElementById('timingShiftTitleLabel');
+      if (tLbl) tLbl.textContent = (key === 'morning' ? "☀️ સવારની પાળી" : "🌤️ બપોરની પાળી");
       document.getElementById('shiftConfigBody').style.opacity = sh.enabled ? "1" : "0.45";
       document.getElementById('shiftConfigBody').style.pointerEvents = sh.enabled ? "auto" : "none";
 
@@ -1650,6 +1655,18 @@
       list.splice(idx, 1);
       renderTimingsTable(which);
       renderClassBadges();
+    }
+
+    function resetActiveShiftTimingsToDefault() {
+      const label = activeShiftKey === 'morning' ? 'સવારની પાળી' : 'બપોરની પાળી';
+      if (!confirm("શું તમે '" + label + "' ના સોમ-શુક્ર અને શનિવારના સમયને ફરીથી ડિફોલ્ટ સેટ કરવા માંગો છો?")) return;
+      const def = makeDefaultShift(activeShiftKey);
+      appData.shifts[activeShiftKey].mfTimings = def.mfTimings;
+      appData.shifts[activeShiftKey].satTimings = def.satTimings;
+      renderTimingsTable('mf');
+      renderTimingsTable('sat');
+      renderClassBadges();
+      showToast("🔄 '" + label + "' નો સમય ડિફોલ્ટ મુજબ રીસેટ થઈ ગયો!");
     }
 
     function updateTeacherDatalist() {
@@ -4000,13 +4017,13 @@
             '<div>' +
               '<div class="lb-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + ';">' +
                 '<div class="lb-header-text">' +
-                  '<div style="font-size:16px; font-weight:700; line-height:1.25;">' + escHtml(appData.schoolName || 'શાળાનું નામ') + '</div>' +
+                  '<div style="font-size:18px; font-weight:700; line-height:1.25;">' + escHtml(appData.schoolName || 'શાળાનું નામ') + '</div>' +
                   (appData.schoolLocation ? '<div style="font-size:11.5px; opacity:0.94;">' + escHtml(appData.schoolLocation) + '</div>' : '') +
-                  '<div style="font-size:13px; font-weight:700; margin-top:2px;">શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+                  '<div style="font-size:14.5px; font-weight:700; margin-top:2px;">શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
                 '</div>' +
                 (schoolLogoSrc ? '<img class="lb-header-logo" src="' + schoolLogoSrc + '" alt="શાળા લોગો">' : '') +
               '</div>' +
-              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 10px; font-size:11.5px; font-weight:700; display:flex; justify-content:space-between; border:1.5px solid #0F172A; border-top:none;">' +
+              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; font-size:13px; font-weight:700; display:flex; justify-content:space-between; border:1.5px solid #0F172A; border-top:none;">' +
                 '<span>' + (currentSession ? 'ડાયસ કોડ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : 'વર્ગ નિરીક્ષણ નોંધ') + '</span>' +
                 '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
               '</div>' +
@@ -4172,7 +4189,9 @@
           }
 
           if (document.getElementById('rememberLoginChk').checked) {
-            try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
+            try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email })); } catch (e) {}
+          } else {
+            try { localStorage.removeItem('TT_MULTISCHOOL_AUTH'); } catch (e) {}
           }
 
           let storedPayload = null;
