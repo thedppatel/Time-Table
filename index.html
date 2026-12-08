@@ -4,12 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light only">
-  <title>એડવાન્સ શાળા સમયપત્રક - Multi-School Web App</title>
+  <title>એડવાન્સ શાળા સમયપત્રક - Multi-School Firebase Web App</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <!-- Firebase Compat SDK for Realtime Multi-Device Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <style id="dynamicPagePrintStyle">
     @page { size: A4 portrait; margin: 5mm; }
@@ -36,7 +39,6 @@
     }
     .num { font-family: 'Roboto', sans-serif !important; }
 
-    /* Native Print Mount Container (hidden on screen, active ONLY during window.print()) */
     #nativePrintMount {
       display: none;
     }
@@ -103,11 +105,11 @@
       border-radius: 16px;
       padding: 28px 24px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       box-shadow: 0 22px 50px rgba(15, 23, 42, 0.35);
       border: 1.5px solid #E2E8F0;
     }
-    .login-header { text-align: center; margin-bottom: 20px; }
+    .login-header { text-align: center; margin-bottom: 18px; }
     .login-header h2 { margin: 6px 0 4px; font-size: 21px; color: #1E1B4B; }
     .login-header p { margin: 0; font-size: 13px; color: #64748B; }
     .login-alert {
@@ -454,7 +456,32 @@
       align-items: center;
     }
 
-    /* FULL-HEIGHT A4 PORTRAIT LOGBOOK PAGES (SHARED FOR PREVIEW & NATIVE PRINT) */
+    /* LOGBOOK HEADER WITH TOP-RIGHT SCHOOL LOGO/PHOTO */
+    .lb-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      border: 1.5px solid #0F172A;
+      border-radius: 5px 5px 0 0;
+    }
+    .lb-header-text {
+      flex: 1;
+      text-align: center;
+    }
+    .lb-header-logo {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      background: #FFFFFF;
+      border: 1.5px solid #0F172A;
+      border-radius: 6px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    /* FULL-HEIGHT A4 PORTRAIT LOGBOOK PAGES */
     .lb-a4-page {
       width: 100%;
       height: 285mm;
@@ -590,7 +617,6 @@
 </head>
 <body>
 
-  <!-- Dedicated Native OS Print Container -->
   <div id="nativePrintMount"></div>
 
   <div id="loginScreen" class="login-wrapper">
@@ -598,35 +624,40 @@
       <div class="login-header">
         <div style="font-size:44px;">🏫</div>
         <h2>એડવાન્સ શાળા સમયપત્રક સિસ્ટમ</h2>
-        <p>સુરક્ષિત મલ્ટી-સ્કૂલ પોર્ટલ • રજિસ્ટર્ડ Gmail અને Secret PIN થી લૉગિન કરો</p>
+        <p>Firebase Cloud Sync • રજિસ્ટર્ડ Gmail અને Secret PIN થી લૉગિન કરો</p>
       </div>
 
       <div id="loginErrorBox" class="login-alert"></div>
 
-      <div style="margin-bottom:14px;">
+      <div style="margin-bottom:12px;">
         <label class="field-label">📧 શાળાનો રજિસ્ટર્ડ Gmail ID</label>
         <input type="email" id="loginEmail" placeholder="દા.ત. school@gmail.com" onkeydown="if(event.key==='Enter') submitSchoolLogin()">
       </div>
 
-      <div style="margin-bottom:14px;">
+      <div style="margin-bottom:12px;">
         <label class="field-label">🔑 Secret PIN</label>
         <input type="password" id="loginPin" class="num" placeholder="તમારો Secret PIN નાખો" onkeydown="if(event.key==='Enter') submitSchoolLogin()">
       </div>
 
-      <div style="margin-bottom:18px; display:flex; align-items:center; justify-content:space-between;">
+      <details style="margin-bottom:14px; border:1px solid #CBD5E1; border-radius:8px; padding:8px 10px; background:#F8FAFC;">
+        <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:#1E1B4B;">🔥 Firebase Database URL (પ્રથમ વખત સેટ કરવા અહીં ક્લિક કરો)</summary>
+        <div style="margin-top:8px;">
+          <input type="text" id="loginFirebaseUrlInput" class="num" style="font-size:12.5px;" placeholder="https://your-project-default-rtdb.firebaseio.com" onchange="saveFirebaseUrlFromLogin(this.value)">
+          <div style="font-size:11px; color:#64748B; margin-top:4px;">એક વખત Firebase URL સેવ કરશો પછી બધા ડિવાઇસમાં આપમેળે સિંક થશે.</div>
+        </div>
+      </details>
+
+      <div style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
         <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
           <input type="checkbox" id="rememberLoginChk" checked style="width:16px; height:16px;">
           <span>આ ડિવાઇસમાં લૉગિન યાદ રાખો</span>
         </label>
+        <span id="fbLoginStatusBadge" class="badge ok" style="font-size:11.5px;">🔥 Firebase Ready</span>
       </div>
 
       <button id="btnLoginSubmit" class="btn btn-save" style="width:100%; justify-content:center; padding:11px; font-size:15px;" onclick="submitSchoolLogin()">
         🔓 લૉગિન કરો
       </button>
-
-      <div style="margin-top:16px; text-align:center; font-size:12px; color:#64748B;">
-        નવી શાળાનું રજિસ્ટ્રેશન અથવા PIN મેળવવા માટે એડમિનનો સંપર્ક કરો.
-      </div>
     </div>
   </div>
 
@@ -637,14 +668,14 @@
           <span style="font-size:26px;">🏫</span>
           <div>
             <h1 id="topbarSchoolTitle">એડવાન્સ શાળા સમયપત્રક</h1>
-            <small id="topbarSubInfo">યુનિવર્સલ • બંને પાળી એક ક્લિકે • ૧-સેકન્ડ Excel &amp; Native Print PDF</small>
+            <small id="topbarSubInfo">Firebase Live Sync • ૧-સેકન્ડ Excel &amp; Native Print PDF</small>
           </div>
         </div>
         <div class="action-btns">
           <button id="btnAdminPanel" class="btn btn-admin" style="display:none;" onclick="openAdminModal()">🛡️ એડમિન પેનલ</button>
-          <button id="btnSaveSetup" class="btn btn-save" onclick="syncAllToCloud('💾 બધો સેટઅપ ડેટા સેવ થઈ ગયો!')">💾 સેટઅપ સેવ કરો</button>
+          <button id="btnSaveSetup" class="btn btn-save" onclick="syncAllToCloud('💾 બધો ડેટા Firebase Cloud માં સેવ થઈ ગયો!')">💾 સેવ (Firebase)</button>
           <button id="btnSaveVersion" class="btn btn-ver" onclick="saveCurrentAsVersion()">📌 આ સમયપત્રક સેવ કરો</button>
-          <button id="btnLoadCloud" class="btn btn-load" onclick="loadFromCloudManual()">📂 ડેટા લાવો</button>
+          <button id="btnLoadCloud" class="btn btn-load" onclick="loadFromCloudManual()">🔄 Cloud રિફ્રેશ</button>
           <button class="btn btn-light" onclick="exportJsonBackup()">⬇️ JSON બેકઅપ</button>
           <label class="btn btn-light" style="cursor:pointer; margin:0;">
             ⬆️ JSON રિસ્ટોર
@@ -680,9 +711,9 @@
       <div id="tab-setup" class="tab-pane active">
         <div class="card">
           <div class="card-title">
-            <span>🏛️ શાળાની વિગત અને ડેટા સિંક</span>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="btnImportSheet" class="btn btn-light btn-sm" onclick="importFromSheets()">🔄 Google Sheet માંથી લાવો</button>
+            <span>🏛️ શાળાની વિગત અને Firebase Multi-Device Cloud Sync</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span id="firebaseSyncBadge" class="badge ok">🔥 Firebase Connected</span>
               <button class="btn btn-light btn-sm" onclick="loadDemoData()">📋 ડેમો ડેટા ભરો</button>
             </div>
           </div>
@@ -701,18 +732,18 @@
             </div>
           </div>
           <div>
-            <label class="field-label">🔗 Apps Script બેકએન્ડ Web App URL (વૈકલ્પિક — Google Drive માં સીધો ડેટા સેવ/લોડ કરવા માટે)</label>
+            <label class="field-label">🔥 Firebase Realtime Database URL (મોબાઈલ, લેપટોપ અને બધા ડિવાઇસમાં લાઈવ સિંક માટે)</label>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="text" id="appsScriptBackendUrl" class="num" style="flex:1; min-width:260px;" placeholder="https://script.google.com/macros/s/AKfycb.../exec" onchange="onAppsScriptUrlChange(this.value)">
-              <button class="btn btn-save btn-sm" onclick="saveAppsScriptUrlFromInput()">💾 લિંક સેવ કરો</button>
-              <button class="btn btn-load btn-sm" onclick="testAppsScriptBackend()">🔌 કનેક્શન ચકાસો</button>
+              <input type="text" id="firebaseDbUrlInput" class="num" style="flex:1; min-width:260px;" placeholder="https://your-project-default-rtdb.firebaseio.com" onchange="onFirebaseUrlChange(this.value)">
+              <button class="btn btn-save btn-sm" onclick="saveFirebaseUrlFromSetup()">💾 Firebase લિંક સેવ કરો</button>
+              <button class="btn btn-load btn-sm" onclick="testFirebaseConnection()">🔌 Firebase ચકાસો</button>
             </div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>🕒 પાળી (Shift), થીમ અને ફોટો / સુવિચાર સેટિંગ</span>
+            <span>🕒 પાળી (Shift), થીમ અને શાળાનો લોગો / ફોટો / સુવિચાર સેટિંગ</span>
             <span id="activeShiftsIndicator" class="badge ok" style="font-size:12px;"></span>
           </div>
 
@@ -734,13 +765,13 @@
               </div>
 
               <div>
-                <label class="field-label">🖼️ શનિવાર નીચેના બોક્સમાં શું મૂકવું છે? (લાઈવ અપડેટ)</label>
+                <label class="field-label">🖼️ શાળાનો લોગો / ફોટો અથવા સુવિચાર (સમયપત્રક અને લોગબુક બંનેમાં આવશે)</label>
                 <div style="display:flex; gap:14px; margin-bottom:8px;">
                   <label style="display:inline-flex; align-items:center; gap:5px; font-weight:600; cursor:pointer;">
                     <input type="radio" name="boxMode" value="text" onchange="onBoxModeChange('text')"> ✍️ સુવિચાર (મરૂન અક્ષર)
                   </label>
                   <label style="display:inline-flex; align-items:center; gap:5px; font-weight:600; cursor:pointer;">
-                    <input type="radio" name="boxMode" value="photo" onchange="onBoxModeChange('photo')"> 📷 ફોટો અપલોડ
+                    <input type="radio" name="boxMode" value="photo" onchange="onBoxModeChange('photo')"> 📷 લોગો / ફોટો અપલોડ
                   </label>
                 </div>
 
@@ -751,10 +782,10 @@
                 <div id="boxPhotoContainer" style="display:none;">
                   <div class="photo-preview-box">
                     <img id="shiftPhotoPreview" src="" style="display:none;" alt="Preview">
-                    <div id="shiftPhotoPlaceholder" style="font-size:13px; color:#64748B;">કોઈ ફોટો પસંદ કરેલ નથી</div>
+                    <div id="shiftPhotoPlaceholder" style="font-size:13px; color:#64748B;">કોઈ ફોટો / લોગો પસંદ કરેલ નથી</div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
                       <label class="btn btn-save btn-sm" style="cursor:pointer;">
-                        📤 ફોટો પસંદ કરો
+                        📤 લોગો / ફોટો પસંદ કરો
                         <input type="file" id="shiftPhotoInput" accept="image/*" style="display:none;" onchange="onPhotoUpload(event)">
                       </label>
                       <button class="btn btn-danger btn-sm" onclick="clearShiftPhoto()">🗑️ ફોટો કાઢો</button>
@@ -784,7 +815,7 @@
                   </div>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                  <span style="font-size:12.5px; color:#475569;">💡 બટન દબાવતા જ નીચેના ટેબલમાં આ વર્ગના બધા વિષયો પાળીની તાસ મર્યાદા મુજબ આપમેળે ગોઠવાઈ જશે — પછી તમે દરેક વિષય સામે શિક્ષક પસંદ કરી શકો છો!</span>
+                  <span style="font-size:12.5px; color:#475569;">💡 બટન દબાવતા જ નીચેના ટેબલમાં આ વર્ગના બધા વિષયો પાળીની તાસ મર્યાદા મુજબ આપમેળે ગોઠવાઈ જશે!</span>
                   <button class="btn btn-gen btn-sm" onclick="addUniversalClassSubjects()">➕ આ વર્ગના વિષયો ટેબલમાં ઉમેરો</button>
                 </div>
               </div>
@@ -823,7 +854,7 @@
             </details>
 
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-              <strong style="font-size:15px; color:#1E1B4B;">📚 ધોરણ - વિષય - શિક્ષક ફાળવણી ટેબલ (કોઈ પણ વર્ગ/ધોરણ ઉમેરી શકાય છે)</strong>
+              <strong style="font-size:15px; color:#1E1B4B;">📚 ધોરણ - વિષય - શિક્ષક ફાળવણી ટેબલ</strong>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <button class="btn btn-load btn-sm" onclick="autoBalanceClassPeriods()">⚖️ દરેક વર્ગના તાસ ઓટો-બેલેન્સ કરો</button>
                 <button class="btn btn-save btn-sm" onclick="addAllocationRow()">➕ નવી લાઇન ઉમેરો</button>
@@ -884,7 +915,7 @@
   <div id="adminModal" class="overlay">
     <div class="modal-box admin-modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #E2E8F0; padding-bottom:10px; margin-bottom:14px;">
-        <h3 style="margin:0; color:#1E1B4B;">🛡️ સુપર એડમિન પેનલ — શાળાઓ એલોટ અને મેનેજ કરો</h3>
+        <h3 style="margin:0; color:#1E1B4B;">🛡️ સુપર એડમિન પેનલ — શાળાઓ એલોટ અને મેનેજ કરો (Firebase Synced)</h3>
         <button class="btn btn-light btn-sm" onclick="closeAdminModal()">✖ બંધ કરો</button>
       </div>
 
@@ -924,7 +955,7 @@
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button class="btn btn-light btn-sm" onclick="resetAdminForm()">🔄 ફોર્મ સાફ કરો</button>
-          <button id="btnSaveAdminSchool" class="btn btn-save btn-sm" onclick="saveAdminSchool()">💾 શાળા સેવ કરો</button>
+          <button id="btnSaveAdminSchool" class="btn btn-save btn-sm" onclick="saveAdminSchool()">💾 શાળા સેવ કરો (Firebase)</button>
         </div>
       </div>
 
@@ -989,6 +1020,12 @@
   <div id="toastBox" class="toast"></div>
 
   <script>
+    // =========================================================================
+    // FIREBASE CONFIGURATION (તમારો Firebase Realtime Database URL અહીં મૂકી શકો છો
+    // અથવા એપમાં લૉગિન / સેટઅપ સ્ક્રીન પર પેસ્ટ કરીને સેવ કરી શકો છો)
+    // =========================================================================
+    const DEFAULT_FIREBASE_DB_URL = "";
+
     const DAYS = ['સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'];
     const LIGHT_KEYWORDS = [
       "ચિત્ર", "શારીરિક", "શિક્ષણ", "કાર્યાનુભવ", "બાલસભા", "સંગીત",
@@ -1065,6 +1102,20 @@
       const d = document.createElement('div');
       d.textContent = (str == null ? '' : String(str));
       return d.innerHTML.split(String.fromCharCode(34)).join(String.fromCharCode(38) + 'quot;');
+    }
+
+    // Helper: Get active School Logo / Photo uploaded in Setup (checks active shift first, then morning, then afternoon)
+    function getSchoolLogoBase64(preferredShiftKey) {
+      if (preferredShiftKey && appData.shifts[preferredShiftKey] && appData.shifts[preferredShiftKey].photoBase64) {
+        return appData.shifts[preferredShiftKey].photoBase64;
+      }
+      if (appData.shifts.morning && appData.shifts.morning.photoBase64) {
+        return appData.shifts.morning.photoBase64;
+      }
+      if (appData.shifts.afternoon && appData.shifts.afternoon.photoBase64) {
+        return appData.shifts.afternoon.photoBase64;
+      }
+      return "";
     }
 
     function makeDefaultShift(key) {
@@ -1185,8 +1236,8 @@
       currentVersionId = "";
 
       if (res.payload && (res.payload.appData || res.payload.shifts)) {
-        const msg = res.payload.savedSource === "sheet"
-          ? "✅ Google Sheet માંથી ડેટા લોડ થઈ ગયો!"
+        const msg = res.payload.savedSource === "firebase"
+          ? "🔥 Firebase Cloud માંથી '" + currentSession.schoolName + "' નો તાજો ડેટા લોડ થઈ ગયો!"
           : "✅ '" + currentSession.schoolName + "' નો સેવ કરેલો ડેટા લોડ થઈ ગયો!";
         applyLoadedPayload(res.payload, msg);
       } else {
@@ -1520,6 +1571,7 @@
       document.getElementById('boxTextContainer').style.display = (mode === 'text') ? 'block' : 'none';
       document.getElementById('boxPhotoContainer').style.display = (mode === 'photo') ? 'block' : 'none';
       if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+      if (typeof renderLogbookView === 'function') renderLogbookView();
     }
 
     function onSuvicharChange() {
@@ -1547,7 +1599,8 @@
           appData.shifts[activeShiftKey].boxMode = "photo";
           selectActiveShift(activeShiftKey);
           if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
-          showToast("📷 ફોટો અપલોડ થઈ ગયો!");
+          if (typeof renderLogbookView === 'function') renderLogbookView();
+          showToast("📷 શાળાનો લોગો / ફોટો અપલોડ થઈ ગયો! (સમયપત્રક અને લોગબુક બંનેમાં દેખાશે)");
         };
         img.src = e.target.result;
       };
@@ -1559,6 +1612,7 @@
       appData.shifts[activeShiftKey].photoBase64 = "";
       selectActiveShift(activeShiftKey);
       if (generatedState && typeof renderAllGeneratedViews === 'function') renderAllGeneratedViews();
+      if (typeof renderLogbookView === 'function') renderLogbookView();
     }
 
     function renderTimingsTable(which) {
@@ -1881,10 +1935,9 @@
       rec.date = logbookDateSel;
       rec.day = logbookDaySel;
       savedLogbooks[getLogbookKey()] = rec;
-      syncAllToCloud("📓 " + formatDdMmYyyy(logbookDateSel) + " ની આચાર્ય લોગબુક સેવ થઈ ગઈ!");
+      syncAllToCloud("📓 " + formatDdMmYyyy(logbookDateSel) + " ની આચાર્ય લોગબુક Firebase Cloud માં સેવ થઈ ગઈ!");
     }
 
-    // Direct Native OS Print Dialog Trigger (NO popup window, NO browser intermediate preview bar)
     function triggerDirectNativePrint(htmlString, orientation) {
       const pageStyleEl = document.getElementById('dynamicPagePrintStyle');
       if (pageStyleEl) {
@@ -3216,11 +3269,111 @@
   </script>
 
   <script>
-    (function setupPremiumFieldTemplateLogbook() {
+    (function setupFirebaseAndLogbookSystem() {
       const FIELD_TPL_STORAGE_KEY = 'GH_TT_LOGBOOK_FIELD_TEMPLATES_V2';
-      const SCRIPT_URL_KEY = 'GH_TT_APPS_SCRIPT_URL_V1';
+      const FB_URL_STORAGE_KEY = 'TT_FIREBASE_DB_URL_V1';
       const GH_REGISTRY_KEY = 'GH_TT_SCHOOLS_REGISTRY_V1';
       const GH_DATA_PREFIX = 'GH_TT_SCHOOL_DATA_V1_';
+
+      let fbDbInstance = null;
+      let fbActiveUrl = "";
+
+      function normalizeFirebaseUrl(raw) {
+        let u = (raw || '').trim();
+        if (!u) return '';
+        if (u.endsWith('/')) u = u.slice(0, -1);
+        return u;
+      }
+
+      function getConfiguredFirebaseUrl() {
+        try {
+          const fromSetup = (document.getElementById('firebaseDbUrlInput')?.value || '').trim();
+          if (fromSetup) return normalizeFirebaseUrl(fromSetup);
+          const fromLogin = (document.getElementById('loginFirebaseUrlInput')?.value || '').trim();
+          if (fromLogin) return normalizeFirebaseUrl(fromLogin);
+          const stored = (localStorage.getItem(FB_URL_STORAGE_KEY) || '').trim();
+          if (stored) return normalizeFirebaseUrl(stored);
+        } catch (e) {}
+        return normalizeFirebaseUrl(DEFAULT_FIREBASE_DB_URL);
+      }
+
+      function ensureFirebaseDatabase() {
+        const dbUrl = getConfiguredFirebaseUrl();
+        if (!dbUrl || typeof firebase === 'undefined') return null;
+        if (fbDbInstance && fbActiveUrl === dbUrl) return fbDbInstance;
+        try {
+          const appName = 'TT_FB_APP_' + btoa(dbUrl).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+          let appInst = firebase.apps.find(a => a.name === appName);
+          if (!appInst) {
+            appInst = firebase.initializeApp({ databaseURL: dbUrl }, appName);
+          }
+          fbDbInstance = appInst.database();
+          fbActiveUrl = dbUrl;
+          return fbDbInstance;
+        } catch (e) {
+          console.error("Firebase init error:", e);
+          return null;
+        }
+      }
+
+      function syncFirebaseUrlInputs() {
+        const url = getConfiguredFirebaseUrl();
+        const inp1 = document.getElementById('loginFirebaseUrlInput');
+        const inp2 = document.getElementById('firebaseDbUrlInput');
+        if (inp1 && url && !inp1.value) inp1.value = url;
+        if (inp2 && url && !inp2.value) inp2.value = url;
+
+        const b1 = document.getElementById('fbLoginStatusBadge');
+        const b2 = document.getElementById('firebaseSyncBadge');
+        if (url) {
+          if (b1) { b1.className = 'badge ok'; b1.textContent = '🔥 Firebase Connected'; }
+          if (b2) { b2.className = 'badge ok'; b2.textContent = '🔥 Firebase Multi-Device Active'; }
+        } else {
+          if (b1) { b1.className = 'badge warn'; b1.textContent = '⚠️ Local Mode (Set Firebase URL)'; }
+          if (b2) { b2.className = 'badge warn'; b2.textContent = '⚠️ Local Browser Only'; }
+        }
+      }
+
+      window.saveFirebaseUrlFromLogin = function(val) {
+        const clean = normalizeFirebaseUrl(val);
+        try { localStorage.setItem(FB_URL_STORAGE_KEY, clean); } catch (e) {}
+        syncFirebaseUrlInputs();
+      };
+
+      window.onFirebaseUrlChange = function(val) {
+        const clean = normalizeFirebaseUrl(val);
+        try { localStorage.setItem(FB_URL_STORAGE_KEY, clean); } catch (e) {}
+        syncFirebaseUrlInputs();
+      };
+
+      window.saveFirebaseUrlFromSetup = function() {
+        const val = (document.getElementById('firebaseDbUrlInput')?.value || '').trim();
+        const clean = normalizeFirebaseUrl(val);
+        try { localStorage.setItem(FB_URL_STORAGE_KEY, clean); } catch (e) {}
+        syncFirebaseUrlInputs();
+        if (clean && currentSession) {
+          syncAllToCloud("🔥 Firebase લિંક સેવ થઈ ગઈ અને બધો ડેટા Cloud પર અપલોડ થઈ ગયો!");
+        } else {
+          showToast(clean ? "✅ Firebase Database URL સેવ થઈ ગઈ!" : "ℹ️ Firebase URL ખાલી કરવામાં આવી.");
+        }
+      };
+
+      window.testFirebaseConnection = async function() {
+        const db = ensureFirebaseDatabase();
+        if (!db) {
+          alert("⚠️ પહેલા તમારો Firebase Realtime Database URL (https://...firebaseio.com) લખો.");
+          return;
+        }
+        showToast("🔌 Firebase Realtime Database ચકાસી રહ્યા છીએ...");
+        try {
+          await db.ref('_connectionTest').set({ ok: true, ts: Date.now() });
+          showToast("✅ Firebase સફળતાપૂર્વક જોડાયેલ છે! હવે મોબાઈલ અને કોમ્પ્યુટર બંનેમાં એકસરખો ડેટા રહેશે.", 4500);
+        } catch (err) {
+          alert("❌ Firebase કનેક્શન એરર (Database Rules ચકાસો): " + err.message);
+        }
+      };
+
+      setTimeout(syncFirebaseUrlInputs, 50);
 
       // Default permanent template pools for fields 10, 11, 12, and 13
       const DEFAULT_FIELD_TEMPLATES = {
@@ -3576,6 +3729,7 @@
         const allSubjects = getAllSubjectsList();
         const allTeachers = getAllTeachersList();
         const allTemplates = getAllFieldTemplates();
+        const schoolLogoSrc = getSchoolLogoBase64(topSk);
 
         const classPickerOpts = availableClasses.map(x => {
           const v = x.sk + '||' + x.cls;
@@ -3717,9 +3871,12 @@
 
         out.innerHTML =
           '<div class="card" style="border:2px solid ' + tc.BORDER_CLR + ';">' +
-            '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:12px 14px; border-radius:8px; text-align:center; margin-bottom:14px;">' +
-              '<div style="font-size:18.5px; font-weight:700;">📓 શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-              '<div style="font-size:12.5px; opacity:0.95; margin-top:2px;">શાળા: ' + escHtml(appData.schoolName || '') + (appData.schoolLocation ? ' • ' + escHtml(appData.schoolLocation) : '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • A4 પેજમાં ' + logbookPerPageCount + ' નોંધ</div>' +
+            '<div class="lb-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; border-radius:8px; margin-bottom:14px; padding:10px 14px;">' +
+              '<div class="lb-header-text">' +
+                '<div style="font-size:18.5px; font-weight:700;">📓 શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+                '<div style="font-size:12.5px; opacity:0.95; margin-top:2px;">શાળા: ' + escHtml(appData.schoolName || '') + (appData.schoolLocation ? ' • ' + escHtml(appData.schoolLocation) : '') + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ')</div>' +
+              '</div>' +
+              (schoolLogoSrc ? '<img class="lb-header-logo" src="' + schoolLogoSrc + '" alt="શાળા લોગો">' : '') +
             '</div>' +
 
             entryCardsHtml +
@@ -3731,7 +3888,7 @@
           '</div>';
       };
 
-      // Build executive-grade, B&W-friendly, soothing light-theme A4 Portrait Logbook pages
+      // Build executive-grade A4 Portrait Logbook pages with School Logo/Photo in Top-Right Corner
       window.buildLogbookPrintableHtml = function() {
         const parts = (logbookClassSel || "morning||").split('||');
         const topSk = parts[0] || 'morning';
@@ -3739,6 +3896,7 @@
         const tc = THEMES[topSh?.themeKey] || THEMES.Theme1;
         const record = getCurrentLogbookRecord();
         const perPage = parseInt(record.perPage || logbookPerPageCount || 2, 10);
+        const schoolLogoSrc = getSchoolLogoBase64(topSk);
 
         const entries = record.entries && record.entries.length > 0 ? record.entries : [];
         const pages = [];
@@ -3840,51 +3998,27 @@
 
           return '<div class="lb-a4-page" style="border-color:#0F172A;">' +
             '<div>' +
-              '<div style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; padding:7px 10px; font-weight:700; font-size:16px; text-align:center; border:1.5px solid #0F172A; border-radius:4px 4px 0 0;">' +
-                escHtml(appData.schoolName || 'શાળાનું નામ') + (appData.schoolLocation ? ' — ' + escHtml(appData.schoolLocation) : '') +
+              '<div class="lb-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + ';">' +
+                '<div class="lb-header-text">' +
+                  '<div style="font-size:16px; font-weight:700; line-height:1.25;">' + escHtml(appData.schoolName || 'શાળાનું નામ') + '</div>' +
+                  (appData.schoolLocation ? '<div style="font-size:11.5px; opacity:0.94;">' + escHtml(appData.schoolLocation) + '</div>' : '') +
+                  '<div style="font-size:13px; font-weight:700; margin-top:2px;">શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
+                '</div>' +
+                (schoolLogoSrc ? '<img class="lb-header-logo" src="' + schoolLogoSrc + '" alt="શાળા લોગો">' : '') +
               '</div>' +
-              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 10px; font-size:12px; font-weight:700; display:flex; justify-content:space-between; border:1.5px solid #0F172A; border-top:none;">' +
-                '<span>📓 શિક્ષક નિરીક્ષણ - લોગબુક (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)' + (currentSession ? ' • ડાયસ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : '') + '</span>' +
+              '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:4px 10px; font-size:11.5px; font-weight:700; display:flex; justify-content:space-between; border:1.5px solid #0F172A; border-top:none;">' +
+                '<span>' + (currentSession ? 'ડાયસ કોડ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : 'વર્ગ નિરીક્ષણ નોંધ') + '</span>' +
                 '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
               '</div>' +
             '</div>' +
             '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
-            '<div class="tt-sig-row" style="color:#0F172A; padding-top:24px;">' +
+            '<div class="tt-sig-row" style="color:#0F172A; padding-top:22px;">' +
               '<span>શિક્ષકની સહી</span>' +
               '<span>આચાર્યની સહી / સિક્કો</span>' +
             '</div>' +
           '</div>';
         }).join('');
       };
-
-      function getBackendUrl() {
-        try {
-          const fromInput = (document.getElementById('appsScriptBackendUrl')?.value || '').trim();
-          if (fromInput) return fromInput;
-          return (localStorage.getItem(SCRIPT_URL_KEY) || '').trim();
-        } catch (e) {
-          return '';
-        }
-      }
-
-      window.onAppsScriptUrlChange = function(val) {
-        try { localStorage.setItem(SCRIPT_URL_KEY, (val || '').trim()); } catch (e) {}
-      };
-
-      window.saveAppsScriptUrlFromInput = function() {
-        const val = (document.getElementById('appsScriptBackendUrl')?.value || '').trim();
-        try { localStorage.setItem(SCRIPT_URL_KEY, val); } catch (e) {}
-        showToast(val ? "✅ Apps Script બેકએન્ડ URL સેવ થઈ ગઈ!" : "ℹ️ બેકએન્ડ URL ખાલી કરવામાં આવી.");
-      };
-
-      function syncBackendUrlField() {
-        const el = document.getElementById('appsScriptBackendUrl');
-        if (!el) return;
-        try {
-          const saved = localStorage.getItem(SCRIPT_URL_KEY) || '';
-          if (saved && !el.value) el.value = saved;
-        } catch (e) {}
-      }
 
       window.exportJsonBackup = function() {
         const bundle = {
@@ -3936,14 +4070,7 @@
             };
             applyLoadedPayload(payload, "✅ JSON બેકઅપમાંથી ડેટા રિસ્ટોર થઈ ગયો!");
             if (currentSession && currentSession.dise) {
-              try {
-                localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify({
-                  appData: appData,
-                  generatedState: generatedState,
-                  savedVersions: savedVersions,
-                  savedLogbooks: savedLogbooks
-                }));
-              } catch (err) {}
+              syncAllToCloud("✅ JSON બેકઅપ રિસ્ટોર થઈને Firebase Cloud માં સેવ થઈ ગયો!");
             }
           } catch (err) {
             alert("❌ JSON વાંચવામાં ભૂલ: " + err.message);
@@ -3952,66 +4079,6 @@
         reader.readAsText(file, 'UTF-8');
         ev.target.value = '';
       };
-
-      function callExternalScriptJsonp(action, params, onDone, onErr) {
-        const baseUrl = getBackendUrl();
-        if (!baseUrl) {
-          if (onErr) onErr(new Error("Apps Script Web App URL સેટ કરેલ નથી."));
-          return;
-        }
-        const cbName = 'ttJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
-        const q = new URLSearchParams(Object.assign({ action: action, callback: cbName }, params || {}));
-        const scriptEl = document.createElement('script');
-
-        const timer = setTimeout(() => {
-          cleanup();
-          if (onErr) onErr(new Error("Apps Script બેકએન્ડનો જવાબ મળવામાં સમય લાગ્યો."));
-        }, 12000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-          if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
-        }
-
-        window[cbName] = function(resp) {
-          cleanup();
-          if (onDone) onDone(resp);
-        };
-
-        scriptEl.onerror = function() {
-          cleanup();
-          if (onErr) onErr(new Error("Apps Script URL લોડ થઈ શક્યું નથી."));
-        };
-
-        scriptEl.src = baseUrl + sep + q.toString();
-        document.body.appendChild(scriptEl);
-      }
-
-      window.testAppsScriptBackend = function() {
-        const url = getBackendUrl();
-        if (!url) {
-          alert("⚠️ પહેલા Apps Script Web App URL (https://script.google.com/macros/s/.../exec) લખો.");
-          return;
-        }
-        showToast("🔌 Apps Script બેકએન્ડ કનેક્શન ચકાસી રહ્યા છીએ...");
-        callExternalScriptJsonp(
-          'ping',
-          {},
-          res => {
-            if (res && res.ok) showToast("✅ Apps Script બેકએન્ડ સફળતાપૂર્વક જોડાયેલ છે!", 4000);
-            else alert("⚠️ જવાબ મળ્યો, પણ Code.gs માં JSONP હેન્ડલર અપડેટ કરવું પડશે.");
-          },
-          err => alert("❌ કનેક્શન એરર: " + err.message)
-        );
-      };
-
-      const hasNativeBridge = (typeof google !== 'undefined' && google.script && google.script.run);
-      if (hasNativeBridge) {
-        setTimeout(syncBackendUrlField, 100);
-        return;
-      }
 
       const defaultGhRegistry = [
         {
@@ -4025,7 +4092,7 @@
         }
       ];
 
-      function readGhRegistry() {
+      function readLocalRegistry() {
         try {
           const raw = localStorage.getItem(GH_REGISTRY_KEY);
           if (raw) {
@@ -4037,12 +4104,39 @@
         return defaultGhRegistry.slice();
       }
 
-      function writeGhRegistry(arr) {
-        localStorage.setItem(GH_REGISTRY_KEY, JSON.stringify(arr));
+      function writeLocalRegistry(arr) {
+        try { localStorage.setItem(GH_REGISTRY_KEY, JSON.stringify(arr)); } catch (e) {}
       }
 
-      window.submitSchoolLogin = function(isAuto) {
-        syncBackendUrlField();
+      async function fetchRegistryFromFirebaseOrLocal() {
+        const db = ensureFirebaseDatabase();
+        if (db) {
+          try {
+            const snap = await db.ref('schools').once('value');
+            const val = snap.val();
+            if (val && typeof val === 'object') {
+              const list = Object.values(val);
+              if (list.length > 0) {
+                writeLocalRegistry(list);
+                return list;
+              }
+            } else {
+              // Seed default school to Firebase on very first run
+              const defList = readLocalRegistry();
+              const seedMap = {};
+              defList.forEach(s => { seedMap[s.dise] = s; });
+              await db.ref('schools').set(seedMap);
+              return defList;
+            }
+          } catch (e) {
+            console.warn("Firebase registry fallback to local:", e);
+          }
+        }
+        return readLocalRegistry();
+      }
+
+      window.submitSchoolLogin = async function(isAuto) {
+        syncFirebaseUrlInputs();
         const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
         const pin = (document.getElementById('loginPin').value || '').trim();
         const errBox = document.getElementById('loginErrorBox');
@@ -4053,8 +4147,11 @@
           return;
         }
 
-        const finishLocalLogin = function() {
-          const reg = readGhRegistry();
+        const btn = document.getElementById('btnLoginSubmit');
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ ચકાસણી ચાલુ છે..."; }
+
+        try {
+          const reg = await fetchRegistryFromFirebaseOrLocal();
           let matched = reg.find(s => (s.email || '').toLowerCase() === email && String(s.pin) === pin);
           const isAdm = (email === 'thedppatel@gmail.com' || email === 'ahm06zanu@gmail.com');
 
@@ -4079,10 +4176,31 @@
           }
 
           let storedPayload = null;
-          try {
-            const rawData = localStorage.getItem(GH_DATA_PREFIX + matched.dise);
-            if (rawData) storedPayload = JSON.parse(rawData);
-          } catch (e) {}
+          const db = ensureFirebaseDatabase();
+          if (db) {
+            try {
+              const snap = await db.ref('schoolData/' + matched.dise).once('value');
+              const fbVal = snap.val();
+              if (fbVal && (fbVal.appData || fbVal.shifts)) {
+                storedPayload = Object.assign({ savedSource: 'firebase' }, fbVal);
+                if (fbVal.fieldTemplates && typeof fbVal.fieldTemplates === 'object') {
+                  Object.keys(fbVal.fieldTemplates).forEach(fk => {
+                    (fbVal.fieldTemplates[fk] || []).forEach(txt => savePermanentFieldTemplate(fk, txt));
+                  });
+                }
+                try { localStorage.setItem(GH_DATA_PREFIX + matched.dise, JSON.stringify(fbVal)); } catch (e) {}
+              }
+            } catch (e) {
+              console.warn("Firebase loadData fallback:", e);
+            }
+          }
+
+          if (!storedPayload) {
+            try {
+              const rawData = localStorage.getItem(GH_DATA_PREFIX + matched.dise);
+              if (rawData) storedPayload = JSON.parse(rawData);
+            } catch (e) {}
+          }
 
           onLoginSuccess({
             success: true,
@@ -4091,32 +4209,13 @@
             school: matched,
             payload: storedPayload
           }, email);
-          setTimeout(syncBackendUrlField, 100);
-        };
-
-        if (getBackendUrl()) {
-          callExternalScriptJsonp(
-            'authenticate',
-            { email: email, pin: pin },
-            res => {
-              if (res && res.success && res.school) {
-                if (document.getElementById('rememberLoginChk').checked) {
-                  try { localStorage.setItem('TT_MULTISCHOOL_AUTH', JSON.stringify({ email: email, pin: pin })); } catch (e) {}
-                }
-                onLoginSuccess(res, email);
-                setTimeout(syncBackendUrlField, 100);
-              } else {
-                finishLocalLogin();
-              }
-            },
-            () => finishLocalLogin()
-          );
-        } else {
-          finishLocalLogin();
+          setTimeout(syncFirebaseUrlInputs, 100);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = "🔓 લૉગિન કરો"; }
         }
       };
 
-      window.syncAllToCloud = function(customMsg) {
+      window.syncAllToCloud = async function(customMsg) {
         if (!currentSession || !currentSession.dise) {
           showToast("⚠️ પહેલા શાળાનું લૉગિન કરો.");
           return;
@@ -4125,68 +4224,71 @@
           appData: appData,
           generatedState: generatedState,
           savedVersions: savedVersions,
-          savedLogbooks: savedLogbooks
+          savedLogbooks: savedLogbooks,
+          fieldTemplates: getAllFieldTemplates(),
+          updatedAt: new Date().toISOString()
         };
-        const jsonStr = JSON.stringify(payloadObj);
         try {
-          localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, jsonStr);
+          localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify(payloadObj));
         } catch (err) {
-          alert("❌ સ્ટોરેજ એરર: " + err.message);
+          alert("❌ લોકલ સ્ટોરેજ એરર: " + err.message);
           return;
         }
 
-        if (getBackendUrl()) {
-          callExternalScriptJsonp(
-            'saveData',
-            { dise: currentSession.dise, data: jsonStr },
-            res => showToast((customMsg || "✅ સેવ થઈ ગયું!") + (res && res.success ? " (Drive + Browser)" : " (Browser)"), 3500),
-            () => showToast((customMsg || "✅ સેવ થઈ ગયું!") + " (Browser Storage)", 3500)
-          );
+        const db = ensureFirebaseDatabase();
+        if (db) {
+          try {
+            await db.ref('schoolData/' + currentSession.dise).set(payloadObj);
+            showToast(customMsg || "🔥 બધો ડેટા Firebase Cloud માં સેવ થઈ ગયો! (બધા ડિવાઇસમાં અપડેટ થશે)", 3800);
+          } catch (err) {
+            showToast("⚠️ Local માં સેવ થયું, પણ Firebase એરર: " + err.message, 4500);
+          }
         } else {
-          showToast((customMsg || "✅ સેવ થઈ ગયું!") + " (Browser Storage)", 3500);
+          showToast("✅ Browser માં સેવ થયું! (બધા ડિવાઇસમાં સિંક કરવા Firebase URL ઉમેરો)", 4200);
         }
       };
 
-      window.loadFromCloudManual = function() {
+      window.loadFromCloudManual = async function() {
         if (!currentSession || !currentSession.dise) return;
-        const loadLocal = function() {
+        const db = ensureFirebaseDatabase();
+        if (db) {
           try {
-            const raw = localStorage.getItem(GH_DATA_PREFIX + currentSession.dise);
-            if (raw) {
-              applyLoadedPayload(JSON.parse(raw), "✅ સેવ કરેલો ડેટા લોડ થઈ ગયો!");
-            } else {
-              showToast("⚠️ આ શાળા માટે હજુ કોઈ સેવ કરેલો ડેટા નથી. '⬆️ JSON રિસ્ટોર' અથવા 'સેટઅપ સેવ કરો' વાપરો.", 4500);
+            showToast("🔄 Firebase Cloud માંથી તાજો ડેટા લાવી રહ્યા છીએ...");
+            const snap = await db.ref('schoolData/' + currentSession.dise).once('value');
+            const fbVal = snap.val();
+            if (fbVal && (fbVal.appData || fbVal.shifts)) {
+              if (fbVal.fieldTemplates && typeof fbVal.fieldTemplates === 'object') {
+                Object.keys(fbVal.fieldTemplates).forEach(fk => {
+                  (fbVal.fieldTemplates[fk] || []).forEach(txt => savePermanentFieldTemplate(fk, txt));
+                });
+              }
+              localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify(fbVal));
+              applyLoadedPayload(fbVal, "🔥 Firebase Cloud માંથી તાજો ડેટા લોડ થઈ ગયો!");
+              return;
             }
           } catch (e) {
-            alert("❌ લોડ એરર: " + e.message);
+            console.warn("Firebase manual reload error:", e);
           }
-        };
+        }
 
-        if (getBackendUrl()) {
-          callExternalScriptJsonp(
-            'loadData',
-            { dise: currentSession.dise },
-            res => {
-              if (res && res.success && res.payload) {
-                localStorage.setItem(GH_DATA_PREFIX + currentSession.dise, JSON.stringify(res.payload));
-                applyLoadedPayload(res.payload, "✅ Apps Script Drive માંથી ડેટા લોડ થઈ ગયો!");
-              } else {
-                loadLocal();
-              }
-            },
-            () => loadLocal()
-          );
-        } else {
-          loadLocal();
+        try {
+          const raw = localStorage.getItem(GH_DATA_PREFIX + currentSession.dise);
+          if (raw) {
+            applyLoadedPayload(JSON.parse(raw), "✅ સેવ કરેલો ડેટા લોડ થઈ ગયો!");
+          } else {
+            showToast("⚠️ આ શાળા માટે હજુ કોઈ સેવ કરેલો ડેટા નથી.", 4000);
+          }
+        } catch (e) {
+          alert("❌ લોડ એરર: " + e.message);
         }
       };
 
-      window.loadAdminSchools = function() {
-        adminSchoolsCache = readGhRegistry();
+      window.loadAdminSchools = async function() {
+        adminSchoolsCache = await fetchRegistryFromFirebaseOrLocal();
         if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
       };
 
-      window.saveAdminSchool = function() {
+      window.saveAdminSchool = async function() {
         const origDise = document.getElementById('admOriginalDise').value;
         const obj = {
           dise: document.getElementById('admDise').value.trim(),
@@ -4201,23 +4303,42 @@
           alert("⚠️ બધી ફરજિયાત વિગતો ભરો.");
           return;
         }
-        const list = readGhRegistry();
+        const list = await fetchRegistryFromFirebaseOrLocal();
         const targetDise = origDise || obj.dise;
         const idx = list.findIndex(x => x.dise === targetDise);
         if (idx !== -1) list[idx] = obj;
         else list.push(obj);
-        writeGhRegistry(list);
+        writeLocalRegistry(list);
+
+        const db = ensureFirebaseDatabase();
+        if (db) {
+          try {
+            if (origDise && origDise !== obj.dise) {
+              await db.ref('schools/' + origDise).remove();
+            }
+            await db.ref('schools/' + obj.dise).set(obj);
+          } catch (e) {
+            alert("⚠️ Firebase માં શાળા સેવ કરવામાં ભૂલ: " + e.message);
+          }
+        }
+
         adminSchoolsCache = list;
         if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
         if (typeof resetAdminForm === 'function') resetAdminForm();
         showToast("✅ શાળા '" + obj.schoolName + "' સેવ થઈ ગઈ!");
       };
 
-      window.deleteAdminSchool = function(dise) {
+      window.deleteAdminSchool = async function(dise) {
         if (dise === '24070607601') return;
         if (!confirm("શું તમે ખરેખર DISE " + dise + " વાળી શાળા દૂર કરવા માંગો છો?")) return;
-        const list = readGhRegistry().filter(x => x.dise !== dise);
-        writeGhRegistry(list);
+        const list = (await fetchRegistryFromFirebaseOrLocal()).filter(x => x.dise !== dise);
+        writeLocalRegistry(list);
+
+        const db = ensureFirebaseDatabase();
+        if (db) {
+          try { await db.ref('schools/' + dise).remove(); } catch (e) {}
+        }
+
         adminSchoolsCache = list;
         if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
         showToast("🗑️ શાળા દૂર કરવામાં આવી.");
