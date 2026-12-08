@@ -174,6 +174,31 @@
     .btn-light { background: #E2E8F0; color: #1E293B; }
     .btn-custom-write { background: #EEF2FF; color: #1E1B4B; border: 1.5px solid #6366F1; }
     .btn-danger { background: #FEE2E2; color: #B91C1C; padding: 4px 8px; font-size: 12px; }
+    .act-btn-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .act-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      padding: 0;
+    }
+    .act-icon-btn:active { transform: scale(0.94); }
+    .act-copy { background: #EEF2FF; border-color: #C7D2FE; color: #4338CA !important; }
+    .act-wa { background: #DCFCE7; border-color: #86EFAC; color: #15803D !important; }
+    .act-pause { background: #FEF3C7; border-color: #FDE68A; color: #B45309 !important; }
+    .act-resume { background: #D1FAE5; border-color: #6EE7B7; color: #047857 !important; }
+    .act-edit { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8 !important; }
+    .act-del { background: #FEE2E2; border-color: #FECACA; color: #DC2626 !important; }
 
     .nav-tabs {
       background: #FFFFFF;
@@ -966,7 +991,7 @@
 
       <div style="font-weight:700; color:#1E1B4B; margin-bottom:8px;">📋 રજિસ્ટર્ડ શાળાઓની યાદી:</div>
       <div class="table-scroll">
-        <table class="setup-table" style="min-width:740px;">
+        <table class="setup-table" style="min-width:780px;">
           <thead>
             <tr>
               <th>DISE કોડ</th>
@@ -975,7 +1000,7 @@
               <th>PIN</th>
               <th>Expiry</th>
               <th>Status</th>
-              <th>ક્રિયા / WhatsApp લિંક</th>
+              <th style="background:#0F5257; color:#FFFFFF; min-width:225px;">એક્શન્સ (Action)</th>
             </tr>
           </thead>
           <tbody id="adminSchoolsBody"></tbody>
@@ -1191,11 +1216,17 @@
       if (typeof renderLogbookView === 'function') renderLogbookView();
 
       try {
-        const savedAuth = localStorage.getItem('TT_MULTISCHOOL_AUTH');
-        if (savedAuth) {
-          const parsed = JSON.parse(savedAuth);
-          if (parsed && parsed.email) {
-            document.getElementById('loginEmail').value = parsed.email;
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramDise = (urlParams.get('dise') || '').trim();
+        if (paramDise && typeof prefillSchoolByDiseParam === 'function') {
+          prefillSchoolByDiseParam(paramDise);
+        } else {
+          const savedAuth = localStorage.getItem('TT_MULTISCHOOL_AUTH');
+          if (savedAuth) {
+            const parsed = JSON.parse(savedAuth);
+            if (parsed && parsed.email) {
+              document.getElementById('loginEmail').value = parsed.email;
+            }
           }
         }
         document.getElementById('loginPin').value = "";
@@ -1286,17 +1317,46 @@
       document.getElementById('admStatus').value = "Active";
     }
 
+    function buildSchoolInviteText(s) {
+      const baseUrl = (currentSession && currentSession.appUrl ? currentSession.appUrl : window.location.href).split('?')[0].split('#')[0];
+      const directLink = baseUrl + '?dise=' + encodeURIComponent(s.dise);
+      return (
+        "🏫 *એડવાન્સ શાળા સમયપત્રક & આચાર્ય લોગબુક એપ*\n" +
+        "શાળા: *" + s.schoolName + "* (DISE: " + s.dise + ")\n" +
+        "🔗 લિંક: " + directLink + "\n" +
+        "📧 Gmail ID: " + s.email + "\n" +
+        "🔑 Secret PIN: *" + s.pin + "*\n" +
+        "📅 માન્યતા: " + (s.expiryDate || "")
+      );
+    }
+
+    function shareSchoolWhatsApp(idx) {
+      const s = adminSchoolsCache[idx];
+      if (!s) return;
+      const msg = buildSchoolInviteText(s);
+      const waUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+      window.open(waUrl, "_blank");
+    }
+
     function renderAdminSchoolsTable() {
       const tbody = document.getElementById('adminSchoolsBody');
       if (!adminSchoolsCache || adminSchoolsCache.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7">કોઈ શાળા રજિસ્ટર્ડ નથી.</td></tr>';
         return;
       }
+      const svgCopy = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+      const svgWa = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>';
+      const svgPause = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect></svg>';
+      const svgPlay = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+      const svgEdit = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+      const svgDel = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+
       tbody.innerHTML = adminSchoolsCache.map((s, idx) => {
         const isActive = (s.status || "Active") === "Active";
         const badge = isActive
           ? '<span class="badge ok">✅ Active</span>'
           : '<span class="badge err">⛔ Suspended</span>';
+        const isPrimaryAdmin = (s.dise === '24070607601');
         return '<tr>' +
           '<td class="num" style="font-weight:700;">' + escHtml(s.dise) + '</td>' +
           '<td style="font-weight:700; text-align:left;">' + escHtml(s.schoolName) + '</td>' +
@@ -1305,9 +1365,17 @@
           '<td class="num">' + escHtml(s.expiryDate || '') + '</td>' +
           '<td>' + badge + '</td>' +
           '<td style="white-space:nowrap;">' +
-            '<button class="btn btn-light btn-sm" title="એડિટ કરો" onclick="editAdminSchool(' + idx + ')">✏️</button> ' +
-            '<button class="btn btn-excel btn-sm" title="WhatsApp મેસેજ કોપી કરો" onclick="copySchoolInvite(' + idx + ')">📋 લિંક</button> ' +
-            (s.dise !== '24070607601' ? '<button class="btn btn-danger" title="ડિલીટ" onclick="deleteAdminSchool(\'' + escHtml(s.dise) + '\')">🗑️</button>' : '') +
+            '<div class="act-btn-group">' +
+              '<button type="button" class="act-icon-btn act-copy" title="લિંક અને લૉગિન વિગત કોપી કરો" onclick="copySchoolInvite(' + idx + ')">' + svgCopy + '</button>' +
+              '<button type="button" class="act-icon-btn act-wa" title="સીધું WhatsApp પર મોકલો" onclick="shareSchoolWhatsApp(' + idx + ')">' + svgWa + '</button>' +
+              (!isPrimaryAdmin
+                ? '<button type="button" class="act-icon-btn ' + (isActive ? 'act-pause' : 'act-resume') + '" title="' + (isActive ? 'શાળા સસ્પેન્ડ (Pause) કરો' : 'શાળા ફરી ચાલુ (Active) કરો') + '" onclick="toggleAdminSchoolStatus(' + idx + ')">' + (isActive ? svgPause : svgPlay) + '</button>'
+                : '') +
+              '<button type="button" class="act-icon-btn act-edit" title="વિગત સુધારો (Edit)" onclick="editAdminSchool(' + idx + ')">' + svgEdit + '</button>' +
+              (!isPrimaryAdmin
+                ? '<button type="button" class="act-icon-btn act-del" title="શાળા ડિલીટ કરો" onclick="deleteAdminSchool(\'' + escHtml(s.dise) + '\')">' + svgDel + '</button>'
+                : '') +
+            '</div>' +
           '</td>' +
         '</tr>';
       }).join('');
@@ -1329,16 +1397,9 @@
     function copySchoolInvite(idx) {
       const s = adminSchoolsCache[idx];
       if (!s) return;
-      const url = currentSession.appUrl || window.location.href;
-      const msg =
-        "🏫 *એડવાન્સ શાળા સમયપત્રક વેબ એપ*\n" +
-        "શાળા: *" + s.schoolName + "* (DISE: " + s.dise + ")\n" +
-        "🔗 લિંક: " + url + "\n" +
-        "📧 Gmail ID: " + s.email + "\n" +
-        "🔑 Secret PIN: *" + s.pin + "*\n" +
-        "📅 માન્યતા: " + (s.expiryDate || "");
+      const msg = buildSchoolInviteText(s);
       navigator.clipboard.writeText(msg).then(() => {
-        showToast("📋 '" + s.schoolName + "' નો લૉગિન મેસેજ કોપી થઈ ગયો! WhatsApp માં પેસ્ટ કરો.", 4500);
+        showToast("📋 '" + s.schoolName + "' ની લિંક અને લૉગિન વિગત કોપી થઈ ગઈ!", 4500);
       }).catch(() => {
         prompt("આ મેસેજ કોપી કરો:", msg);
       });
@@ -4152,6 +4213,19 @@
         return readLocalRegistry();
       }
 
+      window.prefillSchoolByDiseParam = async function(diseCode) {
+        try {
+          const reg = await fetchRegistryFromFirebaseOrLocal();
+          const found = reg.find(s => String(s.dise) === String(diseCode));
+          if (found && found.email) {
+            const emailInp = document.getElementById('loginEmail');
+            if (emailInp) emailInp.value = found.email;
+            const subTitle = document.querySelector('.login-header p');
+            if (subTitle) subTitle.textContent = "🏫 " + found.schoolName + " (DISE: " + found.dise + ") • Secret PIN નાખી લૉગિન કરો";
+          }
+        } catch (e) {}
+      };
+
       window.submitSchoolLogin = async function(isAuto) {
         syncFirebaseUrlInputs();
         const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
@@ -4355,6 +4429,33 @@
         if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
         if (typeof resetAdminForm === 'function') resetAdminForm();
         showToast("✅ શાળા '" + obj.schoolName + "' સેવ થઈ ગઈ!");
+      };
+
+      window.toggleAdminSchoolStatus = async function(idx) {
+        const s = adminSchoolsCache[idx];
+        if (!s || s.dise === '24070607601') return;
+        const nextStatus = ((s.status || 'Active') === 'Active') ? 'Suspended' : 'Active';
+        const confirmMsg = nextStatus === 'Suspended'
+          ? "શું તમે '" + s.schoolName + "' નું એકાઉન્ટ અસ્થાયી રૂપે બંધ (Pause / Suspended) કરવા માંગો છો?"
+          : "શું તમે '" + s.schoolName + "' નું એકાઉન્ટ ફરીથી ચાલુ (Active) કરવા માંગો છો?";
+        if (!confirm(confirmMsg)) return;
+
+        const list = await fetchRegistryFromFirebaseOrLocal();
+        const target = list.find(x => x.dise === s.dise);
+        if (target) target.status = nextStatus;
+        writeLocalRegistry(list);
+
+        const db = ensureFirebaseDatabase();
+        if (db) {
+          try {
+            await db.ref('schools/' + s.dise + '/status').set(nextStatus);
+          } catch (e) {
+            alert("⚠️ Firebase સ્ટેટસ અપડેટ ભૂલ: " + e.message);
+          }
+        }
+        adminSchoolsCache = list;
+        if (typeof renderAdminSchoolsTable === 'function') renderAdminSchoolsTable();
+        showToast(nextStatus === 'Suspended' ? "⏸️ '" + s.schoolName + "' સસ્પેન્ડ કરવામાં આવી." : "▶️ '" + s.schoolName + "' ફરી ચાલુ થઈ ગઈ!");
       };
 
       window.deleteAdminSchool = async function(dise) {
