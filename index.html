@@ -490,7 +490,9 @@
       justify-content: space-between;
       gap: 10px;
       padding: 7px 12px;
-      border: 1.5px solid #0F172A;
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+      border: 1.5px solid #000000;
       border-radius: 5px 5px 0 0;
     }
     .lb-header-text {
@@ -8338,10 +8340,10 @@ const DEFAULT_SYLLABUS_CATALOG = {
 
           draftEditorSectionHtml =
             '<div class="card" style="border:2px solid ' + tc.BORDER_CLR + '; margin-bottom:18px;">' +
-              '<div class="lb-header-box" style="background:' + tc.MAIN_BG + '; color:' + tc.MAIN_TXT + '; border-radius:8px; margin-bottom:14px; padding:10px 14px;">' +
+              '<div class="lb-header-box" style="background:#FFFFFF !important; color:#000000 !important; border:1.5px solid #000000 !important; border-radius:8px; margin-bottom:14px; padding:10px 14px;">' +
                 '<div class="lb-header-text">' +
                   '<div style="font-size:18.5px; font-weight:700;">📓 શિક્ષક નિરીક્ષણ - લોગબુક એન્ટ્રી (<span class="num">' + escHtml(appData.academicYear || '') + '</span>)</div>' +
-                  '<div style="font-size:13px; opacity:0.95; margin-top:2px;">શાળા: ' + escHtml(appData.schoolName || '') + (appData.schoolLocation ? ' • ' + escHtml(appData.schoolLocation) : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ')</div>' +
+                  '<div style="font-size:13px; color:#000000 !important; margin-top:2px;">શાળા: ' + escHtml(appData.schoolName || '') + (appData.schoolLocation ? ' • ' + escHtml(appData.schoolLocation) : '') + ' • તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(logbookDateSel)) + '</span> (' + escHtml(logbookDaySel) + ')</div>' +
                 '</div>' +
                 (schoolLogoSrc ? '<img class="lb-header-logo" src="' + schoolLogoSrc + '" alt="શાળા લોગો">' : '') +
               '</div>' +
