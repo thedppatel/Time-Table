@@ -4434,13 +4434,8 @@
       ]);
       const MASTER_ADMIN_PASS_HASH = "9f5a437f75831676698dc723813fef3116d019d00bc0f5682d0ee7431c92da26";
 
-      async function computeSha256Hex(plainText) {
+      function sha256SyncHex(plainText) {
         const clean = String(plainText || '').trim();
-        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-          const data = new TextEncoder().encode(clean);
-          const buf = await window.crypto.subtle.digest('SHA-256', data);
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
         function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
         const utf8 = unescape(encodeURIComponent(clean));
         const words = [];
@@ -4482,15 +4477,28 @@
         return [H0,H1,H2,H3,H4,H5,H6,H7].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
       }
 
-      window.handleLoginEmailInput = async function(val) {
+      async function computeSha256Hex(plainText) {
+        const clean = String(plainText || '').trim();
+        try {
+          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+            const data = new TextEncoder().encode(clean);
+            const buf = await window.crypto.subtle.digest('SHA-256', data);
+            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            if (hex && hex.length === 64) return hex;
+          }
+        } catch (e) {}
+        return sha256SyncHex(clean);
+      }
+
+      window.handleLoginEmailInput = function(val) {
         const box = document.getElementById('superAdminMasterPassBox');
         const mpInp = document.getElementById('loginMasterPass');
         if (!box) return;
-        const emailHash = await computeSha256Hex((val || '').trim().toLowerCase());
+        const emailHash = sha256SyncHex((val || '').trim().toLowerCase());
         if (ADMIN_EMAIL_HASHES.has(emailHash)) {
-          box.style.display = 'block';
+          box.style.setProperty('display', 'block', 'important');
         } else {
-          box.style.display = 'none';
+          box.style.setProperty('display', 'none', 'important');
           if (mpInp) mpInp.value = '';
         }
       };
