@@ -3659,6 +3659,11 @@
       function createDefaultObservationEntry(sk, clsName, dayName, pIdx) {
         const slot = getTimetableSlotInfo(sk, clsName, dayName, pIdx);
         const tpls = getAllFieldTemplates();
+        const sylInfo = getUnitsAndTopicsForEntry({ clsName: clsName, subject: slot.subject });
+        const initUnit = (sylInfo.unitsList && sylInfo.unitsList[0]) ? sylInfo.unitsList[0].unit : "";
+        const initTopic = (sylInfo.unitsList && sylInfo.unitsList[0] && sylInfo.unitsList[0].topics && sylInfo.unitsList[0].topics[0])
+          ? sylInfo.unitsList[0].topics[0]
+          : "";
         return {
           shiftKey: sk,
           clsName: clsName,
@@ -3669,8 +3674,8 @@
           teacher: slot.teacher,
           regCount: "",
           presentCount: "",
-          unitName: "",
-          topicPoints: "",
+          unitName: initUnit,
+          topicPoints: initTopic,
           tlmUsed: "હા",
           techUsed: "કરેલ છે",
           prepLevel: "ઉત્તમ",
@@ -4040,16 +4045,47 @@
                 '</div>' +
               '</div>' +
 
-              '<div class="obs-grid-2">' +
-                '<div>' +
-                  '<label class="field-label">4. એકમ / પાઠનું નામ</label>' +
-                  '<input type="text" value="' + escHtml(ent.unitName || '') + '" placeholder="દા.ત. ઈંટોની ઈમારત" oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
+              (function() {
+                const syl = getUnitsAndTopicsForEntry(ent);
+                const curU = ent.unitName || '';
+                const curT = ent.topicPoints || '';
+                const unitOptsHtml = ['<option value="">-- એકમ / પાઠ પસંદ કરો --</option>']
+                  .concat(syl.unitsList.map(u =>
+                    '<option value="' + escHtml(u.unit) + '"' + (u.unit === curU ? ' selected' : '') + '>' + escHtml(u.unit) + '</option>'
+                  )).join('');
+                const topicOptsHtml = ['<option value="">-- વિષયવસ્તુના મુદ્દા પસંદ કરો --</option>']
+                  .concat(syl.topicsList.map(tp =>
+                    '<option value="' + escHtml(tp) + '"' + (tp === curT ? ' selected' : '') + '>' + escHtml(tp) + '</option>'
+                  )).join('');
+                const isCustomUnitTopicOpen = !!(ent._customOpen && ent._customOpen.unitTopic);
+
+                return '<div class="obs-grid-2">' +
+                  '<div class="tpl-field-box" style="margin-bottom:0;">' +
+                    '<label class="field-label">4. એકમ / પાઠનું નામ (' + escHtml(syl.clsKey) + ' — ' + escHtml(syl.subjKey) + ')</label>' +
+                    '<div class="tpl-row">' +
+                      '<select style="flex:1; min-width:200px; font-weight:700;" onchange="onObsUnitDropdownChange(' + eIdx + ', this.value)">' +
+                        unitOptsHtml +
+                      '</select>' +
+                      '<button type="button" class="btn btn-custom-write btn-sm" onclick="toggleCustomTemplateWriter(' + eIdx + ', \'unitTopic\')">➕ જાતે લખો</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="tpl-field-box" style="margin-bottom:0;">' +
+                    '<label class="field-label">5. વિષયવસ્તુના મુદ્દા</label>' +
+                    '<div class="tpl-row">' +
+                      '<select style="flex:1; min-width:200px; font-weight:600;" onchange="onObsTopicDropdownChange(' + eIdx + ', this.value)">' +
+                        topicOptsHtml +
+                      '</select>' +
+                    '</div>' +
+                  '</div>' +
                 '</div>' +
-                '<div>' +
-                  '<label class="field-label">5. વિષયવસ્તુના મુદ્દા</label>' +
-                  '<input type="text" value="' + escHtml(ent.topicPoints || '') + '" placeholder="દા.ત. એકમના દાખલાની ગણતરી" oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
-                '</div>' +
-              '</div>' +
+                (isCustomUnitTopicOpen
+                  ? '<div class="tpl-custom-panel" style="background:#FFFBEB; padding:10px 12px; border-radius:8px; border:1.5px solid #F59E0B; margin-top:8px; margin-bottom:10px;">' +
+                      '<input type="text" style="flex:1; min-width:180px;" value="' + escHtml(curU) + '" placeholder="નવું એકમ / પાઠનું નામ લખો..." oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
+                      '<input type="text" style="flex:1.4; min-width:220px;" value="' + escHtml(curT) + '" placeholder="નવો વિષયવસ્તુનો મુદ્દો લખો..." oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
+                      '<button type="button" class="btn btn-save btn-sm" onclick="saveCustomUnitTopicToSyllabus(' + eIdx + ')">💾 અભ્યાસક્રમ લિસ્ટમાં સેવ કરો</button>' +
+                    '</div>'
+                  : '<div style="margin-bottom:10px;"></div>');
+              })() +
 
               '<div class="obs-grid-4">' +
                 '<div>' +
