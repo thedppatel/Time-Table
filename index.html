@@ -3775,19 +3775,53 @@
       };
 
       window.addObservedPeriodCard = function(comboVal, chosenPIdx) {
-        const useCombo = comboVal || logbookClassSel || 'morning||';
-        const pParts = useCombo.split('||');
-        const sk = pParts[0] || 'morning';
-        const clsName = pParts[1] || '';
+        try {
+          const clsSelEl = document.getElementById('lbClassSelect');
+          const perSelEl = document.getElementById('lbQuickAddPeriodSel');
+          const useCombo = comboVal || (clsSelEl && clsSelEl.value) || logbookClassSel || 'morning||';
+          const pParts = useCombo.split('||');
+          const sk = pParts[0] || 'morning';
+          const clsName = pParts[1] || '';
 
-        const targetIdx = (chosenPIdx !== undefined && chosenPIdx !== null && chosenPIdx !== "")
-          ? parseInt(chosenPIdx, 10)
-          : (activeLogbookDraftEntries.length % 8);
+          const sh = appData.shifts[sk];
+          const isSat = (logbookDaySel === 'શનિવાર');
+          const pList = (isSat ? (sh?.satTimings || []) : (sh?.mfTimings || [])).filter(t => t.type === 'તાસ');
+          const maxP = Math.max(1, pList.length || 8);
 
-        const newEnt = createDefaultObservationEntry(sk, clsName, logbookDaySel, targetIdx);
-        activeLogbookDraftEntries.push(newEnt);
-        renderLogbookView();
-        showToast("➕ " + clsName + " — તાસ " + newEnt.pLabel + " (" + (newEnt.subject || "વિષય") + ") ઉમેરાયો!", 3500);
+          let rawIdx = (chosenPIdx !== undefined && chosenPIdx !== null && chosenPIdx !== "")
+            ? parseInt(chosenPIdx, 10)
+            : (perSelEl && perSelEl.value !== "" ? parseInt(perSelEl.value, 10) : -1);
+          if (isNaN(rawIdx) || rawIdx < 0) rawIdx = 0;
+
+          // If user clicks "➕ તાસ ઉમેરો" repeatedly without changing the period dropdown,
+          // advance to the next period automatically so each click adds the next period!
+          let targetIdx = rawIdx % maxP;
+          if (activeLogbookDraftEntries.length > 0 && (chosenPIdx === undefined || String(chosenPIdx) === String(perSelEl?._lastClickedPIdx ?? ''))) {
+            const usedIndices = new Set(activeLogbookDraftEntries.map(e => parseInt(e.pIdx, 10)));
+            let candidate = (rawIdx + activeLogbookDraftEntries.length) % maxP;
+            for (let step = 0; step < maxP; step++) {
+              const tryIdx = (candidate + step) % maxP;
+              if (!usedIndices.has(tryIdx)) {
+                candidate = tryIdx;
+                break;
+              }
+            }
+            targetIdx = candidate;
+          }
+          if (perSelEl) {
+            perSelEl._lastClickedPIdx = String(rawIdx);
+            perSelEl.value = String(targetIdx);
+          }
+
+          if (!Array.isArray(activeLogbookDraftEntries)) activeLogbookDraftEntries = [];
+          const newEnt = createDefaultObservationEntry(sk, clsName, logbookDaySel, targetIdx);
+          activeLogbookDraftEntries.push(newEnt);
+          renderLogbookView();
+          showToast("➕ " + (clsName || "વર્ગ") + " — તાસ " + newEnt.pLabel + (newEnt.subject ? (" (" + newEnt.subject + ")") : "") + " ઉમેરાયો! (કુલ " + activeLogbookDraftEntries.length + " તાસ)", 3500);
+        } catch (err) {
+          console.error("addObservedPeriodCard error:", err);
+          showToast("⚠️ તાસ ઉમેરવામાં ભૂલ: " + err.message, 3500);
+        }
       };
 
       window.removeObservedPeriodCard = function(entryIdx) {
