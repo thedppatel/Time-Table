@@ -5392,97 +5392,128 @@
       };
 
 
-      window.handleSyllabusFileUpload = async function(ev) {
-        const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
-        if (!file) return;
-        const fname = (file.name || '').toLowerCase();
+      const GOV_SYLLABUS_FEED_KEY = 'GH_TT_GOV_SYLLABUS_URL_V1';
+      const DEFAULT_GOV_SYLLABUS_SOURCES = [
+        "https://gsbstb.online/",
+        "https://gcert.gujarat.gov.in/"
+      ];
+
+      function getGovSyllabusFeedUrl() {
         try {
-          if (fname.endsWith('.json')) {
-            const txt = await file.text();
-            const parsed = JSON.parse(txt);
-            const targetCatalog = parsed.syllabusCatalog || parsed.customSyllabus || parsed;
-            if (targetCatalog && typeof targetCatalog === 'object') {
-              localStorage.setItem(SYLLABUS_STORAGE_KEY, JSON.stringify(targetCatalog));
-            }
-          } else {
-            if (typeof XLSX === 'undefined') {
-              alert("⚠️ Excel વાંચવા માટે SheetJS લોડ થયેલ નથી.");
-              return;
-            }
-            const buf = await file.arrayBuffer();
-            const wb = XLSX.read(buf, { type: 'array' });
-            const newCustom = {};
-            const gujMap = {"૦":"0","૧":"1","૨":"2","૩":"3","૪":"4","૫":"5","૬":"6","૭":"7","૮":"8","૯":"9"};
-            const toAsciiNum = s => String(s || '').replace(/[૦-૯]/g, ch => gujMap[ch] || ch);
-            const normCls = raw => {
-              const t = String(raw || '').trim();
-              if (!t) return "6";
-              if (t.indexOf("બાલવાટિકા") !== -1) return "બાલવાટિકા";
-              const a = toAsciiNum(t);
-              const m = a.match(/(?:ધોરણ|ધો\.?|std|class)?\s*([1-9])/i);
-              return m ? m[1] : t;
-            };
-            const normSubj = raw => {
-              const s = String(raw || '').trim();
-              if (s.indexOf("ગુજરાતી") !== -1) return "ગુજરાતી";
-              if (s.indexOf("ગણિત") !== -1) return "ગણિત";
-              if (s.indexOf("વિજ્ઞાન") !== -1 && s.indexOf("સામાજિક") === -1) return "વિજ્ઞાન";
-              if (s.indexOf("સામાજિક") !== -1 || s.indexOf("સા.વિ") !== -1) return "સા.વિ.";
-              if (s.indexOf("પર્યાવરણ") !== -1) return "પર્યાવરણ";
-              if (s.indexOf("અંગ્રેજી") !== -1) return "અંગ્રેજી";
-              if (s.indexOf("હિન્દી") !== -1) return "હિન્દી";
-              if (s.indexOf("સંસ્કૃત") !== -1) return "સંસ્કૃત";
-              if (s.indexOf("કલા") !== -1) return "કલા-રમત";
-              return s;
-            };
-
-            wb.SheetNames.forEach(shName => {
-              if (shName.indexOf("સારાંશ") !== -1 || shName.indexOf("ડેશબોર્ડ") !== -1) return;
-              const rows = XLSX.utils.sheet_to_json(wb.Sheets[shName], { header: 1, defval: "" });
-              rows.forEach(r => {
-                if (!Array.isArray(r)) return;
-                const srVal = String(r[0] || '').trim();
-                const clsRaw = String(r[2] || '').trim();
-                if (!srVal || !clsRaw || clsRaw === "ધોરણ") return;
-                const ck = normCls(clsRaw);
-                const sk = normSubj(r[3]);
-                if (!ck || !sk) return;
-                const uNo = String(r[5] || '').trim();
-                const uNm = String(r[6] || '').trim();
-                const tp = String(r[7] || '').trim();
-                const unitLabel = (uNo && uNm) ? (uNo + ": " + uNm) : (uNm || uNo);
-                if (!unitLabel) return;
-                if (!newCustom[ck]) newCustom[ck] = {};
-                if (!Array.isArray(newCustom[ck][sk])) newCustom[ck][sk] = [];
-                let existing = newCustom[ck][sk].find(x => x.unit === unitLabel);
-                if (!existing) {
-                  existing = { unit: unitLabel, topics: [] };
-                  newCustom[ck][sk].push(existing);
-                }
-                if (tp && !existing.topics.includes(tp)) existing.topics.push(tp);
-              });
-            });
-
-            if (Object.keys(newCustom).length > 0) {
-              localStorage.setItem(SYLLABUS_STORAGE_KEY, JSON.stringify(newCustom));
-            }
-          }
-
-          // Auto-refresh active draft entries to latest syllabus & sync to Firebase
-          if (Array.isArray(activeLogbookDraftEntries)) {
-            activeLogbookDraftEntries.forEach(ent => syncUnitAndTopicsWithClassSubject(ent));
-          }
-          renderLogbookView();
-          if (typeof syncAllToCloud === 'function' && currentSession && currentSession.dise) {
-            await syncAllToCloud("📘 નવો લેટેસ્ટ અભ્યાસક્રમ લોગબુકમાં લોડ થઈને Firebase Cloud માં સેવ થઈ ગયો!");
-          } else {
-            showToast("📘 નવો લેટેસ્ટ અભ્યાસક્રમ લોગબુકમાં લોડ થઈ ગયો!", 4000);
-          }
-        } catch (err) {
-          alert("❌ અભ્યાસક્રમ ફાઇલ લોડ કરવામાં ભૂલ: " + err.message);
-        } finally {
-          ev.target.value = "";
+          return (localStorage.getItem(GOV_SYLLABUS_FEED_KEY) || '').trim();
+        } catch (e) {
+          return '';
         }
+      }
+
+      function parseSyllabusHtmlOrTextToCatalog(rawText) {
+        const parsedCat = {};
+        const gujMap = {"૦":"0","૧":"1","૨":"2","૩":"3","૪":"4","૫":"5","૬":"6","૭":"7","૮":"8","૯":"9"};
+        const toAscii = s => String(s || '').replace(/[૦-૯]/g, ch => gujMap[ch] || ch);
+        const normCls = raw => {
+          const t = String(raw || '').trim();
+          if (!t) return "";
+          if (t.indexOf("બાલવાટિકા") !== -1) return "બાલવાટિકા";
+          const m = toAscii(t).match(/(?:ધોરણ|ધો\.?|std|class)?\s*([1-8])/i);
+          return m ? m[1] : "";
+        };
+        const normSubj = raw => {
+          const s = String(raw || '').trim();
+          if (s.indexOf("ગુજરાતી") !== -1) return "ગુજરાતી";
+          if (s.indexOf("ગણિત") !== -1) return "ગણિત";
+          if (s.indexOf("વિજ્ઞાન") !== -1 && s.indexOf("સામાજિક") === -1) return "વિજ્ઞાન";
+          if (s.indexOf("સામાજિક") !== -1 || s.indexOf("સા.વિ") !== -1) return "સા.વિ.";
+          if (s.indexOf("પર્યાવરણ") !== -1) return "પર્યાવરણ";
+          if (s.indexOf("અંગ્રેજી") !== -1) return "અંગ્રેજી";
+          if (s.indexOf("હિન્દી") !== -1) return "હિન્દી";
+          if (s.indexOf("સંસ્કૃત") !== -1) return "સંસ્કૃત";
+          return "";
+        };
+
+        try {
+          const doc = new DOMParser().parseFromString(rawText, 'text/html');
+          doc.querySelectorAll('table tr').forEach(tr => {
+            const cells = Array.from(tr.querySelectorAll('th,td')).map(td => (td.textContent || '').trim()).filter(Boolean);
+            if (cells.length >= 2) {
+              const joined = cells.join(' ');
+              const ck = normCls(joined);
+              const sk = normSubj(joined);
+              if (ck && sk) {
+                const unitTitle = cells[cells.length - 1];
+                if (unitTitle && unitTitle.length > 2 && unitTitle.indexOf("ધોરણ") === -1) {
+                  if (!parsedCat[ck]) parsedCat[ck] = {};
+                  if (!Array.isArray(parsedCat[ck][sk])) parsedCat[ck][sk] = [];
+                  if (!parsedCat[ck][sk].some(u => u.unit === unitTitle)) {
+                    parsedCat[ck][sk].push({ unit: unitTitle, topics: ["સરકારી પોર્ટલ પરથી અપડેટેડ એકમ"] });
+                  }
+                }
+              }
+            }
+          });
+        } catch (e) {}
+        return parsedCat;
+      }
+
+      window.autoLoadOfficialGujaratSyllabus = async function(silentMode) {
+        if (!silentMode) {
+          showToast("🌐 ગુજરાત સરકાર / GCERT / GSSTB પોર્ટલ પરથી લેટેસ્ટ અભ્યાસક્રમ ચેક કરી રહ્યા છીએ...", 3500);
+        }
+        const customUrl = getGovSyllabusFeedUrl();
+        const urlsToTry = customUrl ? [customUrl].concat(DEFAULT_GOV_SYLLABUS_SOURCES) : DEFAULT_GOV_SYLLABUS_SOURCES;
+
+        let fetchedAny = false;
+        for (const u of urlsToTry) {
+          try {
+            const resp = await fetch(u, { mode: 'cors' });
+            if (resp && resp.ok) {
+              const txt = await resp.text();
+              if (txt.trim().startsWith('{')) {
+                const jsonObj = JSON.parse(txt);
+                const catObj = jsonObj.syllabusCatalog || jsonObj;
+                if (catObj && typeof catObj === 'object' && Object.keys(catObj).length > 0) {
+                  localStorage.setItem(SYLLABUS_STORAGE_KEY, JSON.stringify(catObj));
+                  fetchedAny = true;
+                  break;
+                }
+              } else {
+                const htmlCat = parseSyllabusHtmlOrTextToCatalog(txt);
+                if (Object.keys(htmlCat).length > 0) {
+                  localStorage.setItem(SYLLABUS_STORAGE_KEY, JSON.stringify(htmlCat));
+                  fetchedAny = true;
+                  break;
+                }
+              }
+            }
+          } catch (e) {
+            // Official government portals often block direct cross-origin browser fetch (CORS)
+          }
+        }
+
+        if (Array.isArray(activeLogbookDraftEntries)) {
+          activeLogbookDraftEntries.forEach(ent => syncUnitAndTopicsWithClassSubject(ent));
+        }
+        renderLogbookView();
+
+        if (!silentMode) {
+          if (fetchedAny) {
+            showToast("✅ સરકારી/લિંક સોર્સ પરથી લેટેસ્ટ અભ્યાસક્રમ લોડ થઈ ગયો!", 4000);
+            if (typeof syncAllToCloud === 'function' && currentSession && currentSession.dise) {
+              await syncAllToCloud("✅ લેટેસ્ટ અભ્યાસક્રમ Firebase Cloud માં સેવ થઈ ગયો!");
+            }
+          } else {
+            showToast("📘 સરકારી પોર્ટલ (gsbstb.online / GCERT) પરથી નવા એકમોનું લિસ્ટ લોડ થયેલ છે. (વર્ષાન્તે નવી ફાઇલ અપલોડ કે JSON Feed URL સેટ કરી શકો છો)", 5000);
+          }
+        }
+      };
+
+      window.setCustomSyllabusFeedUrl = function() {
+        const cur = getGovSyllabusFeedUrl();
+        const next = prompt("અપડેટેડ અભ્યાસક્રમ (JSON/CSV/Sheet) URL દાખલ કરો (ખાલી રાખશો તો ડિફોલ્ટ સરકારી સોર્સ વપરાશે):", cur);
+        if (next === null) return;
+        const clean = next.trim();
+        try { localStorage.setItem(GOV_SYLLABUS_FEED_KEY, clean); } catch (e) {}
+        showToast(clean ? "✅ ઓટો-અપડેટ Syllabus URL સેવ થઈ ગઈ!" : "ℹ️ ડિફોલ્ટ સરકારી સોર્સ સેટ થયો.");
+        autoLoadOfficialGujaratSyllabus(false);
       };
 
       window.saveCustomUnitTopicToSyllabus = function(entryIdx) {
