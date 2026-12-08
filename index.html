@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light only">
   <title>એડવાન્સ શાળા સમયપત્રક - Multi-School Firebase Web App</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏫</text></svg>">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8040,7 +8041,7 @@ const DEFAULT_SYLLABUS_CATALOG = {
               ? '<button class="btn btn-save btn-sm" onclick="saveCurrentLogbookEntry()">💾 સેવ કરો</button>' +
                 '<button class="btn btn-light btn-sm" onclick="cancelDraftLogbookEditor()">✖ બંધ કરો</button>'
               : '') +
-            '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ ' + (selectedCount > 0 ? ('પસંદ કરેલ પ્રિન્ટ (' + selectedCount + ')') : 'પ્રિન્ટ પ્રિવ્યૂ') + '</button>'<button type="button" class="btn btn-load btn-sm" onclick="autoLoadOfficialGujaratSyllabus(false)" title="gsbstb.online અને gcert.gujarat.gov.in પરથી લાઈવ અભ્યાસક્રમ લોડ કરો">🌐 સરકારી ઓટો-લોડ</button><button type="button" class="btn btn-light btn-sm" onclick="setCustomSyllabusFeedUrl()" title="અભ્યાસક્રમ .json ની Raw URL સેટ કરો">🔗 Feed URL</button><label class="btn btn-light btn-sm" style="cursor:pointer; margin:0;" title="અભ્યાસક્રમ .json ફાઇલ અપલોડ કરો">📂 Syllabus JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importSyllabusJsonFile(event)"></label> +
+            '<button class="btn btn-pdf btn-sm" onclick="printLogbookPortrait()">🖨️ ' + (selectedCount > 0 ? ('પસંદ કરેલ પ્રિન્ટ (' + selectedCount + ')') : 'પ્રિન્ટ પ્રિવ્યૂ') + '</button>' + '<button type="button" class="btn btn-load btn-sm" onclick="autoLoadOfficialGujaratSyllabus(false)" title="gsbstb.online અને gcert.gujarat.gov.in પરથી લાઈવ અભ્યાસક્રમ લોડ કરો">🌐 સરકારી ઓટો-લોડ</button><button type="button" class="btn btn-light btn-sm" onclick="setCustomSyllabusFeedUrl()" title="અભ્યાસક્રમ .json ની Raw URL સેટ કરો">🔗 Feed URL</button><label class="btn btn-light btn-sm" style="cursor:pointer; margin:0;" title="અભ્યાસક્રમ .json ફાઇલ અપલોડ કરો">📂 Syllabus JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importSyllabusJsonFile(event)"></label>' +
           '</div>';
 
         let draftEditorSectionHtml = "";
@@ -8074,7 +8075,7 @@ const DEFAULT_SYLLABUS_CATALOG = {
             return '<div class="obs-entry-card" style="border-color:' + tc.BORDER_CLR + ';">' +
               '<div class="obs-entry-top" style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + ';">' +
                 '<span>' + (editingLogbookRef ? '✏️ સેવ કરેલી નોંધ સુધારો' : ('📌 નવી નિરીક્ષણ નોંધ #' + (eIdx + 1))) + ' • ' + escHtml(eCls) + ' • તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span> (' + escHtml(formatDdMmYyyy(logbookDateSel)) + ', ' + escHtml(logbookDaySel) + ')</span>' +
-                '<button type="button" class="btn btn-danger no-print" onclick="removeObservedPeriodCard(' + eIdx + ')">🗑️ દૂર કરો</button>'<button type="button" class="btn btn-load btn-sm" onclick="autoLoadOfficialGujaratSyllabus(false)" title="gsbstb.online અને gcert.gujarat.gov.in પરથી લાઈવ અભ્યાસક્રમ લોડ કરો">🌐 સરકારી ઓટો-લોડ</button><button type="button" class="btn btn-light btn-sm" onclick="setCustomSyllabusFeedUrl()" title="અભ્યાસક્રમ .json ની Raw URL સેટ કરો">🔗 Feed URL</button><label class="btn btn-light btn-sm" style="cursor:pointer; margin:0;" title="અભ્યાસક્રમ .json ફાઇલ અપલોડ કરો">📂 Syllabus JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importSyllabusJsonFile(event)"></label> +
+                '<button type="button" class="btn btn-danger no-print" onclick="removeObservedPeriodCard(' + eIdx + ')">🗑️ દૂર કરો</button>' + '<button type="button" class="btn btn-load btn-sm" onclick="autoLoadOfficialGujaratSyllabus(false)" title="gsbstb.online અને gcert.gujarat.gov.in પરથી લાઈવ અભ્યાસક્રમ લોડ કરો">🌐 સરકારી ઓટો-લોડ</button><button type="button" class="btn btn-light btn-sm" onclick="setCustomSyllabusFeedUrl()" title="અભ્યાસક્રમ .json ની Raw URL સેટ કરો">🔗 Feed URL</button><label class="btn btn-light btn-sm" style="cursor:pointer; margin:0;" title="અભ્યાસક્રમ .json ફાઇલ અપલોડ કરો">📂 Syllabus JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importSyllabusJsonFile(event)"></label>' +
               '</div>' +
 
               '<div class="obs-grid-4">' +
