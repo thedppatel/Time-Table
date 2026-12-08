@@ -3656,6 +3656,355 @@
         };
       }
 
+      const SYLLABUS_STORAGE_KEY = 'GH_TT_LOGBOOK_SYLLABUS_CUSTOM_V1';
+
+      const DEFAULT_SYLLABUS_CATALOG = {
+        "બાલવાટિકા": {
+          "ગુજરાતી": [
+            { unit: "1. સ્વર અને વ્યંજન ઓળખ", topics: ["અ થી ઔ સ્વરોની ઓળખ અને ઉચ્ચાર", "ક થી જ્ઞ વ્યંજનોની ઓળખ", "ચિત્ર સાથે મૂળાક્ષર જોડકાં"] },
+            { unit: "2. વાર્તા અને જોડકણાં", topics: ["હાથીભાઈ અને કીડીબેન વાર્તા", "બાળગીતો અને હાવભાવ સાથે અભિનય", "શબ્દભંડોળ અને બોલવાનો મહાવરો"] },
+            { unit: "3. ચિત્રવાંચન અને શબ્દ રમત", topics: ["ચિત્ર જોઈને વાક્ય બોલવું", "શરૂઆતનો અવાજ ઓળખવો", "બે-ત્રણ અક્ષરના સરળ શબ્દો"] }
+          ],
+          "ગણિત": [
+            { unit: "1. પૂર્વ-ગણિત ખ્યાલો", topics: ["નાનું-મોટું, જાડું-પાતળું, લાંબું-ટૂંકું", "અંદર-બહાર, ઉપર-નીચે, આગળ-પાછળ", "વસ્તુઓનું જૂથ બનાવવું"] },
+            { unit: "2. આકાર અને રંગ ઓળખ", topics: ["ગોળ, ચોરસ, ત્રિકોણ, લંબચોરસ આકારો", "પ્રાથમિક રંગોની ઓળખ અને રંગપૂરણી", "પેટર્ન પૂર્ણ કરવી"] },
+            { unit: "3. અંકજ્ઞાન (1 થી 20)", topics: ["1 થી 10 ગણતરી અને અંક લેખન", "11 થી 20 સંખ્યાઓની ઓળખ", "વસ્તુ ગણીને સાચો અંક લખવો"] }
+          ],
+          "પર્યાવરણ": [
+            { unit: "1. મારું પરિચય અને કુટુંબ", topics: ["મારું નામ, ઉંમર અને શાળાની ઓળખ", "કુટુંબના સભ્યો અને સંબંધો", "મારી દિનચર્યા"] },
+            { unit: "2. સ્વચ્છતા અને સારા ટેવો", topics: ["હાથ ધોવાની સાચી રીત અને સ્વચ્છતા", "સારા સંસ્કાર અને આદરભાવ", "સ્વસ્થ ખોરાક અને પાણી"] }
+          ]
+        },
+        "1": {
+          "ગુજરાતી": [
+            { unit: "1. મૂળાક્ષર પરિચય અને વાંચન", topics: ["મૂળાક્ષરોની ઓળખ અને વાંચન-લેખન", "શબ્દ અને સરળ વાક્ય વાંચન", "ચિત્ર પરથી વાર્તા સમજ"] },
+            { unit: "2. અવલોકન અને શ્રવણ કૌશલ્ય", topics: ["ચિત્રમાં દેખાતી વિગતોની ચર્ચા", "સાચા-ખોટા ધ્વનિની ઓળખ", "શ્રુતલેખન અને જોડણી મહાવરો"] },
+            { unit: "3. કવિતા અને અભિનય ગીત", topics: ["લય અને તાલ સાથે કવિતા ગાન", "નવા શબ્દોનો અર્થ અને વાક્યપ્રયોગ", "પ્રશ્નોત્તરી અને મૌખિક અભિવ્યક્તિ"] }
+          ],
+          "ગણિત": [
+            { unit: "1. આકાર અને જગ્યા", topics: ["ગબડતી અને સરકતી વસ્તુઓ", "અંદર-બહાર, ઉપર-નીચેનો ખ્યાલ", "આકારોનું વર્ગીકરણ"] },
+            { unit: "2. 1 થી 9 સુધીની સંખ્યા", topics: ["વસ્તુઓ ગણવી અને અંક લખવા", "શૂન્ય (0) નો ખ્યાલ", "નાની-મોટી સંખ્યાની સરખામણી"] },
+            { unit: "3. સરવાળા અને બાદબાકી (1 થી 9)", topics: ["વસ્તુઓ ભેગી કરીને સરવાળો", "વસ્તુઓ ઓછી કરીને બાદબાકી", "રોજિંદા જીવનના વ્યવહારિક દાખલા"] }
+          ],
+          "પર્યાવરણ": [
+            { unit: "1. આપણી આસપાસ", topics: ["ઘર, શાળા અને પડોશની ઓળખ", "પ્રાણીઓ અને પક્ષીઓના અવાજ-હલનચલન", "વનસ્પતિ અને ફૂલ-પાંદડાં"] },
+            { unit: "2. ખોરાક, પાણી અને ઋતુઓ", topics: ["આપણે શું ખાઈએ છીએ?", "પાણીના ઉપયોગ અને બચાવ", "ઉનાળો, ચોમાસુ અને શિયાળો"] }
+          ]
+        },
+        "2": {
+          "ગુજરાતી": [
+            { unit: "1. વાર્તા અને ગીત સમજ", topics: ["પાઠનું આદર્શ વાંચન અને સમજ", "નવા શબ્દો અને જોડણી સુધારણા", "વાક્ય રચના અને ખાલી જગ્યા પૂર્તિ"] },
+            { unit: "2. સંવાદ અને નાટક", topics: ["પાત્રો મુજબ સંવાદ વાંચન", "મુખ્ય ઘટનાક્રમની સમજ", "મૌખિક અને લેખિત પ્રશ્નોના ઉત્તર"] }
+          ],
+          "ગણિત": [
+            { unit: "1. સંખ્યાજ્ઞાન (1 થી 99)", topics: ["દશક અને એકમની સમજ", "ચડતો અને ઊતરતો ક્રમ", "સંખ્યાની આગળ-પાછળ અને વચ્ચેની સંખ્યા"] },
+            { unit: "2. સરવાળા અને બાદબાકી", topics: ["વદ્દી વગરના અને વદ્દીવાળા સરવાળા", "દશક લીધા વગર અને લઈને બાદબાકી", "કોયડા ઉકેલના દાખલા"] },
+            { unit: "3. માપન અને સમય", topics: ["લંબાઈ, વજન અને પ્રવાહીનો અંદાજ", "કલાક અને દિવસની સમજ", "કૅલેન્ડર અને વારના નામ"] }
+          ],
+          "પર્યાવરણ": [
+            { unit: "1. મારું શરીર અને સ્વાસ્થ્ય", topics: ["જ્ઞાનેન્દ્રિયોના કાર્યો", "સ્વચ્છતા અને કસરતનું મહત્વ", "સંતુલિત આહાર"] },
+            { unit: "2. વ્યવસાયકારો અને સાધનો", topics: ["આપણા મદદગારો અને તેમના ઓજારો", "સેવા અને સામાજિક સહકાર", "પ્રશ્નોત્તરી અને ચર્ચા"] }
+          ]
+        },
+        "3": {
+          "ગુજરાતી": [
+            { unit: "1. પાઠ્યપુસ્તક ગદ્ય / પદ્ય એકમ", topics: ["પાઠનો ભાવાર્થ અને મુખ્ય મુદ્દા", "શબ્દાર્થ, સમાનાર્થી અને વિરુદ્ધાર્થી શબ્દો", "વાક્ય લેખન અને પ્રશ્નોત્તરી"] },
+            { unit: "2. કાવ્ય / વાર્તા સમજ", topics: ["કાવ્ય પંક્તિઓનો અર્થ અને રસ", "પાત્ર પરિચય અને બોધ", "વ્યાકરણ અને લેખન કૌશલ્ય"] }
+          ],
+          "ગણિત": [
+            { unit: "1. ત્રણ અંકની સંખ્યા (100 થી 999)", topics: ["સો, દશક અને એકમનું સ્થાનમૂલ્ય", "સંખ્યા વિસ્તરણ અને અંક-શબ્દ લેખન", "નાની-મોટી સંખ્યા અને ક્રમ"] },
+            { unit: "2. સરવાળા, બાદબાકી અને ગુણાકાર", topics: ["ત્રણ અંકના સરવાળા અને બાદબાકી", "ઘડિયા અને ગુણાકારનો ખ્યાલ", "વ્યવહારિક કોયડાઓ"] },
+            { unit: "3. આકારો, માપન અને પૈસા", topics: ["ધાર, ખૂણા અને સપાટી", "મીટર-સેમી, કિગ્રા-ગ્રામ, લિટર-મિલી", "રૂપિયા અને પૈસાના વ્યવહાર"] }
+          ],
+          "પર્યાવરણ": [
+            { unit: "1. જીવસૃષ્ટિ અને પર્યાવરણ", topics: ["પ્રાણીઓ અને વનસ્પતિનું અવલોકન", "રહેઠાણ અને ખોરાકની વિવિધતા", "પર્યાવરણનું જતન"] },
+            { unit: "2. પાણી, ખોરાક અને મુસાફરી", topics: ["પાણીના સ્ત્રોત અને શુદ્ધિકરણ", "ખોરાકની બનાવટ અને પોષણ", "વાહનવ્યવહાર અને દિશાજ્ઞાન"] }
+          ]
+        },
+        "4": {
+          "ગુજરાતી": [
+            { unit: "1. પાઠ્યપુસ્તક ગદ્ય / પદ્ય એકમ", topics: ["પાઠનો સારાંશ અને મુખ્ય ઘટનાઓ", "શબ્દભંડોળ, રૂઢિપ્રયોગ અને જોડણી", "પ્રશ્ન-જવાબ અને ફકરા લેખન"] },
+            { unit: "2. વ્યાકરણ અને ભાષા સજ્જતા", topics: ["નામ, સર્વનામ અને ક્રિયાપદની ઓળખ", "વિરામચિહ્નોનો યોગ્ય ઉપયોગ", "વાર્તા/નિબંધ લેખન"] }
+          ],
+          "ગણિત": [
+            { unit: "1. સંખ્યાજ્ઞાન અને સ્થાનમૂલ્ય", topics: ["ચાર અંકની સંખ્યાઓનું વાંચન-લેખન", "સ્થાનમૂલ્ય અને વિસ્તૃત રૂપ", "અંદાજ અને આસન્ન મૂલ્ય"] },
+            { unit: "2. ગુણાકાર અને ભાગાકાર", topics: ["ગુણાકારના નિયમો અને દાખલા", "ભાગાકારની પ્રક્રિયા અને શેષ", "રોજિંદા વ્યવહારના દાખલા"] },
+            { unit: "3. અપૂર્ણાંક, પરિમિતિ અને સમય", topics: ["અડધું, પા, પોણું અને અપૂર્ણાંક સમજ", "આકારની કિનારી અને પરિમિતિ", "ઘડિયાળમાં સમય જોવો અને ગણતરી"] }
+          ],
+          "પર્યાવરણ": [
+            { unit: "1. ઈંટોની ઈમારત / બાંધકામ અને આકારો", topics: ["ઈંટની રચના, માપ અને આકાર", "જાળી, કમાન અને ફર્શની પેટર્ન", "અંદાજ અને ગણતરી"] },
+            { unit: "2. પર્યાવરણ અને સામાજિક જીવન", topics: ["કુદરતી સંસાધનો અને પ્રદૂષણ નિયંત્રણ", "મેળા, તહેવારો અને સંસ્કૃતિ", "આપત્તિ અને સલામતી"] }
+          ]
+        },
+        "5": {
+          "ગુજરાતી": [
+            { unit: "1. પાઠ્યપુસ્તક ગદ્ય / પદ્ય એકમ", topics: ["પાઠ/કાવ્યનો મુખ્ય વિચાર અને સંદેશ", "શબ્દાર્થ, રૂઢિપ્રયોગ અને કહેવતો", "પ્રશ્નોત્તરી અને સ્વઅધ્યયન"] },
+            { unit: "2. ભાષા કૌશલ્ય અને લેખન", topics: ["વ્યાકરણના મુદ્દા અને વાક્ય પરિવર્તન", "પત્ર, અહેવાલ અથવા નિબંધ લેખન", "વાંચન અને સમજ ચકાસણી"] }
+          ],
+          "ગણિત": [
+            { unit: "1. મોટી સંખ્યાઓ, ગુણાકાર અને ભાગાકાર", topics: ["લાખ સુધીની સંખ્યાઓની સમજ", "મોટી સંખ્યાઓના ગુણાકાર-ભાગાકાર", "કોયડા ઉકેલ અને ચકાસણી"] },
+            { unit: "2. અપૂર્ણાંક, દશાંશ અને ક્ષેત્રફળ", topics: ["સમતુલ્ય અપૂર્ણાંક અને સરવાળા-બાદબાકી", "દશાંશ અપૂર્ણાંકનો પરિચય", "ક્ષેત્રફળ અને પરિમિતિના દાખલા"] },
+            { unit: "3. માહિતીનું નિયમન અને ખૂણા", topics: ["કાટખૂણો, લઘુકોણ અને ગુરુકોણ", "આલેખ અને કોષ્ટક વાંચન", "સરેરાશ અને પેટર્ન"] }
+          ],
+          "પર્યાવરણ": [
+            { unit: "1. સજીવ સૃષ્ટિ અને પર્યાવરણ સંતુલન", topics: ["સજીવોના અનુકૂલન અને ખોરાક શૃંખલા", "જંગલ, વન્યજીવ અને જળ સંરક્ષણ", "પ્રદૂષણના કારણો અને ઉપાય"] },
+            { unit: "2. આપણું સમાજજીવન અને વિજ્ઞાન", topics: ["ઐતિહાસિક સ્થળો અને વારસો", "ખેતી, ખોરાક સંગ્રહ અને આરોગ્ય", "નાગરિક ફરજો અને સાવચેતી"] }
+          ]
+        },
+        "6": {
+          "ગુજરાતી": [
+            { unit: "1. ચિત્રપાઠ અને ગદ્ય એકમ", topics: ["ચિત્ર અને પાઠના મુખ્ય મુદ્દાઓની ચર્ચા", "શબ્દસમૂહ, રૂઢિપ્રયોગ અને જોડણી", "પ્રશ્નોત્તરી અને વિચાર વિસ્તાર"] },
+            { unit: "2. કાવ્ય / કથા સાહિત્ય", topics: ["કાવ્યનો ભાવાર્થ અને લય/રસ", "પાત્રોનું ચિત્રણ અને બોધ", "વ્યાકરણ અને લેખન કાર્ય"] }
+          ],
+          "ગણિત": [
+            { unit: "1. સંખ્યા પરિચય અને પૂર્ણ સંખ્યાઓ", topics: ["ભારતીય અને આંતરરાષ્ટ્રીય પદ્ધતિ", "પૂર્ણ સંખ્યાઓના ગુણધર્મો", "સંખ્યારેખા અને પેટર્ન"] },
+            { unit: "2. અવયવ, અવયવી, પૂર્ણાંક અને અપૂર્ણાંક", topics: ["અવિભાજ્ય સંખ્યા, ગુ.સા.અ. અને લ.સા.અ.", "ધન-ઋણ પૂર્ણાંકો અને સરવાળા-બાદબાકી", "અપૂર્ણાંક અને દશાંશ સંખ્યાઓના વ્યવહાર"] },
+            { unit: "3. બીજગણિત, ભૂમિતિ અને માપન", topics: ["ચલ અને બીજગણિતીય પદાવલિ", "રેખા, કિરણ, રેખાખંડ અને ખૂણા", "પરિમિતિ, ક્ષેત્રફળ અને માહિતીનો આલેખ"] }
+          ],
+          "વિજ્ઞાન": [
+            { unit: "1. ખોરાકના ઘટકો અને પદાર્થોનું જૂથ", topics: ["કાર્બોદિત, પ્રોટીન, ચરબી, વિટામિન અને ખનીજ", "સંતુલિત આહાર અને ત્રુટિજન્ય રોગો", "પદાર્થોના ગુણધર્મો અને વર્ગીકરણ"] },
+            { unit: "2. પદાર્થોનું અલગીકરણ અને ફેરફારો", topics: ["ગાળણ, બાષ્પીભવન, નિક્ષેપણ જેવી પદ્ધતિઓ", "ઉલટાવી શકાય અને ન શકાય તેવા ફેરફારો", "પ્રયોગશાળા / TLM નિદર્શન"] },
+            { unit: "3. સજીવો, ગતિ, પ્રકાશ અને ચુંબકત્વ", topics: ["વનસ્પતિ અને પ્રાણીઓના લક્ષણો", "ગતિના પ્રકાર અને માપન", "પ્રકાશનું પરાવર્તન, વિદ્યુત અને ચુંબક"] }
+          ],
+          "સા.વિ.": [
+            { unit: "1. ઇતિહાસ: પ્રાચીન ભારત અને સંસ્કૃતિ", topics: ["ઇતિહાસ જાણવાના સ્ત્રોતો", "સિંધુ ખીણની સભ્યતા અને વૈદિક કાળ", "મહાજનપદ, જૈન અને બૌદ્ધ ધર્મ"] },
+            { unit: "2. ભૂગોળ: પૃથ્વી, નકશા અને આબોહવા", topics: ["સૌરમંડળ અને પૃથ્વીની ગતિઓ", "અક્ષાંશ, રેખાંશ અને નકશાના અંગો", "ખંડ, મહાસાગર અને કુદરતી સંસાધનો"] },
+            { unit: "3. નાગરિકશાસ્ત્ર: લોકશાહી અને સ્થાનિક સ્વરાજ", topics: ["વિવિધતામાં એકતા", "સરકારના પ્રકાર અને કાર્યો", "ગ્રામ પંચાયત, નગરપાલિકા અને હક-ફરજ"] }
+          ],
+          "અંગ્રેજી": [
+            { unit: "1. Unit / Lesson Comprehension", topics: ["Reading comprehension and key vocabulary", "Sentence formation and grammar usage", "Question-answers and speaking practice"] },
+            { unit: "2. Grammar & Composition", topics: ["Nouns, Pronouns, Verbs, Tenses and Prepositions", "Paragraph / Picture description writing", "Dictation and pronunciation drill"] }
+          ],
+          "હિન્દી": [
+            { unit: "1. गद्य / पद्य पाठ का अध्ययन", topics: ["पाठ का भावार्थ और मुख्य बिंदु", "शब्दार्थ, विलोम, पर्यायवाची और मुहावरे", "प्रश्नोत्तर और वाक्य प्रयोग"] },
+            { unit: "2. व्याकरण और रचना", topics: ["संज्ञा, सर्वनाम, विशेषण और क्रिया", "पत्र / निबंध / कहानी लेखन", "उच्चारण और वर्तनी अभ्यास"] }
+          ],
+          "સંસ્કૃત": [
+            { unit: "1. વંદના / ગદ્ય-પદ્ય પાઠ", topics: ["સંસ્કૃત શ્લોક/ગદ્યનું શુદ્ધ ઉચ્ચારણ", "શબ્દાર્થ અને ગુજરાતી ભાષાંતર", "ક્રિયાપદ અને વિભક્તિ પરિચય"] }
+          ]
+        },
+        "7": {
+          "ગુજરાતી": [
+            { unit: "1. ગદ્ય / પદ્ય એકમ સમજ અને રસગ્રહણ", topics: ["પાઠ/કાવ્યના મુખ્ય મુદ્દા અને સંદેશ", "શબ્દકોશ, રૂઢિપ્રયોગ અને કહેવતો", "પ્રશ્નોત્તરી અને લેખન કૌશલ્ય"] },
+            { unit: "2. વ્યાકરણ અને નિબંધ/પત્ર લેખન", topics: ["સમાસ, સંધિ, વિશેષણ અને ક્રિયાવિશેષણ", "વાક્યના પ્રકાર અને જોડણી નિયમો", "મુદ્દા પરથી વાર્તા / નિબંધ લેખન"] }
+          ],
+          "ગણિત": [
+            { unit: "1. પૂર્ણાંક સંખ્યાઓ, અપૂર્ણાંક અને દશાંશ", topics: ["પૂર્ણાંકોના ગુણાકાર અને ભાગાકાર", "અપૂર્ણાંક અને દશાંશ સંખ્યાઓની પ્રક્રિયાઓ", "વ્યવહારિક દાખલા"] },
+            { unit: "2. સમીકરણ, રેખા-ખૂણા અને ત્રિકોણ", topics: ["સાદા સમીકરણનો ઉકેલ", "કોટિકોણ, પૂરકકોણ અને સમાંતર રેખા", "ત્રિકોણના ગુણધર્મો અને એકરૂપતા"] },
+            { unit: "3. રાશિઓની તુલના, પરિમેય સંખ્યા અને માપન", topics: ["ગુણોત્તર, પ્રમાણ અને ટકાવારી", "પરિમેય સંખ્યાઓ અને ઘાતાંક", "પરિમિતિ, ક્ષેત્રફળ અને સંમિતિ"] }
+          ],
+          "વિજ્ઞાન": [
+            { unit: "1. વનસ્પતિ અને પ્રાણીઓમાં પોષણ", topics: ["પ્રકાશસંશ્લેષણ અને પરપોષી વનસ્પતિ", "પ્રાણીઓમાં પાચનતંત્ર અને પોષણ", "ઉષ્મા, તાપમાન અને થર્મોમીટર"] },
+            { unit: "2. ભૌતિક અને રાસાયણિક ફેરફારો", topics: ["ભૌતિક અને રાસાયણિક ફેરફારનો તફાવત", "એસિડ, બેઇઝ અને ક્ષાર", "હવા, પવન, વાતાવરણ અને માટી"] },
+            { unit: "3. શ્વસન, પરિવહન, પ્રકાશ અને વિદ્યુત", topics: ["સજીવોમાં શ્વસન અને રુધિરાભિસરણ", "વનસ્પતિમાં પ્રજનન અને ગતિ-સમય", "વિદ્યુતપ્રવાહની અસરો અને પ્રકાશ"] }
+          ],
+          "સા.વિ.": [
+            { unit: "1. ઇતિહાસ: મધ્યયુગીન ભારત અને રાજ્યો", topics: ["રાજપૂત યુગ અને દિલ્હી સલ્તનત", "મુઘલ સામ્રાજ્ય અને ભક્તિ-સૂફી આંદોલન", "સ્થાપત્ય, કલા અને સાંસ્કૃતિક વારસો"] },
+            { unit: "2. ભૂગોળ: પર્યાવરણ, વાતાવરણ અને જલાવરણ", topics: ["પૃથ્વીના આંતરિક સ્તરો અને ખડકો", "વાતાવરણના સ્તરો અને હવામાન", "વનસ્પતિ, વન્યજીવ અને માનવ પર્યાવરણ"] },
+            { unit: "3. નાગરિકશાસ્ત્ર: લોકશાહી, બંધારણ અને બજાર", topics: ["લોકશાહીમાં સમાનતા અને રાજ્ય સરકાર", "માધ્યમો અને જાહેરાતોની ભૂમિકા", "બજાર વ્યવસ્થા અને જાગૃત નાગરિક"] }
+          ],
+          "અંગ્રેજી": [
+            { unit: "1. Unit / Lesson Reading & Vocabulary", topics: ["Textual reading, summary and word meanings", "Question-answers and language functions", "Active/Passive & Tense practice"] },
+            { unit: "2. Grammar & Writing Skills", topics: ["Modals, Degrees, Clauses and Conjunctions", "Email, Letter, Notice or Essay writing", "Error correction and speaking practice"] }
+          ],
+          "હિન્દી": [
+            { unit: "1. गद्य / पद्य पाठ का अध्ययन", topics: ["पाठ का सारांश और मुख्य विचार", "शब्दार्थ, मुहावरे, लोकोक्तियाँ और वर्तनी", "प्रश्नोत्तर और भाव स्पष्टीकरण"] },
+            { unit: "2. व्याकरण और रचना", topics: ["कारक, काल, वाच्य और समास परिचय", "पत्र, संवाद या निबंध लेखन", "पठन और लेखन अभ्यास"] }
+          ],
+          "સંસ્કૃત": [
+            { unit: "1. સંસ્કૃત ગદ્ય / પદ્ય / નાટ્ય એકમ", topics: ["સંસ્કૃત પાઠનો અર્થ અને ભાષાંતર", "સંખ્યા, સમય, ક્રિયાપદ અને સર્વનામ", "પ્રશ્નોત્તરી અને ઉચ્ચારણ શુદ્ધિ"] }
+          ]
+        },
+        "8": {
+          "ગુજરાતી": [
+            { unit: "1. ગદ્ય / પદ્ય એકમ સમજ અને વિવેચન", topics: ["પાઠ/કાવ્યનો મુખ્ય સારાંશ અને ભાવ", "શબ્દાર્થ, રૂઢિપ્રયોગ, કહેવત અને જોડણી", "પ્રશ્નોત્તરી અને વિચારલક્ષી ચર્ચા"] },
+            { unit: "2. વ્યાકરણ અને સર્જનાત્મક લેખન", topics: ["સમાસ, અલંકાર, છંદ અને વાક્ય શુદ્ધિ", "અહેવાલ, પત્ર, સંવાદ કે નિબંધ લેખન", "ભાષા કૌશલ્ય અને મૂલ્યાંકન"] }
+          ],
+          "ગણિત": [
+            { unit: "1. સંમેય સંખ્યાઓ, એક ચલ સુરેખ સમીકરણ અને ચતુષ્કોણ", topics: ["સંમેય સંખ્યાઓના ગુણધર્મો", "એક ચલ સુરેખ સમીકરણના ઉકેલ", "ચતુષ્કોણના પ્રકાર અને ગુણધર્મો"] },
+            { unit: "2. માહિતીનું નિયમન, વર્ગ-વર્ગમૂળ, ઘન-ઘનમૂળ", topics: ["આલેખ, સંભાવના અને વર્ગીકરણ", "વર્ગ અને વર્ગમૂળ શોધવાની રીતો", "ઘન અને ઘનમૂળના દાખલા"] },
+            { unit: "3. રાશિઓની તુલના, બેઝિક પદાવલિ, અવયવીકરણ અને આલેખ", topics: ["ચક્રવૃદ્ધિ વ્યાજ, છૂટ અને ટકાવારી", "બેઝિક પદાવલિના ગુણાકાર અને નિત્યસમ", "ઘનફળ, પૃષ્ઠફળ, અવયવીકરણ અને આલેખ"] }
+          ],
+          "વિજ્ઞાન": [
+            { unit: "1. પાક ઉત્પાદન, સૂક્ષ્મજીવો અને પદાર્થો", topics: ["કૃષિ પદ્ધતિઓ અને પાક સંરક્ષણ", "સૂક્ષ્મજીવો: મિત્ર અને શત્રુ", "ધાતુ અને અધાતુના ભૌતિક-રાસાયણિક ગુણધર્મો"] },
+            { unit: "2. કોલસો, પેટ્રોલિયમ, દહન અને બળ-દબાણ", topics: ["કુદરતી સંસાધનો અને દહન/જ્યોત", "બળના પ્રકાર અને દબાણની અસર", "ઘર્ષણ, ધ્વનિ અને વિદ્યુતપ્રવાહની રાસાયણિક અસર"] },
+            { unit: "3. પ્રકાશ, તારા-સૂર્યમંડળ, પ્રદૂષણ અને કિશોરાવસ્થા", topics: ["પ્રકાશનું પરાવર્તન, નેત્ર રચના અને બહુવિધ પ્રતિબિંબ", "સૌરમંડળ અને અવકાશી પદાર્થો", "હવા-પાણી પ્રદૂષણ અને કિશોરાવસ્થાના ફેરફારો"] }
+          ],
+          "સા.વિ.": [
+            { unit: "1. ઇતિહાસ: આધુનિક ભારત અને સ્વતંત્રતા સંગ્રામ", topics: ["ભારતમાં યુરોપિયનોનું આગમન અને કંપની શાસન", "1857 નો સંગ્રામ અને સમાજ સુધારણા", "રાષ્ટ્રીય ચળવળ, ગાંધીયુગ અને આઝાદી"] },
+            { unit: "2. ભૂગોળ: સંસાધનો, ખેતી, ઉદ્યોગ અને માનવ સંસાધન", topics: ["જમીન, જળ, ખનીજ અને ઊર્જા સંસાધનો", "કૃષિ પ્રકારો અને મુખ્ય પાકો", "ઉદ્યોગો અને વસ્તી/માનવ સંસાધન"] },
+            { unit: "3. નાગરિકશાસ્ત્ર: બંધારણ, ન્યાયતંત્ર અને સામાજિક ન્યાય", topics: ["ભારતીય બંધારણ, મૂળભૂત હક અને ફરજો", "સંસદ, કાયદા અને ન્યાયતંત્ર", "હાશિયામાં ધકેલાયેલ સમુદાય અને જાહેર સુવિધા"] }
+          ],
+          "અંગ્રેજી": [
+            { unit: "1. Unit / Lesson Comprehension & Vocabulary", topics: ["Reading comprehension, summary and key words", "Question-answers and sentence structure", "Tenses, Active-Passive and Direct-Indirect"] },
+            { unit: "2. Grammar & Composition", topics: ["Clauses, Prepositions, Degrees and Synthesis", "Essay, Report, Email or Speech writing", "Language practice and evaluation"] }
+          ],
+          "હિન્દી": [
+            { unit: "1. गद्य / पद्य पाठ अध्ययन", topics: ["पाठ का भावार्थ, संदेश और मुख्य बिंदु", "शब्दार्थ, मुहावरे, लोकोक्तियाँ और वर्तनी", "प्रश्नोत्तर और चर्चा"] },
+            { unit: "2. व्याकरण और रचना", topics: ["समास, अलंकार, वाच्य और वाक्य भेद", "पत्र, निबंध या कहानी लेखन", "लेखन और मूल्यांकन"] }
+          ],
+          "સંસ્કૃત": [
+            { unit: "1. સંસ્કૃત ગદ્ય / પદ્ય / સુભાષિત", topics: ["સંસ્કૃત પાઠનો અર્થ અને અનુવાદ", "સુભાષિતોનો ભાવ અને જીવનમૂલ્ય", "વ્યાકરણ, સંધિ/સમાસ અને પ્રશ્નોત્તરી"] }
+          ]
+        }
+      };
+
+      function normalizeSyllabusClassKey(clsName) {
+        const raw = String(clsName || '').trim();
+        if (!raw) return "6";
+        if (raw.indexOf("બાલવાટિકા") !== -1) return "બાલવાટિકા";
+        const m = raw.match(/(?:ધોરણ|ધો\.?|std|class)?\s*([1-9]|10|11|12)/i);
+        if (m && m[1]) return m[1];
+        return raw;
+      }
+
+      function normalizeSyllabusSubjectKey(subjName, classObj) {
+        const raw = String(subjName || '').trim();
+        if (!raw) {
+          const keys = Object.keys(classObj || {});
+          return keys[0] || "ગુજરાતી";
+        }
+        if (classObj && classObj[raw]) return raw;
+        const low = raw.toLowerCase();
+        if (low.indexOf("ગુજરાતી") !== -1) return "ગુજરાતી";
+        if (low.indexOf("ગણિત") !== -1) return "ગણિત";
+        if (low.indexOf("વિજ્ઞાન") !== -1 && low.indexOf("સા.") === -1 && low.indexOf("સામાજિક") === -1) {
+          return (classObj && classObj["વિજ્ઞાન"]) ? "વિજ્ઞાન" : "પર્યાવરણ";
+        }
+        if (low.indexOf("પર્યાવરણ") !== -1) {
+          return (classObj && classObj["પર્યાવરણ"]) ? "પર્યાવરણ" : "વિજ્ઞાન";
+        }
+        if (low.indexOf("સા.વિ") !== -1 || low.indexOf("સામાજિક") !== -1) return "સા.વિ.";
+        if (low.indexOf("અંગ્રેજી") !== -1 || low.indexOf("english") !== -1) return "અંગ્રેજી";
+        if (low.indexOf("હિન્દી") !== -1 || low.indexOf("hindi") !== -1) return "હિન્દી";
+        if (low.indexOf("સંસ્કૃત") !== -1) return "સંસ્કૃત";
+        const keys = Object.keys(classObj || {});
+        return keys[0] || raw;
+      }
+
+      function getCustomSyllabusData() {
+        try {
+          const raw = localStorage.getItem(SYLLABUS_STORAGE_KEY);
+          if (raw) return JSON.parse(raw) || {};
+        } catch (e) {}
+        return {};
+      }
+
+      function saveCustomSyllabusEntry(clsKey, subjKey, unitTitle, topicText) {
+        const data = getCustomSyllabusData();
+        if (!data[clsKey]) data[clsKey] = {};
+        if (!Array.isArray(data[clsKey][subjKey])) data[clsKey][subjKey] = [];
+        const cleanUnit = String(unitTitle || '').trim();
+        const cleanTopic = String(topicText || '').trim();
+        let uObj = data[clsKey][subjKey].find(x => x.unit === cleanUnit);
+        if (!uObj && cleanUnit) {
+          uObj = { unit: cleanUnit, topics: [] };
+          data[clsKey][subjKey].unshift(uObj);
+        }
+        if (uObj && cleanTopic && !uObj.topics.includes(cleanTopic)) {
+          uObj.topics.unshift(cleanTopic);
+        }
+        try { localStorage.setItem(SYLLABUS_STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      }
+
+      function getUnitsAndTopicsForEntry(ent) {
+        const clsKey = normalizeSyllabusClassKey(ent && ent.clsName);
+        const baseCls = DEFAULT_SYLLABUS_CATALOG[clsKey] || DEFAULT_SYLLABUS_CATALOG["6"] || {};
+        const subjKey = normalizeSyllabusSubjectKey(ent && ent.subject, baseCls);
+
+        const combinedMap = new Map();
+        const addList = (list) => {
+          if (!Array.isArray(list)) return;
+          list.forEach(item => {
+            if (!item || !item.unit) return;
+            const uKey = String(item.unit).trim();
+            if (!combinedMap.has(uKey)) {
+              combinedMap.set(uKey, { unit: uKey, topics: [] });
+            }
+            const target = combinedMap.get(uKey);
+            (item.topics || []).forEach(tp => {
+              const tClean = String(tp || '').trim();
+              if (tClean && !target.topics.includes(tClean)) target.topics.push(tClean);
+            });
+          });
+        };
+
+        const customData = getCustomSyllabusData();
+        addList(customData[clsKey] && customData[clsKey][subjKey]);
+        addList(baseCls[subjKey]);
+
+        const curUnit = String((ent && ent.unitName) || '').trim();
+        const curTopic = String((ent && ent.topicPoints) || '').trim();
+        if (curUnit && !combinedMap.has(curUnit)) {
+          combinedMap.set(curUnit, { unit: curUnit, topics: curTopic ? [curTopic] : [] });
+        } else if (curUnit && curTopic && combinedMap.has(curUnit)) {
+          const existing = combinedMap.get(curUnit);
+          if (!existing.topics.includes(curTopic)) existing.topics.unshift(curTopic);
+        }
+
+        const unitsList = Array.from(combinedMap.values());
+        let matchedUnitObj = unitsList.find(u => u.unit === curUnit);
+        if (!matchedUnitObj && unitsList.length > 0) {
+          matchedUnitObj = unitsList[0];
+        }
+        const topicsList = matchedUnitObj ? matchedUnitObj.topics.slice() : [];
+        if (curTopic && !topicsList.includes(curTopic)) {
+          topicsList.unshift(curTopic);
+        }
+
+        return {
+          clsKey: clsKey,
+          subjKey: subjKey,
+          unitsList: unitsList,
+          topicsList: topicsList
+        };
+      }
+
+      function syncUnitAndTopicsWithClassSubject(item) {
+        if (!item) return;
+        const info = getUnitsAndTopicsForEntry(item);
+        if (info.unitsList.length > 0) {
+          item.unitName = info.unitsList[0].unit;
+          item.topicPoints = (info.unitsList[0].topics && info.unitsList[0].topics[0]) ? info.unitsList[0].topics[0] : "";
+        }
+      }
+
+      window.onObsUnitDropdownChange = function(entryIdx, selectedUnitVal) {
+        const item = activeLogbookDraftEntries[entryIdx];
+        if (!item) return;
+        item.unitName = selectedUnitVal;
+        const info = getUnitsAndTopicsForEntry(item);
+        const foundUnit = info.unitsList.find(u => u.unit === selectedUnitVal);
+        if (foundUnit && Array.isArray(foundUnit.topics) && foundUnit.topics.length > 0) {
+          item.topicPoints = foundUnit.topics[0];
+        } else {
+          item.topicPoints = "";
+        }
+        renderLogbookView();
+      };
+
+      window.onObsTopicDropdownChange = function(entryIdx, selectedTopicVal) {
+        const item = activeLogbookDraftEntries[entryIdx];
+        if (!item) return;
+        item.topicPoints = selectedTopicVal;
+        renderLogbookView();
+      };
+
+      window.saveCustomUnitTopicToSyllabus = function(entryIdx) {
+        const item = activeLogbookDraftEntries[entryIdx];
+        if (!item) return;
+        const uClean = String(item.unitName || '').trim();
+        const tClean = String(item.topicPoints || '').trim();
+        if (!uClean && !tClean) {
+          showToast("⚠️ એકમ અથવા વિષયવસ્તુનો મુદ્દો લખો.");
+          return;
+        }
+        const info = getUnitsAndTopicsForEntry(item);
+        saveCustomSyllabusEntry(info.clsKey, info.subjKey, uClean || (info.unitsList[0]?.unit || "1. વિશેષ એકમ"), tClean);
+        renderLogbookView();
+        showToast("✅ એકમ અને વિષયવસ્તુના મુદ્દા ડ્રોપડાઉનમાં સેવ થઈ ગયા!", 3500);
+      };
+
       function createDefaultObservationEntry(sk, clsName, dayName, pIdx) {
         const slot = getTimetableSlotInfo(sk, clsName, dayName, pIdx);
         const tpls = getAllFieldTemplates();
@@ -3844,6 +4193,7 @@
         item.time = slot.time;
         item.subject = slot.subject;
         item.teacher = slot.teacher;
+        syncUnitAndTopicsWithClassSubject(item);
         renderLogbookView();
       };
 
@@ -3858,12 +4208,17 @@
         item.time = slot.time;
         item.subject = slot.subject;
         item.teacher = slot.teacher;
+        syncUnitAndTopicsWithClassSubject(item);
         renderLogbookView();
       };
 
       window.onObsFieldChange = function(entryIdx, field, val) {
-        if (activeLogbookDraftEntries[entryIdx]) {
-          activeLogbookDraftEntries[entryIdx][field] = val;
+        const item = activeLogbookDraftEntries[entryIdx];
+        if (!item) return;
+        item[field] = val;
+        if (field === 'subject') {
+          syncUnitAndTopicsWithClassSubject(item);
+          renderLogbookView();
         }
       };
 
