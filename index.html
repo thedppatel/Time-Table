@@ -1243,10 +1243,17 @@
           }
         }
         document.getElementById('loginPin').value = "";
-      const mpEl = document.getElementById('loginMasterPass');
-      if (mpEl) mpEl.value = "";
-      const mpBox = document.getElementById('superAdminMasterPassBox');
-      if (mpBox) mpBox.style.display = 'none';
+        const mpEl = document.getElementById('loginMasterPass');
+        if (mpEl) mpEl.value = "";
+        const mpBox = document.getElementById('superAdminMasterPassBox');
+        if (mpBox) mpBox.style.setProperty('display', 'none', 'important');
+        const emEl = document.getElementById('loginEmail');
+        if (emEl) {
+          ['input', 'change', 'keyup'].forEach(evName => {
+            emEl.addEventListener(evName, () => handleLoginEmailInput(emEl.value));
+          });
+          if (emEl.value) handleLoginEmailInput(emEl.value);
+        }
       } catch (e) {}
     });
 
@@ -4526,6 +4533,7 @@
 
           if (isAdmEmail) {
             const masterPassVal = (document.getElementById('loginMasterPass')?.value || '').trim();
+            handleLoginEmailInput(email);
             if (!masterPassVal) {
               if (typeof showLoginError === 'function') {
                 showLoginError("⚠️ આ Admin Gmail ID માટે સુપર એડમિન Master Password નાખવો ફરજિયાત છે.");
@@ -4534,6 +4542,7 @@
             }
             const masterHash = await computeSha256Hex(masterPassVal);
             if (masterHash !== MASTER_ADMIN_PASS_HASH) {
+              handleLoginEmailInput(email);
               if (typeof showLoginError === 'function') {
                 showLoginError("❌ સુપર એડમિન Master Password ખોટો છે!");
               }
