@@ -5250,8 +5250,10 @@ const DEFAULT_SYLLABUS_CATALOG = {
       function normalizeSyllabusClassKey(clsName) {
         const raw = String(clsName || '').trim();
         if (!raw) return "6";
-        if (raw.indexOf("બાલવાટિકા") !== -1) return "બાલવાટિકા";
-        const m = raw.match(/(?:ધોરણ|ધો\.?|std|class)?\s*([1-9]|10|11|12)/i);
+        if (raw.indexOf("બાલવાટિકા") !== -1 || raw.toLowerCase().indexOf("balvatika") !== -1) return "બાલવાટિકા";
+        const gujMap = {"૦":"0","૧":"1","૨":"2","૩":"3","૪":"4","૫":"5","૬":"6","૭":"7","૮":"8","૯":"9"};
+        const ascii = raw.replace(/[૦-૯]/g, ch => gujMap[ch] || ch);
+        const m = ascii.match(/(?:ધોરણ|ધો\.?|std\.?|class)?\s*([1-8])(?:\b|[^0-9])/i);
         if (m && m[1]) return m[1];
         return raw;
       }
@@ -5264,18 +5266,29 @@ const DEFAULT_SYLLABUS_CATALOG = {
         }
         if (classObj && classObj[raw]) return raw;
         const low = raw.toLowerCase();
-        if (low.indexOf("ગુજરાતી") !== -1) return "ગુજરાતી";
-        if (low.indexOf("ગણિત") !== -1) return "ગણિત";
-        if (low.indexOf("વિજ્ઞાન") !== -1 && low.indexOf("સા.") === -1 && low.indexOf("સામાજિક") === -1) {
-          return (classObj && classObj["વિજ્ઞાન"]) ? "વિજ્ઞાન" : "પર્યાવરણ";
+        if (low.indexOf("ગુજરાતી") !== -1 || low.indexOf("gujarati") !== -1 ||
+            low.indexOf("કલ્લોલ") !== -1 || low.indexOf("કલરવ") !== -1 ||
+            low.indexOf("કલશોર") !== -1 || low.indexOf("કુહુ") !== -1 ||
+            low.indexOf("કદમ") !== -1 || low.indexOf("પલાશ") !== -1 ||
+            low.indexOf("ભાષા") !== -1) {
+          return "ગુજરાતી";
         }
-        if (low.indexOf("પર્યાવરણ") !== -1) {
+        if (low.indexOf("ગણિત") !== -1 || low.indexOf("math") !== -1) return "ગણિત";
+        if (low.indexOf("સા.વિ") !== -1 || low.indexOf("સામાજિક") !== -1 || low.indexOf("social") !== -1 || low.indexOf("s.s") !== -1) {
+          return "સા.વિ.";
+        }
+        if (low.indexOf("પર્યાવરણ") !== -1 || low.indexOf("આસપાસ") !== -1 || low.indexOf("evs") !== -1) {
           return (classObj && classObj["પર્યાવરણ"]) ? "પર્યાવરણ" : "વિજ્ઞાન";
         }
-        if (low.indexOf("સા.વિ") !== -1 || low.indexOf("સામાજિક") !== -1) return "સા.વિ.";
+        if (low.indexOf("વિજ્ઞાન") !== -1 || low.indexOf("science") !== -1 || low.indexOf("કુતૂહલ") !== -1) {
+          return (classObj && classObj["વિજ્ઞાન"]) ? "વિજ્ઞાન" : "પર્યાવરણ";
+        }
         if (low.indexOf("અંગ્રેજી") !== -1 || low.indexOf("english") !== -1) return "અંગ્રેજી";
         if (low.indexOf("હિન્દી") !== -1 || low.indexOf("hindi") !== -1) return "હિન્દી";
-        if (low.indexOf("સંસ્કૃત") !== -1) return "સંસ્કૃત";
+        if (low.indexOf("સંસ્કૃત") !== -1 || low.indexOf("sanskrit") !== -1) return "સંસ્કૃત";
+        if (low.indexOf("કલા") !== -1 || low.indexOf("રમત") !== -1 || low.indexOf("ચિત્ર") !== -1) {
+          return (classObj && classObj["કલા-રમત"]) ? "કલા-રમત" : (Object.keys(classObj || {})[0] || "ગુજરાતી");
+        }
         const keys = Object.keys(classObj || {});
         return keys[0] || raw;
       }
@@ -5307,8 +5320,11 @@ const DEFAULT_SYLLABUS_CATALOG = {
 
       function getUnitsAndTopicsForEntry(ent) {
         const clsKey = normalizeSyllabusClassKey(ent && ent.clsName);
-        const baseCls = DEFAULT_SYLLABUS_CATALOG[clsKey] || DEFAULT_SYLLABUS_CATALOG["6"] || {};
-        const subjKey = normalizeSyllabusSubjectKey(ent && ent.subject, baseCls);
+        const baseCls = DEFAULT_SYLLABUS_CATALOG[clsKey] || {};
+        const customData = getCustomSyllabusData();
+        const customCls = customData[clsKey] || {};
+        const mergedClsForKeys = Object.assign({}, baseCls, customCls);
+        const subjKey = normalizeSyllabusSubjectKey(ent && ent.subject, mergedClsForKeys);
 
         const combinedMap = new Map();
         const addList = (list) => {
@@ -5327,8 +5343,7 @@ const DEFAULT_SYLLABUS_CATALOG = {
           });
         };
 
-        const customData = getCustomSyllabusData();
-        addList(customData[clsKey] && customData[clsKey][subjKey]);
+        addList(customCls[subjKey]);
         addList(baseCls[subjKey]);
 
         const curUnit = String((ent && ent.unitName) || '').trim();
@@ -5462,9 +5477,14 @@ const DEFAULT_SYLLABUS_CATALOG = {
           return;
         }
         const info = getUnitsAndTopicsForEntry(item);
-        saveCustomSyllabusEntry(info.clsKey, info.subjKey, uClean || (info.unitsList[0]?.unit || "1. વિશેષ એકમ"), tClean);
+        const targetUnit = uClean || (info.unitsList[0]?.unit || "1. વિશેષ એકમ");
+        item.unitName = targetUnit;
+        saveCustomSyllabusEntry(info.clsKey, info.subjKey, targetUnit, tClean);
+        if (!item._customOpen) item._customOpen = {};
+        item._customOpen.unitName = false;
+        item._customOpen.topicPoints = false;
         renderLogbookView();
-        showToast("✅ એકમ અને વિષયવસ્તુના મુદ્દા ડ્રોપડાઉનમાં સેવ થઈ ગયા!", 3500);
+        showToast("✅ એકમ અને વિષયવસ્તુના મુદ્દા કાયમી લિસ્ટમાં સેવ થઈ ગયા!", 3500);
       };
 
       function createDefaultObservationEntry(sk, clsName, dayName, pIdx) {
@@ -5908,34 +5928,42 @@ const DEFAULT_SYLLABUS_CATALOG = {
                   .concat(syl.topicsList.map(tp =>
                     '<option value="' + escHtml(tp) + '"' + (tp === curT ? ' selected' : '') + '>' + escHtml(tp) + '</option>'
                   )).join('');
-                const isCustomUnitTopicOpen = !!(ent._customOpen && ent._customOpen.unitTopic);
+                const isCustomUnitOpen = !!(ent._customOpen && ent._customOpen.unitName);
+                const isCustomTopicOpen = !!(ent._customOpen && ent._customOpen.topicPoints);
+                const clsDisplay = syl.clsKey === 'બાલવાટિકા' ? 'બાલવાટિકા' : ('ધોરણ ' + syl.clsKey);
 
-                return '<div class="obs-grid-2">' +
+                return '<div class="obs-grid-2" style="margin-bottom:10px;">' +
                   '<div class="tpl-field-box" style="margin-bottom:0;">' +
-                    '<label class="field-label">4. એકમ / પાઠનું નામ (' + escHtml(syl.clsKey) + ' — ' + escHtml(syl.subjKey) + ')</label>' +
+                    '<label class="field-label">4. એકમ / પાઠનું નામ (' + escHtml(clsDisplay) + ' — ' + escHtml(syl.subjKey) + ')</label>' +
                     '<div class="tpl-row">' +
-                      '<select style="flex:1; min-width:200px; font-weight:700;" onchange="onObsUnitDropdownChange(' + eIdx + ', this.value)">' +
+                      '<select style="flex:1; min-width:190px; font-weight:700;" onchange="onObsUnitDropdownChange(' + eIdx + ', this.value)">' +
                         unitOptsHtml +
                       '</select>' +
-                      '<button type="button" class="btn btn-custom-write btn-sm" onclick="toggleCustomTemplateWriter(' + eIdx + ', \'unitTopic\')">➕ જાતે લખો</button>' +
+                      '<button type="button" class="btn btn-custom-write btn-sm" onclick="toggleCustomTemplateWriter(' + eIdx + ', \'unitName\')">➕ જાતે લખો</button>' +
                     '</div>' +
+                    (isCustomUnitOpen
+                      ? '<div class="tpl-custom-panel" style="background:#FFFBEB; padding:8px; border-radius:6px; border:1px solid #F59E0B;">' +
+                          '<input type="text" id="customInp_' + eIdx + '_unitName" style="flex:1; min-width:160px;" value="' + escHtml(curU) + '" placeholder="નવું એકમ / પાઠનું નામ લખો..." oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); saveCustomUnitTopicToSyllabus(' + eIdx + '); }">' +
+                          '<button type="button" class="btn btn-save btn-sm" onclick="saveCustomUnitTopicToSyllabus(' + eIdx + ')">💾 એકમ સેવ કરો</button>' +
+                        '</div>'
+                      : '') +
                   '</div>' +
                   '<div class="tpl-field-box" style="margin-bottom:0;">' +
                     '<label class="field-label">5. વિષયવસ્તુના મુદ્દા</label>' +
                     '<div class="tpl-row">' +
-                      '<select style="flex:1; min-width:200px; font-weight:600;" onchange="onObsTopicDropdownChange(' + eIdx + ', this.value)">' +
+                      '<select style="flex:1; min-width:190px; font-weight:600;" onchange="onObsTopicDropdownChange(' + eIdx + ', this.value)">' +
                         topicOptsHtml +
                       '</select>' +
+                      '<button type="button" class="btn btn-custom-write btn-sm" onclick="toggleCustomTemplateWriter(' + eIdx + ', \'topicPoints\')">➕ જાતે લખો</button>' +
                     '</div>' +
+                    (isCustomTopicOpen
+                      ? '<div class="tpl-custom-panel" style="background:#FFFBEB; padding:8px; border-radius:6px; border:1px solid #F59E0B;">' +
+                          '<input type="text" id="customInp_' + eIdx + '_topicPoints" style="flex:1; min-width:160px;" value="' + escHtml(curT) + '" placeholder="વિષયવસ્તુનો મુદ્દો જાતે લખો..." oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); saveCustomUnitTopicToSyllabus(' + eIdx + '); }">' +
+                          '<button type="button" class="btn btn-save btn-sm" onclick="saveCustomUnitTopicToSyllabus(' + eIdx + ')">💾 મુદ્દો સેવ કરો</button>' +
+                        '</div>'
+                      : '') +
                   '</div>' +
-                '</div>' +
-                (isCustomUnitTopicOpen
-                  ? '<div class="tpl-custom-panel" style="background:#FFFBEB; padding:10px 12px; border-radius:8px; border:1.5px solid #F59E0B; margin-top:8px; margin-bottom:10px;">' +
-                      '<input type="text" style="flex:1; min-width:180px;" value="' + escHtml(curU) + '" placeholder="નવું એકમ / પાઠનું નામ લખો..." oninput="onObsFieldChange(' + eIdx + ', \'unitName\', this.value)">' +
-                      '<input type="text" style="flex:1.4; min-width:220px;" value="' + escHtml(curT) + '" placeholder="નવો વિષયવસ્તુનો મુદ્દો લખો..." oninput="onObsFieldChange(' + eIdx + ', \'topicPoints\', this.value)">' +
-                      '<button type="button" class="btn btn-save btn-sm" onclick="saveCustomUnitTopicToSyllabus(' + eIdx + ')">💾 અભ્યાસક્રમ લિસ્ટમાં સેવ કરો</button>' +
-                    '</div>'
-                  : '<div style="margin-bottom:10px;"></div>');
+                '</div>';
               })() +
 
               '<div class="obs-grid-4">' +
