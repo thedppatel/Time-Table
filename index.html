@@ -667,13 +667,7 @@
         <input type="password" id="loginPin" class="num" placeholder="તમારો Secret PIN નાખો" onkeydown="if(event.key==='Enter') submitSchoolLogin()">
       </div>
 
-      <details style="margin-bottom:14px; border:1px solid #CBD5E1; border-radius:8px; padding:8px 10px; background:#F8FAFC;">
-        <summary style="cursor:pointer; font-size:12.5px; font-weight:700; color:#1E1B4B;">🔥 Firebase Database URL (પ્રથમ વખત સેટ કરવા અહીં ક્લિક કરો)</summary>
-        <div style="margin-top:8px;">
-          <input type="text" id="loginFirebaseUrlInput" class="num" style="font-size:12.5px;" placeholder="https://your-project-default-rtdb.firebaseio.com" onchange="saveFirebaseUrlFromLogin(this.value)">
-          <div style="font-size:11px; color:#64748B; margin-top:4px;">એક વખત Firebase URL સેવ કરશો પછી બધા ડિવાઇસમાં આપમેળે સિંક થશે.</div>
-        </div>
-      </details>
+
 
       <div style="margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
         <label style="display:inline-flex; align-items:center; gap:6px; font-size:13.5px; cursor:pointer;">
@@ -962,15 +956,25 @@
             <input type="text" id="admSchoolName" placeholder="દા.ત. કણભા પ્રાથમિક શાળા">
           </div>
           <div>
-            <label class="field-label">શાળાનો Gmail ID *</label>
-            <input type="email" id="admEmail" placeholder="school@gmail.com">
+            <label class="field-label">તાલુકો *</label>
+            <input type="text" id="admTaluka" placeholder="દા.ત. દસ્ક્રોઈ">
           </div>
         </div>
         <div class="grid-3" style="margin-bottom:10px;">
           <div>
+            <label class="field-label">જિલ્લો *</label>
+            <input type="text" id="admDistrict" placeholder="દા.ત. અમદાવાદ">
+          </div>
+          <div>
+            <label class="field-label">શાળાનો Gmail ID *</label>
+            <input type="email" id="admEmail" placeholder="school@gmail.com">
+          </div>
+          <div>
             <label class="field-label">Secret PIN *</label>
             <input type="text" id="admPin" class="num" placeholder="દા.ત. 4589">
           </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
           <div>
             <label class="field-label">સબ્સ્ક્રિપ્શન એક્સપાયરી તારીખ</label>
             <input type="date" id="admExpiry" class="num" value="2027-06-30">
@@ -996,6 +1000,7 @@
             <tr>
               <th>DISE કોડ</th>
               <th>શાળાનું નામ</th>
+              <th>તાલુકો / જિલ્લો</th>
               <th>Gmail ID</th>
               <th>PIN</th>
               <th>Expiry</th>
@@ -1258,9 +1263,14 @@
 
       document.getElementById('btnAdminPanel').style.display = currentSession.isAdmin ? 'inline-flex' : 'none';
 
+      const schoolLocCombined = [
+        res.school.taluka ? ("તા. " + res.school.taluka) : "",
+        res.school.district ? ("જિ. " + res.school.district) : ""
+      ].filter(Boolean).join(", ") || "તા. દસ્ક્રોઈ, જિ. અમદાવાદ";
+
       appData = {
         schoolName: currentSession.schoolName,
-        schoolLocation: "તા. દસ્ક્રોઈ, જિ. અમદાવાદ",
+        schoolLocation: schoolLocCombined,
         academicYear: "2026-27",
         shifts: { morning: makeDefaultShift("morning"), afternoon: makeDefaultShift("afternoon") }
       };
@@ -1311,6 +1321,8 @@
       document.getElementById('admOriginalDise').value = "";
       document.getElementById('admDise').value = "";
       document.getElementById('admSchoolName').value = "";
+      document.getElementById('admTaluka').value = "";
+      document.getElementById('admDistrict').value = "";
       document.getElementById('admEmail').value = "";
       document.getElementById('admPin').value = Math.floor(1000 + Math.random() * 9000).toString();
       document.getElementById('admExpiry').value = "2027-06-30";
@@ -1320,9 +1332,13 @@
     function buildSchoolInviteText(s) {
       const baseUrl = (currentSession && currentSession.appUrl ? currentSession.appUrl : window.location.href).split('?')[0].split('#')[0];
       const directLink = baseUrl + '?dise=' + encodeURIComponent(s.dise);
+      const locLine = (s.taluka || s.district)
+        ? ("📍 તાલુકો: " + (s.taluka || "-") + ", જિલ્લો: " + (s.district || "-") + "\n")
+        : "";
       return (
         "🏫 *એડવાન્સ શાળા સમયપત્રક & આચાર્ય લોગબુક એપ*\n" +
         "શાળા: *" + s.schoolName + "* (DISE: " + s.dise + ")\n" +
+        locLine +
         "🔗 લિંક: " + directLink + "\n" +
         "📧 Gmail ID: " + s.email + "\n" +
         "🔑 Secret PIN: *" + s.pin + "*\n" +
@@ -1341,7 +1357,7 @@
     function renderAdminSchoolsTable() {
       const tbody = document.getElementById('adminSchoolsBody');
       if (!adminSchoolsCache || adminSchoolsCache.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7">કોઈ શાળા રજિસ્ટર્ડ નથી.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8">કોઈ શાળા રજિસ્ટર્ડ નથી.</td></tr>';
         return;
       }
       const svgCopy = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
@@ -1357,9 +1373,11 @@
           ? '<span class="badge ok">✅ Active</span>'
           : '<span class="badge err">⛔ Suspended</span>';
         const isPrimaryAdmin = (s.dise === '24070607601');
+        const locText = [s.taluka ? ('તા. ' + s.taluka) : '', s.district ? ('જિ. ' + s.district) : ''].filter(Boolean).join(', ') || '-';
         return '<tr>' +
           '<td class="num" style="font-weight:700;">' + escHtml(s.dise) + '</td>' +
           '<td style="font-weight:700; text-align:left;">' + escHtml(s.schoolName) + '</td>' +
+          '<td style="font-size:12.5px; text-align:left;">' + escHtml(locText) + '</td>' +
           '<td class="num" style="font-size:12.5px;">' + escHtml(s.email) + '</td>' +
           '<td class="num" style="font-weight:700; color:#2563EB;">' + escHtml(s.pin) + '</td>' +
           '<td class="num">' + escHtml(s.expiryDate || '') + '</td>' +
@@ -1368,13 +1386,9 @@
             '<div class="act-btn-group">' +
               '<button type="button" class="act-icon-btn act-copy" title="લિંક અને લૉગિન વિગત કોપી કરો" onclick="copySchoolInvite(' + idx + ')">' + svgCopy + '</button>' +
               '<button type="button" class="act-icon-btn act-wa" title="સીધું WhatsApp પર મોકલો" onclick="shareSchoolWhatsApp(' + idx + ')">' + svgWa + '</button>' +
-              (!isPrimaryAdmin
-                ? '<button type="button" class="act-icon-btn ' + (isActive ? 'act-pause' : 'act-resume') + '" title="' + (isActive ? 'શાળા સસ્પેન્ડ (Pause) કરો' : 'શાળા ફરી ચાલુ (Active) કરો') + '" onclick="toggleAdminSchoolStatus(' + idx + ')">' + (isActive ? svgPause : svgPlay) + '</button>'
-                : '') +
+              '<button type="button" class="act-icon-btn ' + (isActive ? 'act-pause' : 'act-resume') + '" title="' + (isActive ? 'શાળા સસ્પેન્ડ (Pause) કરો' : 'શાળા ફરી ચાલુ (Active) કરો') + '" onclick="toggleAdminSchoolStatus(' + idx + ')">' + (isActive ? svgPause : svgPlay) + '</button>' +
               '<button type="button" class="act-icon-btn act-edit" title="વિગત સુધારો (Edit)" onclick="editAdminSchool(' + idx + ')">' + svgEdit + '</button>' +
-              (!isPrimaryAdmin
-                ? '<button type="button" class="act-icon-btn act-del" title="શાળા ડિલીટ કરો" onclick="deleteAdminSchool(\'' + escHtml(s.dise) + '\')">' + svgDel + '</button>'
-                : '') +
+              '<button type="button" class="act-icon-btn act-del" title="શાળા ડિલીટ કરો" onclick="deleteAdminSchool(\'' + escHtml(s.dise) + '\')">' + svgDel + '</button>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -1388,6 +1402,8 @@
       document.getElementById('admOriginalDise').value = s.dise;
       document.getElementById('admDise').value = s.dise;
       document.getElementById('admSchoolName').value = s.schoolName;
+      document.getElementById('admTaluka').value = s.taluka || "";
+      document.getElementById('admDistrict').value = s.district || "";
       document.getElementById('admEmail').value = s.email;
       document.getElementById('admPin').value = s.pin;
       document.getElementById('admExpiry').value = s.expiryDate || "2027-06-30";
@@ -4162,6 +4178,8 @@
         {
           dise: '24070607601',
           schoolName: 'ઝાણું પ્રાથમિક શાળા',
+          taluka: 'દસ્ક્રોઈ',
+          district: 'અમદાવાદ',
           email: 'ahm06zanu@gmail.com',
           pin: '1234',
           status: 'Active',
@@ -4396,14 +4414,16 @@
         const obj = {
           dise: document.getElementById('admDise').value.trim(),
           schoolName: document.getElementById('admSchoolName').value.trim(),
+          taluka: document.getElementById('admTaluka').value.trim(),
+          district: document.getElementById('admDistrict').value.trim(),
           email: document.getElementById('admEmail').value.trim().toLowerCase(),
           pin: document.getElementById('admPin').value.trim(),
           expiryDate: document.getElementById('admExpiry').value,
           status: document.getElementById('admStatus').value,
           createdAt: new Date().toISOString().slice(0, 10)
         };
-        if (!obj.dise || !obj.schoolName || !obj.email || !obj.pin) {
-          alert("⚠️ બધી ફરજિયાત વિગતો ભરો.");
+        if (!obj.dise || !obj.schoolName || !obj.taluka || !obj.district || !obj.email || !obj.pin) {
+          alert("⚠️ DISE કોડ, શાળાનું નામ, તાલુકો, જિલ્લો, Gmail ID અને Secret PIN બધી વિગતો ભરો.");
           return;
         }
         const list = await fetchRegistryFromFirebaseOrLocal();
@@ -4433,7 +4453,11 @@
 
       window.toggleAdminSchoolStatus = async function(idx) {
         const s = adminSchoolsCache[idx];
-        if (!s || s.dise === '24070607601') return;
+        if (!s) return;
+        if (s.dise === '24070607601') {
+          showToast("🛡️ મુખ્ય સુપર એડમિન શાળા (24070607601) સસ્પેન્ડ કરી શકાતી નથી.", 3500);
+          return;
+        }
         const nextStatus = ((s.status || 'Active') === 'Active') ? 'Suspended' : 'Active';
         const confirmMsg = nextStatus === 'Suspended'
           ? "શું તમે '" + s.schoolName + "' નું એકાઉન્ટ અસ્થાયી રૂપે બંધ (Pause / Suspended) કરવા માંગો છો?"
@@ -4459,7 +4483,10 @@
       };
 
       window.deleteAdminSchool = async function(dise) {
-        if (dise === '24070607601') return;
+        if (dise === '24070607601') {
+          showToast("🛡️ મુખ્ય સુપર એડમિન શાળા (24070607601) ડિલીટ કરી શકાતી નથી.", 3500);
+          return;
+        }
         if (!confirm("શું તમે ખરેખર DISE " + dise + " વાળી શાળા દૂર કરવા માંગો છો?")) return;
         const list = (await fetchRegistryFromFirebaseOrLocal()).filter(x => x.dise !== dise);
         writeLocalRegistry(list);
