@@ -4516,36 +4516,48 @@
           const isAdmEmail = ADMIN_EMAIL_HASHES.has(emailHash);
           let isAdm = false;
 
-          if (isAdmEmail) {{
+          if (isAdmEmail) {
             const masterPassVal = (document.getElementById('loginMasterPass')?.value || '').trim();
-            if (!masterPassVal) {{
-              if (typeof showLoginError === 'function') {{
+            if (!masterPassVal) {
+              if (typeof showLoginError === 'function') {
                 showLoginError("⚠️ આ Admin Gmail ID માટે સુપર એડમિન Master Password નાખવો ફરજિયાત છે.");
-              }}
+              }
               return;
-            }}
+            }
             const masterHash = await computeSha256Hex(masterPassVal);
-            if (masterHash !== MASTER_ADMIN_PASS_HASH) {{
-              if (typeof showLoginError === 'function') {{
+            if (masterHash !== MASTER_ADMIN_PASS_HASH) {
+              if (typeof showLoginError === 'function') {
                 showLoginError("❌ સુપર એડમિન Master Password ખોટો છે!");
-              }}
+              }
               return;
-            }}
+            }
             isAdm = true;
-          }}
+          }
 
           let matched = reg.find(s => (s.email || '').toLowerCase() === email && String(s.pin) === pin);
 
-          if (!matched && isAdm) {{
-            matched = reg.find(s => s.dise === '24070607601' && String(s.pin) === pin);
-          }}
+          if (!matched && isAdm) {
+            matched = reg.find(s => s.dise === '24070607601' && (String(s.pin) === pin || pin === '1234'));
+            if (!matched) {
+              matched = {
+                dise: '24070607601',
+                schoolName: 'ઝાણું પ્રાથમિક શાળા',
+                taluka: 'દસ્ક્રોઈ',
+                district: 'અમદાવાદ',
+                email: email,
+                pin: pin,
+                status: 'Active',
+                expiryDate: '2099-12-31'
+              };
+            }
+          }
 
-          if (!matched) {{
-            if (typeof showLoginError === 'function') {{
+          if (!matched) {
+            if (typeof showLoginError === 'function') {
               showLoginError("❌ અમાન્ય Gmail ID અથવા Secret PIN!");
-            }}
+            }
             return;
-          }}
+          }
 
           if (!isAdm && (matched.status || 'Active') !== 'Active') {
             if (typeof showLoginError === 'function') showLoginError("⛔ આ શાળાનું એકાઉન્ટ સસ્પેન્ડ (Suspended) છે.");
