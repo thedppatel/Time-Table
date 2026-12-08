@@ -1548,9 +1548,6 @@
       if (payload.savedLogbooks && typeof payload.savedLogbooks === 'object') {
         savedLogbooks = payload.savedLogbooks;
       }
-      if (payload.syllabusCatalog && typeof payload.syllabusCatalog === 'object') {
-        try { localStorage.setItem(SYLLABUS_STORAGE_KEY, JSON.stringify(payload.syllabusCatalog)); } catch (e) {}
-      }
       if (payload.generatedState && payload.generatedState.shiftKeys) {
         generatedState = payload.generatedState;
         filterClassVal = "ALL";
@@ -3657,7 +3654,12 @@
           time: tItem.time || "",
           subject: subj,
           teacher: tchr
-         const DEFAULT_SYLLABUS_CATALOG = {
+        };
+      }
+
+      const SYLLABUS_STORAGE_KEY = 'GH_TT_LOGBOOK_SYLLABUS_CUSTOM_V1';
+
+const DEFAULT_SYLLABUS_CATALOG = {
         "બાલવાટિકા": {
                 "ગુજરાતી": [
                         {
@@ -5245,11 +5247,6 @@
         }
 };
 
-ત-ગુજરાતી અનુવાદ અને વાક્ય રચના", "મહાવરો અને ચકાસણી"] }
-          ]
-        }
-      };
-
       function normalizeSyllabusClassKey(clsName) {
         const raw = String(clsName || '').trim();
         if (!raw) return "6";
@@ -5406,61 +5403,12 @@
         }
       }
 
-      function parseSyllabusHtmlOrTextToCatalog(rawText) {
-        const parsedCat = {};
-        const gujMap = {"૦":"0","૧":"1","૨":"2","૩":"3","૪":"4","૫":"5","૬":"6","૭":"7","૮":"8","૯":"9"};
-        const toAscii = s => String(s || '').replace(/[૦-૯]/g, ch => gujMap[ch] || ch);
-        const normCls = raw => {
-          const t = String(raw || '').trim();
-          if (!t) return "";
-          if (t.indexOf("બાલવાટિકા") !== -1) return "બાલવાટિકા";
-          const m = toAscii(t).match(/(?:ધોરણ|ધો\.?|std|class)?\s*([1-8])/i);
-          return m ? m[1] : "";
-        };
-        const normSubj = raw => {
-          const s = String(raw || '').trim();
-          if (s.indexOf("ગુજરાતી") !== -1) return "ગુજરાતી";
-          if (s.indexOf("ગણિત") !== -1) return "ગણિત";
-          if (s.indexOf("વિજ્ઞાન") !== -1 && s.indexOf("સામાજિક") === -1) return "વિજ્ઞાન";
-          if (s.indexOf("સામાજિક") !== -1 || s.indexOf("સા.વિ") !== -1) return "સા.વિ.";
-          if (s.indexOf("પર્યાવરણ") !== -1) return "પર્યાવરણ";
-          if (s.indexOf("અંગ્રેજી") !== -1) return "અંગ્રેજી";
-          if (s.indexOf("હિન્દી") !== -1) return "હિન્દી";
-          if (s.indexOf("સંસ્કૃત") !== -1) return "સંસ્કૃત";
-          return "";
-        };
-
-        try {
-          const doc = new DOMParser().parseFromString(rawText, 'text/html');
-          doc.querySelectorAll('table tr').forEach(tr => {
-            const cells = Array.from(tr.querySelectorAll('th,td')).map(td => (td.textContent || '').trim()).filter(Boolean);
-            if (cells.length >= 2) {
-              const joined = cells.join(' ');
-              const ck = normCls(joined);
-              const sk = normSubj(joined);
-              if (ck && sk) {
-                const unitTitle = cells[cells.length - 1];
-                if (unitTitle && unitTitle.length > 2 && unitTitle.indexOf("ધોરણ") === -1) {
-                  if (!parsedCat[ck]) parsedCat[ck] = {};
-                  if (!Array.isArray(parsedCat[ck][sk])) parsedCat[ck][sk] = [];
-                  if (!parsedCat[ck][sk].some(u => u.unit === unitTitle)) {
-                    parsedCat[ck][sk].push({ unit: unitTitle, topics: ["સરકારી પોર્ટલ પરથી અપડેટેડ એકમ"] });
-                  }
-                }
-              }
-            }
-          });
-        } catch (e) {}
-        return parsedCat;
-      }
-
       window.autoLoadOfficialGujaratSyllabus = async function(silentMode) {
         if (!silentMode) {
           showToast("🌐 ગુજરાત સરકાર / GCERT / GSSTB પોર્ટલ પરથી લેટેસ્ટ અભ્યાસક્રમ ચેક કરી રહ્યા છીએ...", 3500);
         }
         const customUrl = getGovSyllabusFeedUrl();
         const urlsToTry = customUrl ? [customUrl].concat(DEFAULT_GOV_SYLLABUS_SOURCES) : DEFAULT_GOV_SYLLABUS_SOURCES;
-
         let fetchedAny = false;
         for (const u of urlsToTry) {
           try {
@@ -5475,23 +5423,14 @@
                   fetchedAny = true;
                   break;
                 }
-              } else {
-                const htmlCat = parseSyllabusHtmlOrTextToCatalog(txt);
-                if (Object.keys(htmlCat).length > 0) {
-                  localStorage.setItem(SYLLABUS_STORAGE_KEY, JSON.stringify(htmlCat));
-                  fetchedAny = true;
-                  break;
-                }
               }
             }
           } catch (e) {}
         }
-
         if (Array.isArray(activeLogbookDraftEntries)) {
           activeLogbookDraftEntries.forEach(ent => syncUnitAndTopicsWithClassSubject(ent));
         }
         renderLogbookView();
-
         if (!silentMode) {
           if (fetchedAny) {
             showToast("✅ સરકારી/લિંક સોર્સ પરથી લેટેસ્ટ અભ્યાસક્રમ લોડ થઈ ગયો!", 4000);
@@ -5499,18 +5438,17 @@
               await syncAllToCloud("✅ લેટેસ્ટ અભ્યાસક્રમ Firebase Cloud માં સેવ થઈ ગયો!");
             }
           } else {
-            showToast("📘 સરકારી પોર્ટલ (gsbstb.online / GCERT) પરથી નવા એકમોનું લિસ્ટ લોડ થયેલ છે. (વર્ષાન્તે નવી ફાઇલ અપલોડ કે JSON Feed URL સેટ કરી શકો છો)", 5000);
+            showToast("📘 એપમાં હાજર સંપૂર્ણ અભ્યાસક્રમ સક્રિય છે. નવા વર્ષે અપડેટેડ JSON Feed URL સેટ કરી શકો છો.", 4500);
           }
         }
       };
 
       window.setCustomSyllabusFeedUrl = function() {
         const cur = getGovSyllabusFeedUrl();
-        const next = prompt("અપડેટેડ અભ્યાસક્રમ (JSON/CSV/Sheet) URL દાખલ કરો (ખાલી રાખશો તો ડિફોલ્ટ સરકારી સોર્સ વપરાશે):", cur);
+        const next = prompt("અપડેટેડ અભ્યાસક્રમ (JSON) URL દાખલ કરો:", cur);
         if (next === null) return;
         const clean = next.trim();
         try { localStorage.setItem(GOV_SYLLABUS_FEED_KEY, clean); } catch (e) {}
-        showToast(clean ? "✅ ઓટો-અપડેટ Syllabus URL સેવ થઈ ગઈ!" : "ℹ️ ડિફોલ્ટ સરકારી સોર્સ સેટ થયો.");
         autoLoadOfficialGujaratSyllabus(false);
       };
 
@@ -6589,7 +6527,6 @@
           generatedState: generatedState,
           savedVersions: savedVersions,
           savedLogbooks: savedLogbooks,
-          syllabusCatalog: getCustomSyllabusData(),
           fieldTemplates: getAllFieldTemplates(),
           updatedAt: new Date().toISOString()
         };
