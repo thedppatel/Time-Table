@@ -889,7 +889,7 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
               <strong style="font-size:15px; color:#1E1B4B;">📚 ધોરણ - વિષય - શિક્ષક ફાળવણી ટેબલ</strong>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                <button class="btn btn-load btn-sm" onclick="autoBalanceClassPeriods()">⚖️ દરેક વર્ગના તાસ ઓટો-બેલેન્સ કરો</button>
+                <button class="btn btn-load btn-sm" onclick="autoBalanceClassPeriods()">⚖️ દરેક વર્ગના તાસ ઓટો-બેલેન્સ કરો</button><button class="btn btn-save btn-sm" onclick="evenDistributeClassPeriods()">🔢 બધા વિષયોમાં તાસ સરખા વહેંચો</button>
                 <button class="btn btn-save btn-sm" onclick="addAllocationRow()">➕ નવી લાઇન ઉમેરો</button>
                 <button class="btn btn-danger btn-sm" onclick="clearShiftRows()">🗑️ બધી લાઇન સાફ કરો</button>
               </div>
@@ -1811,7 +1811,15 @@
             '<td class="num" style="font-weight:600; color:#64748B;">' + (idx + 1) + '</td>' +
             '<td><input type="text" value="' + escHtml(r.cls) + '" placeholder="વર્ગ / ધોરણ" oninput="updateRow(' + idx + ',\'cls\',this.value)"></td>' +
             '<td><input type="text" value="' + escHtml(r.subject) + '" placeholder="વિષય" oninput="updateRow(' + idx + ',\'subject\',this.value)"></td>' +
-            '<td><input type="text" list="teacherSuggestions" class="tchr-inp"' + overStyle + ' value="' + escHtml(r.teacher) + '" placeholder="શિક્ષક પસંદ કરો / લખો" oninput="updateRow(' + idx + ',\'teacher\',this.value)"></td>' +
+            '<td>' +
+              '<div style="display:flex; gap:3px; align-items:center;">' +
+                '<input type="text" list="teacherSuggestions" id="tchrInp_' + idx + '" class="tchr-inp"' + overStyle + ' value="' + escHtml(r.teacher) + '" placeholder="શિક્ષક લખો / પસંદ કરો" oninput="updateRow(' + idx + ',\'teacher\',this.value)" style="flex:1; min-width:95px;">' +
+                '<select aria-label="શિક્ષક પસંદ કરો" onchange="if(this.value){ const el=document.getElementById(\'tchrInp_' + idx + '\'); if(el){ el.value=this.value; } updateRow(' + idx + ',\'teacher\',this.value); renderAllocationTable(); }" style="width:28px; padding:4px 2px; font-size:12px; flex-shrink:0;" title="અગાઉ લખેલ શિક્ષક પસંદ કરો">' +
+                  '<option value="">▾</option>' +
+                  Array.from(new Set(['morning', 'afternoon'].flatMap(k => (appData.shifts[k]?.rows || []).map(x => (x.teacher || '').trim()).filter(Boolean)))).map(t => '<option value="' + escHtml(t) + '"' + (t === (r.teacher || '').trim() ? ' selected' : '') + '>' + escHtml(t) + '</option>').join('') +
+                '</select>' +
+              '</div>' +
+            '</td>' +
             '<td><input type="number" class="num" min="1" max="60" value="' + (r.periods || '') + '" oninput="updateRow(' + idx + ',\'periods\',parseInt(this.value,10)||0)"></td>' +
             '<td><select onchange="updateRow(' + idx + ',\'consec\',this.value)"><option value="ના"' + (r.consec !== 'હા' ? ' selected' : '') + '>ના</option><option value="હા"' + (r.consec === 'હા' ? ' selected' : '') + '>હા</option></select></td>' +
             '<td><select onchange="updateRow(' + idx + ',\'isCT\',this.value)"><option value="ના"' + (r.isCT !== 'હા' ? ' selected' : '') + '>ના</option><option value="હા"' + (r.isCT === 'હા' ? ' selected' : '') + '>હા</option></select></td>' +
@@ -1887,8 +1895,36 @@
       });
 
       document.getElementById('quickClassName').value = "";
+      autoBalanceClassPeriods();
       renderSetupUI();
-      showToast('✅ "' + clsName + '" ના ' + subjects.length + ' વિષયો (કુલ ' + targetSlots + ' તાસ) ઉમેરાઈ ગયા! હવે શિક્ષક પસંદ કરો.', 4500);
+      showToast('✅ "' + clsName + '" ના ' + subjects.length + ' વિષયોના તાસ (કુલ ' + targetSlots + ') ઓટો-બેલેન્સ થઈને ઉમેરાઈ ગયા!', 4500);
+    }
+
+    function evenDistributeClassPeriods() {
+      const sh = appData.shifts[activeShiftKey];
+      const maxSlots = getShiftWeeklySlots(sh);
+      const classGroups = {};
+      sh.rows.forEach((r, idx) => {
+        const c = (r.cls || "").trim();
+        if (c) {
+          if (!classGroups[c]) classGroups[c] = [];
+          classGroups[c].push(idx);
+        }
+      });
+      const clsNames = Object.keys(classGroups);
+      if (clsNames.length === 0) { showToast("⚠️ ટેબલમાં કોઈ વર્ગ નથી."); return; }
+      clsNames.forEach(c => {
+        const indices = classGroups[c];
+        const n = indices.length;
+        const baseP = Math.floor(maxSlots / n);
+        let rem = maxSlots % n;
+        indices.forEach(rIdx => {
+          sh.rows[rIdx].periods = Math.max(1, baseP + (rem > 0 ? 1 : 0));
+          if (rem > 0) rem--;
+        });
+      });
+      renderAllocationTable();
+      showToast("🔢 બધા વિષયોમાં તાસ (" + maxSlots + " કુલ) સરખા વહેંચાઈ ગયા!", 4000);
     }
 
     function autoBalanceClassPeriods() {
@@ -1908,15 +1944,28 @@
 
       clsNames.forEach(c => {
         const indices = classGroups[c];
+        const n = indices.length;
+        if (n === 0) return;
+        const baseP = Math.floor(maxSlots / n);
+        let rem = maxSlots % n;
+        indices.forEach((rIdx) => {
+          const curP = parseInt(sh.rows[rIdx].periods, 10) || 0;
+          if (curP === 0) {
+            sh.rows[rIdx].periods = Math.max(1, baseP + (rem > 0 ? 1 : 0));
+            if (rem > 0) rem--;
+          } else {
+            sh.rows[rIdx].periods = Math.max(1, curP);
+          }
+        });
         let sum = indices.reduce((acc, i) => acc + (parseInt(sh.rows[i].periods, 10) || 1), 0);
         let ptr = 0;
         while (sum < maxSlots) {
-          const rIdx = indices[ptr % indices.length];
+          const rIdx = indices[ptr % n];
           sh.rows[rIdx].periods = (parseInt(sh.rows[rIdx].periods, 10) || 0) + 1;
           sum++; ptr++;
         }
-        while (sum > maxSlots && sum > indices.length) {
-          const rIdx = indices[ptr % indices.length];
+        while (sum > maxSlots && sum > n) {
+          const rIdx = indices[ptr % n];
           if ((parseInt(sh.rows[rIdx].periods, 10) || 0) > 1) {
             sh.rows[rIdx].periods--;
             sum--;
@@ -4401,6 +4450,40 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "નિબંધ લેખન (મારી પ્રિય રમત)",
                                         "સંપૂર્ણ વ્યાકરણ પુનરાવર્તન"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૧: કૂકડો બોલે કૂકડેકૂક",
+                                "topics": [
+                                        "સવારનું વાતાવરણ અને પંખીઓની દિનચર્યા",
+                                        "શબ્દ વાંચન અને વાક્ય રચના"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૨: મારી વાત",
+                                "topics": [
+                                        "બાળકોના રોજિંદા અનુભવો",
+                                        "સંવાદ અને લેખન અભ્યાસ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૩: શિયાળની ચતુરાઈ",
+                                "topics": [
+                                        "બુદ્ધિચાતુર્યની વાર્તા",
+                                        "પ્રશ્નોત્તર અને જોડણી"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૪: રંગોનો તહેવાર",
+                                "topics": [
+                                        "તહેવારોની ઉજવણી અને રંગ પરિચય",
+                                        "ફકરા વાંચન અને લેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૫: વાર્ષિક પુનરાવર્તન",
+                                "topics": [
+                                        "સત્ર ૧ અને સત્ર ૨ ના મુદ્દાઓનું પુનરાવર્તન"
+                                ]
                         }
                 ],
                 "ગણિત": [
@@ -4514,6 +4597,47 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "૧ રૂપિયો = ૧૦૦ પૈસા",
                                         "નાણાંના સરવાળા અને બાદબાકી",
                                         "બિલ બનાવવું અને હિસાબ કરવો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: વધુ ભારે કોણ? (વજન)",
+                                "topics": [
+                                        "ગ્રામ અને કિલોગ્રામ એકમો",
+                                        "વજનિયા અને ત્રાજવાનો ઉપયોગ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: કેટલા વખત? (ગુણાકાર)",
+                                "topics": [
+                                        "પુનરાવર્તિત સરવાળા પરથી ગુણાકાર",
+                                        "ઘડિયા અને ગુણાકારના દાખલા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: ભાત (પેટર્ન) ની રમત",
+                                "topics": [
+                                        "સંખ્યા અને આકાર પેટર્ન",
+                                        "એકી અને બેકી સંખ્યાઓ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧: જગ અને મગ (પ્રવાહી માપન)",
+                                "topics": [
+                                        "લિટર અને મિલિલિટર સમજ",
+                                        "પ્રવાહી માપનના વ્યવહારિક દાખલા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨: આપણે ભાગ પાડી શકીશું? (ભાગાકાર)",
+                                "topics": [
+                                        "સરખા ભાગ અને ભાગાકાર",
+                                        "ભાગાકારના સરળ કોયડા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૩: સ્માર્ટ ચાર્ટ અને રૂપિયા-પૈસા",
+                                "topics": [
+                                        "આવૃત્તિ ચિહ્નો, ચિત્રાલેખ અને નાણાં ગણતરી"
                                 ]
                         }
                 ],
@@ -4685,6 +4809,39 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "સજીવ અને નિર્જીવ ઘટકો",
                                         "પર્યાવરણમાં પરસ્પર નિર્ભરતા"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૩: આપણી લાગણીઓની ભાગીદારી",
+                                "topics": [
+                                        "દિવ્યાંગ વ્યક્તિઓ પ્રત્યે સંવેદના",
+                                        "બ્રેઇલ લિપિ પરિચય"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૪: આપણો ખોરાક અને ઔષધિઓ",
+                                "topics": [
+                                        "વનસ્પતિ અને પ્રાણીમાંથી મળતો ખોરાક",
+                                        "ઔષધીય છોડનો ઉપયોગ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૫: માટીની મજા અને કુંભારકામ",
+                                "topics": [
+                                        "માટીના વાસણો અને રમકડાં",
+                                        "માટીકામ પ્રવૃત્તિ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૬-૧૮: ઘર, પત્ર અને રમતો",
+                                "topics": [
+                                        "વિવિધ ઘરો, ટપાલ વ્યવસ્થા અને રમતોના નિયમો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૯-૨૪: પ્રાણી, પાણી અને પર્યાવરણ",
+                                "topics": [
+                                        "પ્રાણીઓની સંભાળ, જળ સંરક્ષણ અને દિશાઓ"
+                                ]
                         }
                 ]
         },
@@ -4768,6 +4925,40 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "અકબર-બીરબલની ચતુરાઈ કથા",
                                         "હાસ્ય અને બુદ્ધિચાતુર્ય",
                                         "સંપૂર્ણ વ્યાકરણ અને લેખન મૂલ્યાંકન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૧: શ્રવણ પિતૃભક્તિ",
+                                "topics": [
+                                        "માતા-પિતા પ્રત્યે સેવા અને આદર",
+                                        "શબ્દાર્થ અને પ્રશ્નોત્તર"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૨: ચતુર બીરબલ",
+                                "topics": [
+                                        "હાસ્ય અને બુદ્ધિચાતુર્યની કથા",
+                                        "રૂઢિપ્રયોગો અને વાક્ય રચના"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૩: આપણી ધરતી, આપણું આકાશ",
+                                "topics": [
+                                        "પ્રકૃતિ અને સૂર્ય-ચંદ્ર-તારા પરિચય",
+                                        "નિબંધ લેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૪: સ્વચ્છતા ત્યાં પ્રભુતા",
+                                "topics": [
+                                        "વ્યક્તિગત અને જાહેર સ્વચ્છતા",
+                                        "સંવાદ અને અહેવાલ લેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૫: વાર્ષિક પુનરાવર્તન",
+                                "topics": [
+                                        "સત્ર ૧ અને સત્ર ૨ ના વ્યાકરણ અને પાઠોનું પુનરાવર્તન"
                                 ]
                         }
                 ],
@@ -4881,6 +5072,44 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "વર્તુળ આલેખ (પાય ચાર્ટ) ની પ્રાથમિક સમજ",
                                         "સ્તંભ આલેખ પરથી પ્રશ્નોના જવાબ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: ગાડા અને પૈડાં (વર્તુળ)",
+                                "topics": [
+                                        "વર્તુળ, ત્રિજ્યા અને વ્યાસ",
+                                        "પરિકરથી વર્તુળ દોરવું"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: અડધું અને પા (અપૂર્ણાંક)",
+                                "topics": [
+                                        "અડધું, પા, પોણું અને સમાન ભાગ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: પેટર્ન (ભાત) ની રમત",
+                                "topics": [
+                                        "સંખ્યા-અક્ષર પેટર્ન અને જાદુઈ ચોરસ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧: ઘડિયા અને ભાગાકાર",
+                                "topics": [
+                                        "મોટા ઘડિયા, ભાગાકાર અને શેષ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨: કેટલું ભારે? કેટલું હલકું?",
+                                "topics": [
+                                        "કિલોગ્રામ અને ગ્રામ રૂપાંતર",
+                                        "વજન ગણતરી"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૩-૧૪: પરિમિતિ, ક્ષેત્રફળ અને સ્માર્ટ ચાર્ટ",
+                                "topics": [
+                                        "પરિમિતિ, ક્ષેત્રફળ અને આલેખ વાંચન"
                                 ]
                         }
                 ],
@@ -5059,6 +5288,36 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "જિલ્લાની ભૌગોલિક અને ઐતિહાસિક વિગતો",
                                         "તાલુકા, નદીઓ, પાક અને જોવાલાયક સ્થળો"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૪: રાજુનું ખેતર",
+                                "topics": [
+                                        "ખેતીના તબક્કા અને ઓજારો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૫: બજારથી ઘર સુધી",
+                                "topics": [
+                                        "શાકભાજી વિક્રેતા અને તાજા-વાસી ખોરાક"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૬: કામનો મહિનો",
+                                "topics": [
+                                        "પક્ષીઓના માળા અને વિશેષતાઓ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૭-૨૦: શહેર-ગામ, પાણી અને સમૂહભોજન",
+                                "topics": [
+                                        "શહેરી જીવન, પાણી શુદ્ધિકરણ અને સમૂહભોજન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૨૧-૨૫: કુટુંબ, પટોળાં અને મારો જિલ્લો",
+                                "topics": [
+                                        "પટોળાં કળા, ઋતુઓ અને જિલ્લાની માહિતી"
+                                ]
                         }
                 ],
                 "હિન્દી": [
@@ -5109,6 +5368,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "प्रमुख त्योहार, सप्ताह के दिन और महीनों के नाम",
                                         "पूरे वर्ष के पाठों का अभ्यास"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — इकाई ८: पशु-पक्षी और उनका भोजन",
+                                "topics": [
+                                        "पशु-पक्षियों के नाम और स्वभाव"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — इकाई ९: फल, फूल और सब्जियाँ",
+                                "topics": [
+                                        "हिन्दी में फल, फूल और सब्जियों की पहचान"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — इकाई १०: दिन, महीने और मौसम",
+                                "topics": [
+                                        "सप्ताह के दिन, महीने और ऋतुएँ"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — इकाई ११: वार्षिक पुनरावर्तन",
+                                "topics": [
+                                        "सत्र १ और सत्र २ का संपूर्ण अभ्यास"
                                 ]
                         }
                 ]
@@ -5234,6 +5517,52 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "પરોપકાર, મૈત્રી અને વિદ્યાનું મહત્ત્વ",
                                         "સુભાષિત અર્થ વિસ્તાર"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૮: ચરણોમાં",
+                                "topics": [
+                                        "પ્રભાત વર્ણન કાવ્ય",
+                                        "સમાનાર્થી શબ્દો અને વાક્ય રચના"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૯: કદર",
+                                "topics": [
+                                        "વાલા કેસરિયાની લોકકથા",
+                                        "કહેવતો અને રૂઢિપ્રયોગો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૦: ભૂલની સજા",
+                                "topics": [
+                                        "અબ્રાહમ લિંકનનો નાટ્યપ્રસંગ",
+                                        "સંવાદ લેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૧: હિંડોળો",
+                                "topics": [
+                                        "લોકગીત અને તળપદા શબ્દો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૨: અપંગના ઓજસ",
+                                "topics": [
+                                        "વોલ્ટરની પ્રેરણાકથા",
+                                        "નિબંધ લેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૩: ભારતરત્ન ડૉ. આંબેડકર",
+                                "topics": [
+                                        "જીવનચરિત્ર અને સામાજિક સમરસતા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૪-૧૫: ઊડે રે ગુલાલ અને સુભાષિતો",
+                                "topics": [
+                                        "હોળી ઉત્સવ અને જીવનમૂલ્યોના સુભાષિતો"
+                                ]
                         }
                 ],
                 "ગણિત": [
@@ -5347,6 +5676,42 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "ઘનફળ (કદ) નો ખ્યાલ અને એકમ ઘન",
                                         "સિક્કા અને લખોટી દ્વારા કદ માપન",
                                         "વજન અને કદના વ્યવહારિક દાખલા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: નકશા આલેખન",
+                                "topics": [
+                                        "પ્રમાણમાપ અને નકશા વાંચન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: ખોખા અને રેખાચિત્રો",
+                                "topics": [
+                                        "સમઘન, લંબઘન અને 2D-3D આકૃતિ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: દસમો અને સોમો ભાગ",
+                                "topics": [
+                                        "દશાંશ અપૂર્ણાંકના સરવાળા-બાદબાકી"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧: ક્ષેત્રફળ અને પરિમિતિ",
+                                "topics": [
+                                        "પરિમિતિ અને ક્ષેત્રફળના સૂત્રો અને દાખલા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨: સ્માર્ટ ચાર્ટ",
+                                "topics": [
+                                        "આવૃત્તિ ચિહ્નો, વર્તુળ આલેખ અને લંબ આલેખ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૩-૧૪: ગુણાકાર-ભાગાકાર અને ઘનફળ",
+                                "topics": [
+                                        "મોટા ગુણાકાર-ભાગાકાર અને કદ/ઘનફળ"
                                 ]
                         }
                 ],
@@ -5504,6 +5869,36 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "મોસમી સ્થળાંતર અને શેરડીના કામદારો",
                                         "બાળકોના શિક્ષણની સાતત્યતા"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૨: જો આ ખૂટી જાય તો...",
+                                "topics": [
+                                        "ખનિજ તેલ, ઇંધણ બચાવ અને ઊર્જા સ્ત્રોતો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૩: પહાડી રહેઠાણ",
+                                "topics": [
+                                        "લેહ-લદ્દાખ, ચાંગપા જનજાતિ અને પશ્મીના"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૪: જ્યારે ધરતી ધ્રૂજી ઊઠી!",
+                                "topics": [
+                                        "ભૂકંપ અને આપત્તિ સમયે બચાવ કામગીરી"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૫-૧૮: શ્વાસ, સ્વચ્છતા, રમત અને સ્થળાંતર",
+                                "topics": [
+                                        "શ્વાસોચ્છ્વાસ, ગાંધીજીના સ્વચ્છતા વિચારો અને રમતો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — એકમ ૧૯-૨૨: ખેતી, જંગલ અને વારસો",
+                                "topics": [
+                                        "ખેતી પદ્ધતિ, જંગલ સંરક્ષણ અને આનુવંશિકતા"
+                                ]
                         }
                 ],
                 "અંગ્રેજી": [
@@ -5569,6 +5964,24 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "Healthy habits, traffic rules and safety",
                                         "Full-year grammar and reading revision"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 4: I am Learning English",
+                                "topics": [
+                                        "Action words and Present Continuous tense"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 5: Helping Hands",
+                                "topics": [
+                                        "Community helpers and reading comprehension"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 6: I Study, I Play",
+                                "topics": [
+                                        "Days, months, Simple Present tense and writing"
                                 ]
                         }
                 ],
@@ -5641,6 +6054,36 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "प्रकृति के तत्वों से अच्छी आदतें सीखना",
                                         "कविता का भावार्थ और लेखन"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ६: हँसी का पिटारा",
+                                "topics": [
+                                        "चुटकुले और विराम चिह्न"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ७: खाना खजाना",
+                                "topics": [
+                                        "रसोईघर और स्वास्थ्यप्रद भोजन"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ८: भरत मिलाप (एकांकी)",
+                                "topics": [
+                                        "संवाद वाचन और अभिनय"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ९: कैसा शोर?",
+                                "topics": [
+                                        "सब्जियों की उपयोगिता और विलोम शब्द"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ १०: सीखो (कविता)",
+                                "topics": [
+                                        "प्रकृति से सीख और कविता भावार्थ"
                                 ]
                         }
                 ]
@@ -5742,6 +6185,42 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "આત્મનિર્ભરતા અને નિર્ભયતાનો સંદેશ",
                                         "વિચાર વિસ્તાર અને કાવ્ય સમજ"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૭: નવી નવાઈનું સરઘસ",
+                                "topics": [
+                                        "હાસ્ય-વ્યંગ અને વાક્ય પરિવર્તન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૮: રામ રાખે તેમ રહીએ",
+                                "topics": [
+                                        "ભજન અને તળપદા શબ્દો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૯: નામનો મોહ છૂટ્યો",
+                                "topics": [
+                                        "નમ્રતાનો બોધ અને અહેવાલ લેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૦: લેખણ ઝાલી નો રહી",
+                                "topics": [
+                                        "ભાલ પ્રદેશની લોકકથા અને કહેવતો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૧: સાપુતારાનો પ્રવાસ",
+                                "topics": [
+                                        "પ્રવાસ વર્ણન અને પત્રલેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૨: એકલો જાને રે...",
+                                "topics": [
+                                        "પ્રેરણાગીત અને ભાવ વિસ્તાર"
+                                ]
                         }
                 ],
                 "ગણિત": [
@@ -5825,6 +6304,36 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "ધન અને ઋણ પૂર્ણાંક સંખ્યાઓ",
                                         "સંખ્યારેખા પર પૂર્ણાંકોનું સ્થાન અને સરખામણી",
                                         "પૂર્ણાંકોના સરવાળા અને બાદબાકી"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૬: પરિમિતિ અને ક્ષેત્રફળ",
+                                "topics": [
+                                        "ચોરસ, લંબચોરસ અને બહુકોણની પરિમિતિ-ક્ષેત્રફળ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૭: અપૂર્ણાંક",
+                                "topics": [
+                                        "સંખ્યારેખા, સમતુલ્ય અપૂર્ણાંક અને ક્રિયાઓ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: રચનાઓ સાથે રમત",
+                                "topics": [
+                                        "પરિકર-માપપટ્ટીથી ભૌમિતિક રચનાઓ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: સમિતિ",
+                                "topics": [
+                                        "પ્રતિબિંબ અને પરિભ્રમણ સમિતિ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: શૂન્યની બીજી બાજુ (પૂર્ણાંક)",
+                                "topics": [
+                                        "ધન-ઋણ પૂર્ણાંકો અને સરવાળા-બાદબાકી"
                                 ]
                         }
                 ],
@@ -5923,6 +6432,42 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "રાત્રિ આકાશ, તારા અને નક્ષત્રો",
                                         "સૂર્યમંડળ: ગ્રહો, ઉપગ્રહો અને ધૂમકેતુ",
                                         "આકાશગંગા અને બ્રહ્માંડ પરિચય"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૭: તાપમાન અને તેનું માપન",
+                                "topics": [
+                                        "થર્મોમીટર અને તાપમાન માપક્રમ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: પાણીની વિવિધ અવસ્થાઓની યાત્રા",
+                                "topics": [
+                                        "બાષ્પીભવન, ઘનીભવન અને જળચક્ર"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: રોજિંદા જીવનમાં અલગીકરણની પદ્ધતિઓ",
+                                "topics": [
+                                        "ગાળણ, નિક્ષેપન, બાષ્પીભવન અને ચુંબકીય અલગીકરણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: સજીવોની લાક્ષણિકતાઓ",
+                                "topics": [
+                                        "સજીવ-નિર્જીવ તફાવત અને જીવનક્રિયાઓ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧: કુદરતની અમૂલ્ય ભેટ",
+                                "topics": [
+                                        "કુદરતી સંસાધનો અને ઊર્જા સંરક્ષણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨: પૃથ્વીને પાર",
+                                "topics": [
+                                        "સૂર્યમંડળ, ગ્રહો, તારા અને આકાશગંગા"
                                 ]
                         }
                 ],
@@ -6026,6 +6571,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "પ્રાથમિક, દ્વિતીય અને તૃતીય ક્ષેત્રની પ્રવૃત્તિઓ",
                                         "ખેતી, ઉદ્યોગ અને સેવા ક્ષેત્રનો પરસ્પર સંબંધ"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: વિવિધતામાં એકતા",
+                                "topics": [
+                                        "ભારતની વિવિધતા અને રાષ્ટ્રીય એકતા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯-૧૦: કુટુંબ, સમુદાય અને શાસન",
+                                "topics": [
+                                        "કુટુંબ-સમુદાય અને લોકશાહી શાસન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧-૧૨: ગ્રામીણ અને શહેરી સ્થાનિક સરકાર",
+                                "topics": [
+                                        "પંચાયતી રાજ, નગરપાલિકા અને મહાનગરપાલિકા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૩-૧૪: કાર્યનું મૂલ્ય અને આર્થિક પ્રવૃત્તિઓ",
+                                "topics": [
+                                        "આર્થિક-બિનઆર્થિક પ્રવૃત્તિઓ અને ત્રણેય ક્ષેત્ર"
+                                ]
                         }
                 ],
                 "અંગ્રેજી": [
@@ -6076,6 +6645,24 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "Biographical reading, past & present tenses",
                                         "Letter writing and full-year revision"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 3: Fought and Won",
+                                "topics": [
+                                        "Past tense verbs and biographical reading"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 4: Will You Wake Up?",
+                                "topics": [
+                                        "Simple Future tense and time expressions"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 5: Fifth of the Sixth",
+                                "topics": [
+                                        "Prepositions and guided writing"
                                 ]
                         }
                 ],
@@ -6135,6 +6722,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "प्रजावत्सल राजा भोज और किसान की कहानी",
                                         "संवाद लेखन और प्रश्नोत्तर"
                                 ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ५: धरती को महकाएँ (कविता)",
+                                "topics": [
+                                        "प्रकृति सौंदर्य और कर्मशीलता"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ६: सुबह",
+                                "topics": [
+                                        "साहस, आत्मविश्वास और व्याकरण"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ७: बुझो तो जानें",
+                                "topics": [
+                                        "पहेलियाँ और शब्द खेल"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ८: राजा का हिस्सा",
+                                "topics": [
+                                        "संवाद लेखन और प्रश्नोत्तर"
+                                ]
                         }
                 ],
                 "સંસ્કૃત": [
@@ -6192,6 +6803,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "प्यासे कौवे की संस्कृत कथा",
                                         "कथा का अनुवाद और बोध"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ५: मम अङ्गानि",
+                                "topics": [
+                                        "शरीर के अंगों के संस्कृत नाम"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ६: सप्तवासराः",
+                                "topics": [
+                                        "सप्ताह के सात दिनों के संस्कृत नाम"
+                                ]
+                        },
+                        {
+                                "unit": "सત્ર २ — पाठ ७: करोति",
+                                "topics": [
+                                        "वर्तमानकाल क्रियापद अभ्यास"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ८: काकस्य चातुर्यम्",
+                                "topics": [
+                                        "संस्कृत कथा अनुवाद और बोध"
                                 ]
                         }
                 ]
@@ -6295,6 +6930,42 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "પ્રવાસ અને લોકજીવનનું વર્ણન",
                                         "નિબંધ લેખન અને વ્યાકરણ પુનરાવર્તન"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૮: માલમ હલેસાં માર",
+                                "topics": [
+                                        "લોકગીત અને સાહસની ભાવના"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૯: બાનો વાડો",
+                                "topics": [
+                                        "લલિત નિબંધ અને પ્રકૃતિ પ્રેમ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૦: વલયની અવકાશી સફર",
+                                "topics": [
+                                        "વિજ્ઞાનકથા અને કલ્પનાશક્તિ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૧: અખબારી નોંધ",
+                                "topics": [
+                                        "સમાચાર અને અખબારી નોંધ લેખન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૨: જનની",
+                                "topics": [
+                                        "માતૃપ્રેમ કાવ્ય અને અલંકાર"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૩-૧૪: હાઈસ્કૂલમાં અને ભમતો ભમતો",
+                                "topics": [
+                                        "આત્મકથાખંડ, પ્રવાસ વર્ણન અને વ્યાકરણ"
+                                ]
                         }
                 ],
                 "ગણિત": [
@@ -6396,6 +7067,36 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "ફલક, ધાર અને શિરોબિંદુ",
                                         "આઇસોમેટ્રિક સ્કેચ અને ઘન આકારોના વિવિધ દૃશ્યો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૭: રાશિઓની તુલના",
+                                "topics": [
+                                        "ટકાવારી, નફો-ખોટ અને સાદું વ્યાજ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: સંમેય સંખ્યાઓ",
+                                "topics": [
+                                        "સંમેય સંખ્યાઓની સરખામણી અને ક્રિયાઓ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: પરિમિતિ અને ક્ષેત્રફળ",
+                                "topics": [
+                                        "સમાંતરબાજુ, ત્રિકોણ અને વર્તુળના ક્ષેત્રફળ-પરિઘ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: બીજગણિતીય પદાવલિ",
+                                "topics": [
+                                        "પદ, સહગુણક અને પદાવલિની કિંમત"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧-૧૩: ઘાતાંક, સમિતિ અને ઘન આકારો",
+                                "topics": [
+                                        "ઘાતાંકના નિયમો, સમિતિ અને ઘન આકારો"
                                 ]
                         }
                 ],
@@ -6501,6 +7202,42 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "ગંદા પાણીના સ્ત્રોત અને શુદ્ધિકરણ પ્લાન્ટ (WWTP)",
                                         "સ્વચ્છતા અને જળ પ્રદૂષણ અટકાવવાના ઉપાયો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૭: પ્રાણીઓ અને વનસ્પતિઓમાં વહન",
+                                "topics": [
+                                        "રુધિરાભિસરણ તંત્ર, ઉત્સર્જન અને વહન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: વનસ્પતિમાં પ્રજનન",
+                                "topics": [
+                                        "અલિંગી અને લિંગી પ્રજનન, પરાગનયન અને ફલન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: ગતિ અને સમય",
+                                "topics": [
+                                        "ઝડપ, લોલક અને અંતર-સમય આલેખ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: વિદ્યુતપ્રવાહ અને તેની અસરો",
+                                "topics": [
+                                        "પરિપથ, ફ્યૂઝ અને વિદ્યુતચુંબક"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧: પ્રકાશ",
+                                "topics": [
+                                        "પરાવર્તન, અરીસા, લેન્સ અને સપ્તરંગ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨-૧૩: જંગલો અને દૂષિત પાણીની વાર્તા",
+                                "topics": [
+                                        "જંગલ સંરક્ષણ અને ગંદા પાણીનું શુદ્ધિકરણ"
                                 ]
                         }
                 ],
@@ -6638,6 +7375,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "બજારના પ્રકાર (મોહલ્લા, સાપ્તાહિક, શોપિંગ મોલ)",
                                         "ગ્રાહક સુરક્ષા અને અધિકારો"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦-૧૨: પૃથ્વીની આંતરિક રચના અને વાતાવરણ",
+                                "topics": [
+                                        "ખડકો, પર્યાવરણના ઘટકો અને વાતાવરણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૩-૧૪: આપત્તિ અને સંસાધનો",
+                                "topics": [
+                                        "આપત્તિ વ્યવસ્થાપન અને સંસાધન સંરક્ષણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૫-૧૭: લોકશાહી, રાજ્ય સરકાર અને જાતિગત ભિન્નતા",
+                                "topics": [
+                                        "સમાનતા, વિધાનસભા-સરકાર અને મહિલા સશક્તિકરણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૮-૧૯: સંચાર માધ્યમ અને બજાર",
+                                "topics": [
+                                        "મીડિયા, જાહેરાત અને બજાર-ગ્રાહક સુરક્ષા"
+                                ]
                         }
                 ],
                 "અંગ્રેજી": [
@@ -6688,6 +7449,24 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "Environmental conservation vocabulary, reported speech intro",
                                         "Full-year grammar and writing revision"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 3: Yes, I Will",
+                                "topics": [
+                                        "Modals (can, could, will, should) and requests"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 4: Q for Question",
+                                "topics": [
+                                        "Framing questions and quiz activity"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 5: Me Too!",
+                                "topics": [
+                                        "Pronouns, conjunctions and paragraph writing"
                                 ]
                         }
                 ],
@@ -6745,6 +7524,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "unit": "पाठ ८: दोहा अष्टक",
                                 "topics": [
                                         "कबीर, रहीम और तुलसीदास के दोहे",
+                                        "दोहों का भावार्थ और जीवन मूल्य"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ५: हिन्द देश के निवासी (कविता)",
+                                "topics": [
+                                        "राष्ट्रीय एकता और समानार्थी-विलोम शब्द"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ६: डॉ. विक्रम साराभाई",
+                                "topics": [
+                                        "जीवन परिचय और वैज्ञानिक दृष्टिकोण"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ७: ढूँढ़ते रह जाओगे",
+                                "topics": [
+                                        "पहेलियाँ और शब्द खेल"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ८: दोहा अष्टक",
+                                "topics": [
                                         "दोहों का भावार्थ और जीवन मूल्य"
                                 ]
                         }
@@ -6811,6 +7614,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "संस्कृत सुभाषितों का गान और अर्थ",
                                         "जीवन मूल्य और व्याकरण"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ५: चटक! चटक!",
+                                "topics": [
+                                        "चिड़िया का गीत और क्रियापद प्रयोग"
+                                ]
+                        },
+                        {
+                                "unit": "सત્ર २ — पाठ ६: संख्या",
+                                "topics": [
+                                        "१ से ५० तक संस्कृत संख्या ज्ञान"
+                                ]
+                        },
+                        {
+                                "unit": "सત્ર २ — पाठ ७: विश्वासः नैव कर्तव्यः",
+                                "topics": [
+                                        "नीतिकथा अनुवाद और शिक्षा"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર २ — पाठ ८-९: समयः और सुभाषितानि",
+                                "topics": [
+                                        "संस्कृत में घड़ी देखना और सुभाषित"
                                 ]
                         }
                 ]
@@ -6942,6 +7769,48 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "લોકસાહિત્યના લઘુકાવ્ય પ્રકારો",
                                         "અર્થ વિસ્તાર અને સર્જનાત્મક લેખન"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૦: અઢી આના",
+                                "topics": [
+                                        "આત્મકથાખંડ અને વિદ્યાપ્રેમ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૧: વળાવી બા આવી",
+                                "topics": [
+                                        "સોનેટ કાવ્ય અને છંદ પરિચય"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૨: નવા વર્ષના સંકલ્પો",
+                                "topics": [
+                                        "હાસ્ય નિબંધ અને લેખન અભ્યાસ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૩: શરૂઆત કરીએ",
+                                "topics": [
+                                        "ગઝલ અને સકારાત્મક અભિગમ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૪: સાકરનો શોધનારો",
+                                "topics": [
+                                        "એકાંકી નાટક અને બાળમાનસ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૫: અખંડ ભારતના શિલ્પી",
+                                "topics": [
+                                        "સરદાર પટેલનું જીવનચરિત્ર અને એકીકરણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પાઠ ૧૬-૧૮: સુદામો દીઠા, સંસ્કાર અને દુહા-મુક્તક-હાઈકુ",
+                                "topics": [
+                                        "આખ્યાનખંડ, સંસ્કાર અને લઘુકાવ્ય પ્રકારો"
+                                ]
                         }
                 ],
                 "ગણિત": [
@@ -7043,6 +7912,36 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "રેખીય આલેખ અને યામ સમતલ (x-અક્ષ, y-અક્ષ)",
                                         "આલેખ દોરવો અને તેનું અર્થઘટન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૭: રાશિઓની તુલના",
+                                "topics": [
+                                        "વળતર, GST અને ચક્રવૃદ્ધિ વ્યાજ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: બૈજિક પદાવલિઓ અને નિત્યસમ",
+                                "topics": [
+                                        "બહુપદી ગુણાકાર અને નિત્યસમો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: માપન (મેન્સ્યુરેશન)",
+                                "topics": [
+                                        "સમલંબ, ઘન, લંબઘન અને નળાકારનું પૃષ્ઠફળ-ઘનફળ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦-૧૧: ઘાતાંક અને સમપ્રમાણ-વ્યસ્ત પ્રમાણ",
+                                "topics": [
+                                        "ઋણ ઘાતાંક, પ્રમાણિત સ્વરૂપ અને પ્રમાણના દાખલા"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨-૧૩: અવયવીકરણ અને આલેખનો પરિચય",
+                                "topics": [
+                                        "અવયવીકરણ, ભાગાકાર અને રેખીય આલેખ"
                                 ]
                         }
                 ],
@@ -7149,6 +8048,42 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "પરાવર્તનના નિયમો અને નિયમિત-અનિયમિત પરાવર્તન",
                                         "ગુણક પ્રતિબિંબ અને કેલિડોસ્કોપ",
                                         "માનવ આંખની રચના, સંભાળ અને બ્રેઇલ લિપિ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૭: તરુણાવસ્થા તરફ",
+                                "topics": [
+                                        "યૌવનારંભ ફેરફારો, અંતઃસ્ત્રાવો અને સ્વાસ્થ્ય"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૮: બળ અને દબાણ",
+                                "topics": [
+                                        "બળના પ્રકાર, દબાણ અને વાતાવરણીય દબાણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯: ઘર્ષણ",
+                                "topics": [
+                                        "ઘર્ષણ બળ, ઘટાડવા-વધારવાના ઉપાય અને પ્રકાર"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૦: ધ્વનિ",
+                                "topics": [
+                                        "ધ્વનિ ઉત્પત્તિ, પ્રસરણ, કંપવિસ્તાર-આવૃત્તિ અને પ્રદૂષણ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૧: વિદ્યુતપ્રવાહની રાસાયણિક અસરો",
+                                "topics": [
+                                        "પ્રવાહીની વાહકતા અને ઇલેક્ટ્રોપ્લેટિંગ"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨-૧૩: કુદરતી ઘટનાઓ અને પ્રકાશ",
+                                "topics": [
+                                        "વીજભાર, ભૂકંપ, પરાવર્તન, આંખ અને બ્રેઇલ લિપિ"
                                 ]
                         }
                 ],
@@ -7285,6 +8220,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                         "મૂળભૂત સુવિધાઓ (શિક્ષણ, આરોગ્ય, પાણી, વીજળી)",
                                         "લોકકલ્યાણકારી યોજનાઓ અને સરકારની જવાબદારી"
                                 ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૯-૧૧: સંસાધન, ખનિજ-ઊર્જા અને ખેતી",
+                                "topics": [
+                                        "સંસાધન સંરક્ષણ, ખનિજો અને ખેતીના પ્રકાર"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૨-૧૪: ઉદ્યોગ, માનવ-સંસાધન અને આપત્તિ",
+                                "topics": [
+                                        "ઉદ્યોગો, વસ્તી માળખું અને આપત્તિ વ્યવસ્થાપન"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૫-૧૭: બંધારણ, સંસદ અને ન્યાયતંત્ર",
+                                "topics": [
+                                        "મૂળભૂત હકો-ફરજો, સંસદ અને અદાલતો"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — પ્રકરણ ૧૮-૧૯: સામાજિક ન્યાય અને સરકારની ભૂમિકા",
+                                "topics": [
+                                        "સમાનતા, કલ્યાણ યોજનાઓ અને જાહેર સુવિધાઓ"
+                                ]
                         }
                 ],
                 "અંગ્રેજી": [
@@ -7335,6 +8294,24 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "Future forms, editing and comprehension",
                                         "Full-year English grammar and composition revision"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 3: What Were You Doing?",
+                                "topics": [
+                                        "Past Continuous tense and story narration"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 4: Sun Tour",
+                                "topics": [
+                                        "Solar energy vocabulary and essay writing"
+                                ]
+                        },
+                        {
+                                "unit": "Semester 2 — Unit 5: English Plus",
+                                "topics": [
+                                        "Direct-Indirect speech intro and comprehension"
                                 ]
                         }
                 ],
@@ -7393,6 +8370,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "सिद्धार्थ और हंस की करुणा कथा",
                                         "कविता पठन और नैतिक मूल्य"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ५: सवाल बालमन के, जवाब डॉ. कलाम के",
+                                "topics": [
+                                        "साक्षात्कार और प्रेरणा"
+                                ]
+                        },
+                        {
+                                "unit": "सત્ર २ — पाठ ६: भरत (एकांकी)",
+                                "topics": [
+                                        "संवाद वाचन और साहस"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ७: सोच अपनी-अपनी",
+                                "topics": [
+                                        "वाद-विवाद और निबंध लेखन"
+                                ]
+                        },
+                        {
+                                "unit": "सત્ર २ — पाठ ८: माँ! कह एक कहानी (कविता)",
+                                "topics": [
+                                        "करुणा कथा और नैतिक मूल्य"
                                 ]
                         }
                 ],
@@ -7458,6 +8459,30 @@ const DEFAULT_SYLLABUS_CATALOG = {
                                 "topics": [
                                         "कारक, विभक्ति और लकार पुनरावर्तन",
                                         "संस्कृत वाक्य निर्माण"
+                                ]
+                        },
+                        {
+                                "unit": "सत्र २ — पाठ ५: शिलायाः प्रवासः",
+                                "topics": [
+                                        "अजंता-एलोरा यात्रा संवाद और लङ् लकार"
+                                ]
+                        },
+                        {
+                                "unit": "सત્ર २ — पाठ ६: विनोदपद्यानि",
+                                "topics": [
+                                        "संस्कृत श्लोक अनुवाद और व्याकरण"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — पाठ ७: संख्या",
+                                "topics": [
+                                        "५१ से १०० तक संस्कृत संख्या ज्ञान"
+                                ]
+                        },
+                        {
+                                "unit": "સત્ર ૨ — पाठ ८-९: मम दिनचर्या और भाषासज्जा",
+                                "topics": [
+                                        "दैनिक कार्य वर्णन और कारक-विभक्ति पुनरावर्तन"
                                 ]
                         }
                 ]
