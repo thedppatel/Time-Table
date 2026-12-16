@@ -9674,7 +9674,16 @@ const DEFAULT_SYLLABUS_CATALOG = {
             const unitStr = ent.unitName || "-";
             const topicStr = ent.topicPoints || "-";
             const tlmStr = ent.tlmUsed || "હા";
-            const techStr = ent.techUsed || "કર            const sigBlock1 = '<div class="lb-each-sig-row" style="font-size:13px; padding-top:24px;"><span>શિક્ષકની સહી' + (ent.teacher ? ' (' + escHtml(ent.teacher) + ')' : '') + '</span><span>આચાર્યની સહી / સિક્કો</span></div>';
+            const techStr = ent.techUsed || "કરેલ છે";
+            const prepStr = ent.prepLevel || "ઉત્તમ";
+            const diaryStr = ent.diaryStatus || "હા";
+            const goodStr = ent.goodPoints || "";
+            const evalStr = ent.evalHomework || "";
+            const watchStr = ent.watchPoints || "";
+            const ovStr = ent.overallRemark || "";
+            const entryDateNote = (ent._pDate && ent._pDate !== pageDate) ? (' • તા. ' + formatDdMmYyyy(ent._pDate)) : '';
+
+            const sigBlock1 = '<div class="lb-each-sig-row" style="font-size:13px; padding-top:24px;"><span>શિક્ષકની સહી' + (ent.teacher ? ' (' + escHtml(ent.teacher) + ')' : '') + '</span><span>આચાર્યની સહી / સિક્કો</span></div>';
             const sigBlock2 = '<div class="lb-each-sig-row" style="font-size:12px; padding-top:16px;"><span>શિક્ષકની સહી' + (ent.teacher ? ' (' + escHtml(ent.teacher) + ')' : '') + '</span><span>આચાર્યની સહી / સિક્કો</span></div>';
             const sigBlock3 = '<div class="lb-each-sig-row" style="font-size:10.5px; padding-top:11px;"><span>શિક્ષકની સહી' + (ent.teacher ? ' (' + escHtml(ent.teacher) + ')' : '') + '</span><span>આચાર્યની સહી / સિક્કો</span></div>';
 
@@ -9769,18 +9778,6 @@ const DEFAULT_SYLLABUS_CATALOG = {
               '</div>' +
             '</div>' +
             '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
-          '</div>';
-        }).join('');
-      };
-      
-n class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
-            '<div class="tt-sig-row" style="color:#0F172A; padding-top:22px;">' +
-              '<span>શિક્ષકની સહી</span>' +
-              '<span>આચાર્યની સહી / સિક્કો</span>' +
-            '</div>' +
           '</div>';
         }).join('');
       };
