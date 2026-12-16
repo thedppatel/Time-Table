@@ -528,46 +528,66 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 7px;
-      margin-top: 6px;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .lb-single-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid #0F172A;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .lb-each-sig-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 26px 4px;
+      font-weight: 700;
+      color: #0F172A;
+      background: #FFFFFF;
+      border-top: 1px dashed #64748B;
     }
     .lb-tbl-1 {
       width: 100%;
-      height: 100%;
+      flex: 1;
       border-collapse: collapse;
-      border: 2px solid #0F172A;
-      font-size: 15.5px;
-      line-height: 1.38;
+      border: none;
+      font-size: 14.5px;
+      line-height: 1.32;
     }
     .lb-tbl-1 td {
       border: 1px solid #334155;
-      padding: 7.5px 11px;
+      padding: 5.5px 10px;
       vertical-align: middle;
     }
     .lb-tbl-2 {
       width: 100%;
-      height: 100%;
+      flex: 1;
       border-collapse: collapse;
-      border: 1.8px solid #0F172A;
-      font-size: 14px;
-      line-height: 1.35;
+      border: none;
+      font-size: 12.5px;
+      line-height: 1.26;
     }
     .lb-tbl-2 td {
       border: 1px solid #334155;
-      padding: 5.5px 9px;
+      padding: 3.5px 8px;
       vertical-align: middle;
     }
     .lb-tbl-3 {
       width: 100%;
-      height: 100%;
+      flex: 1;
       border-collapse: collapse;
-      border: 1.6px solid #0F172A;
-      font-size: 12.2px;
-      line-height: 1.3;
+      border: none;
+      font-size: 11px;
+      line-height: 1.2;
     }
     .lb-tbl-3 td {
       border: 1px solid #334155;
-      padding: 4px 7px;
+      padding: 2.5px 6px;
       vertical-align: middle;
     }
     .lb-zebra-even { background: #F8FAFC; }
@@ -889,7 +909,7 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
               <strong style="font-size:15px; color:#1E1B4B;">📚 ધોરણ - વિષય - શિક્ષક ફાળવણી ટેબલ</strong>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                <button class="btn btn-load btn-sm" onclick="autoBalanceClassPeriods()">⚖️ દરેક વર્ગના તાસ ઓટો-બેલેન્સ કરો</button><button class="btn btn-save btn-sm" onclick="evenDistributeClassPeriods()">🔢 બધા વિષયોમાં તાસ સરખા વહેંચો</button>
+                <button class="btn btn-gen btn-sm" onclick="autoAssignGcertCircularPeriods()">📜 GCERT પરિપત્ર મુજબ તાસ સેટ કરો</button><button class="btn btn-load btn-sm" onclick="autoBalanceClassPeriods()">⚖️ તાસ ઓટો-બેલેન્સ કરો</button><button class="btn btn-save btn-sm" onclick="evenDistributeClassPeriods()">🔢 સરખા તાસ વહેંચો</button>
                 <button class="btn btn-save btn-sm" onclick="addAllocationRow()">➕ નવી લાઇન ઉમેરો</button>
                 <button class="btn btn-danger btn-sm" onclick="clearShiftRows()">🗑️ બધી લાઇન સાફ કરો</button>
               </div>
@@ -1898,6 +1918,182 @@
       autoBalanceClassPeriods();
       renderSetupUI();
       showToast('✅ "' + clsName + '" ના ' + subjects.length + ' વિષયોના તાસ (કુલ ' + targetSlots + ') ઓટો-બેલેન્સ થઈને ઉમેરાઈ ગયા!', 4500);
+    }
+
+    function detectGradeNumberForCircular(clsName) {
+      const s = (clsName || "").toString().trim();
+      if (!s) return 0;
+      if (s.indexOf("બાલ") !== -1 || s.toLowerCase().indexOf("bal") !== -1) return 0;
+      const gujMap = { '૧': '1', '૨': '2', '૩': '3', '૪': '4', '૫': '5', '૬': '6', '૭': '7', '૮': '8' };
+      let norm = "";
+      for (let i = 0; i < s.length; i++) norm += (gujMap[s[i]] || s[i]);
+      const m = norm.match(/([1-8])/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function getGcertSubjectTargetWeight(grade, subjName) {
+      const sub = (subjName || "").toLowerCase().trim();
+      const isGuj = sub.indexOf("ગુજરાતી") !== -1 || sub.indexOf("guj") !== -1;
+      const isMath = sub.indexOf("ગણિત") !== -1 || sub.indexOf("math") !== -1;
+      const isSci = sub.indexOf("વિજ્ઞાન") !== -1 && sub.indexOf("સા") === -1 && sub.indexOf("પર્યાવરણ") === -1;
+      const isEvs = sub.indexOf("પર્યાવરણ") !== -1 || sub.indexOf("આસપાસ") !== -1 || sub.indexOf("evs") !== -1;
+      const isSS = sub.indexOf("સા.વિ") !== -1 || sub.indexOf("સામાજિક") !== -1 || sub.indexOf("social") !== -1;
+      const isEng = sub.indexOf("અંગ્રેજી") !== -1 || sub.indexOf("eng") !== -1;
+      const isHin = sub.indexOf("હિન્દી") !== -1 || sub.indexOf("hin") !== -1;
+      const isSan = sub.indexOf("સંસ્કૃત") !== -1 || sub.indexOf("sans") !== -1;
+      const isCoCurr = LIGHT_KEYWORDS.some(k => sub.indexOf(k) !== -1) || sub.indexOf("કલા") !== -1 || sub.indexOf("યોગ") !== -1;
+
+      if (grade >= 6 && grade <= 8) {
+        // GCERT Circular 10/07/2012 (Total 45): Guj 7, Hin 5, Eng 6, Sans 2, Math 7, Sci 7, SS 6, PT/Art/Work 5
+        if (isGuj) return 7;
+        if (isHin) return 5;
+        if (isEng) return 6;
+        if (isSan) return 2;
+        if (isMath) return 7;
+        if (isSci) return 7;
+        if (isSS) return 6;
+        if (isCoCurr) return 5;
+        return 5;
+      }
+      if (grade === 3) {
+        // GCERT Circular 24/09/2018 (Total 45): Guj 12-13, Math 12-13, EVS 10-11, Eng 2-3, Hin 1, PT/Art/Music/Work 8
+        if (isGuj) return 12;
+        if (isMath) return 12;
+        if (isEvs || isSci) return 10;
+        if (isEng) return 3;
+        if (isHin) return 1;
+        if (isCoCurr) return 7;
+        return 6;
+      }
+      if (grade === 4) {
+        // GCERT Circular 24/09/2018 (Total 45): Guj 11-12, Math 11-12, EVS 10, Eng 3, Hin 2, PT/Art/Music/Work 8
+        if (isGuj) return 11;
+        if (isMath) return 11;
+        if (isEvs || isSci) return 10;
+        if (isEng) return 3;
+        if (isHin) return 2;
+        if (isCoCurr) return 8;
+        return 6;
+      }
+      if (grade === 5) {
+        // GCERT Circular 24/09/2018 (Total 45): Guj 10, Math 10, EVS 8, Eng 5, Hin 4, PT/Art/Music/Work 8
+        if (isGuj) return 10;
+        if (isMath) return 10;
+        if (isEvs || isSci) return 8;
+        if (isEng) return 5;
+        if (isHin) return 4;
+        if (isCoCurr) return 8;
+        return 6;
+      }
+      // Balvatika / Std 1-2
+      if (isGuj) return 14;
+      if (isMath) return 14;
+      if (isEvs || isSci) return 9;
+      if (isCoCurr) return 8;
+      return 8;
+    }
+
+    function autoAssignGcertCircularPeriods() {
+      const sh = appData.shifts[activeShiftKey];
+      const maxSlots = getShiftWeeklySlots(sh);
+      const classGroups = {};
+      sh.rows.forEach((r, idx) => {
+        const c = (r.cls || "").trim();
+        if (c) {
+          if (!classGroups[c]) classGroups[c] = [];
+          classGroups[c].push(idx);
+        }
+      });
+
+      const clsNames = Object.keys(classGroups);
+      if (clsNames.length === 0) {
+        showToast("⚠️ પહેલા બધા ધોરણ અને વિષયો ટેબલમાં ઉમેરો!");
+        return;
+      }
+
+      // Step 1: Assign GCERT standard weights scaled accurately to each class's weekly slots
+      clsNames.forEach(c => {
+        const indices = classGroups[c];
+        const grade = detectGradeNumberForCircular(c);
+        const rawWeights = indices.map(i => getGcertSubjectTargetWeight(grade, sh.rows[i].subject));
+        const weightSum = rawWeights.reduce((a, b) => a + b, 0) || indices.length;
+
+        const exact = rawWeights.map(w => (w * maxSlots) / weightSum);
+        const floored = exact.map(v => Math.max(1, Math.floor(v)));
+        let curSum = floored.reduce((a, b) => a + b, 0);
+
+        // Distribute remaining periods to subjects with largest fractional remainder
+        const order = exact.map((v, i) => ({ i: i, frac: v - Math.floor(v) })).sort((a, b) => b.frac - a.frac);
+        let ptr = 0;
+        while (curSum < maxSlots) {
+          const targetSubIdx = order[ptr % order.length].i;
+          floored[targetSubIdx]++;
+          curSum++;
+          ptr++;
+        }
+        while (curSum > maxSlots && curSum > indices.length) {
+          const revIdx = order[(order.length - 1 - (ptr % order.length))].i;
+          if (floored[revIdx] > 1) {
+            floored[revIdx]--;
+            curSum--;
+          }
+          ptr++;
+        }
+
+        indices.forEach((rIdx, k) => {
+          sh.rows[rIdx].periods = floored[k];
+          const subLow = (sh.rows[rIdx].subject || "").toLowerCase();
+          const isLight = LIGHT_KEYWORDS.some(kw => subLow.indexOf(kw) !== -1);
+          // GCERT Std 3-5 circular recommends consecutive 70-min blocks where feasible; Std 6-8 for >=7 periods
+          if (grade >= 3 && grade <= 5 && floored[k] >= 6) {
+            sh.rows[rIdx].consec = "હા";
+          } else if (!isLight && floored[k] >= 7) {
+            sh.rows[rIdx].consec = "હા";
+          } else {
+            sh.rows[rIdx].consec = "ના";
+          }
+        });
+      });
+
+      // Step 2: Smart Workload Balancing across Teachers (GCERT flexibility clause:
+      // if any teacher exceeds maxSlots (e.g. >45), shift 1 period at a time within the same class
+      // from an overloaded teacher's subject to a co-teacher with spare capacity, keeping >=2 periods minimum)
+      for (let pass = 0; pass < 25; pass++) {
+        const tLoad = {};
+        sh.rows.forEach(r => {
+          const t = (r.teacher || "").trim();
+          if (t) tLoad[t] = (tLoad[t] || 0) + (parseInt(r.periods, 10) || 0);
+        });
+
+        const overloadedTeachers = Object.keys(tLoad).filter(t => tLoad[t] > maxSlots);
+        if (overloadedTeachers.length === 0) break;
+
+        let adjusted = false;
+        overloadedTeachers.forEach(ovT => {
+          if ((tLoad[ovT] || 0) <= maxSlots) return;
+          for (const c of clsNames) {
+            if ((tLoad[ovT] || 0) <= maxSlots) break;
+            const indices = classGroups[c];
+            const donorIdx = indices.find(i => (sh.rows[i].teacher || "").trim() === ovT && (parseInt(sh.rows[i].periods, 10) || 0) > 2);
+            const receiverIdx = indices.find(i => {
+              const rt = (sh.rows[i].teacher || "").trim();
+              return rt && rt !== ovT && (tLoad[rt] || 0) < maxSlots;
+            });
+            if (donorIdx !== undefined && receiverIdx !== undefined) {
+              sh.rows[donorIdx].periods--;
+              sh.rows[receiverIdx].periods++;
+              const recT = (sh.rows[receiverIdx].teacher || "").trim();
+              tLoad[ovT]--;
+              tLoad[recT] = (tLoad[recT] || 0) + 1;
+              adjusted = true;
+            }
+          }
+        });
+        if (!adjusted) break;
+      }
+
+      renderAllocationTable();
+      showToast("📜 GCERT પરિપત્ર (ધો. 3-5 અને ધો. 6-8) તથા શિક્ષક કાર્યભાર મુજબ બધા વિષયોના તાસ ઓટો-સેટ થઈ ગયા!", 5000);
     }
 
     function evenDistributeClassPeriods() {
@@ -9476,17 +9672,12 @@ const DEFAULT_SYLLABUS_CATALOG = {
             const unitStr = ent.unitName || "-";
             const topicStr = ent.topicPoints || "-";
             const tlmStr = ent.tlmUsed || "હા";
-            const techStr = ent.techUsed || "કરેલ છે";
-            const prepStr = ent.prepLevel || "ઉત્તમ";
-            const diaryStr = ent.diaryStatus || "હા";
-            const goodStr = ent.goodPoints || "";
-            const evalStr = ent.evalHomework || "";
-            const watchStr = ent.watchPoints || "";
-            const ovStr = ent.overallRemark || "";
-            const entryDateNote = (ent._pDate && ent._pDate !== pageDate) ? (' • તા. ' + formatDdMmYyyy(ent._pDate)) : '';
+            const techStr = ent.techUsed || "કર            const sigBlock1 = '<div class="lb-each-sig-row" style="font-size:13px; padding-top:24px;"><span>શિક્ષકની સહી' + (ent.teacher ? ' (' + escHtml(ent.teacher) + ')' : '') + '</span><span>આચાર્યની સહી / સિક્કો</span></div>';
+            const sigBlock2 = '<div class="lb-each-sig-row" style="font-size:12px; padding-top:16px;"><span>શિક્ષકની સહી' + (ent.teacher ? ' (' + escHtml(ent.teacher) + ')' : '') + '</span><span>આચાર્યની સહી / સિક્કો</span></div>';
+            const sigBlock3 = '<div class="lb-each-sig-row" style="font-size:10.5px; padding-top:11px;"><span>શિક્ષકની સહી' + (ent.teacher ? ' (' + escHtml(ent.teacher) + ')' : '') + '</span><span>આચાર્યની સહી / સિક્કો</span></div>';
 
             if (perPage === 1) {
-              return '<table class="lb-tbl-1">' +
+              return '<div class="lb-single-block"><table class="lb-tbl-1">' +
                 '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700; border-bottom:2px solid #0F172A;">' +
                   '<td style="width:44px; text-align:center;">ક્રમ</td>' +
                   '<td style="width:36%;">નિરીક્ષણ મુદ્દા</td>' +
@@ -9505,13 +9696,13 @@ const DEFAULT_SYLLABUS_CATALOG = {
                 '<tr class="lb-zebra-odd"><td class="num" style="text-align:center; font-weight:700;">11</td><td style="font-weight:700;">મૂલ્યાંકન / ગૃહકાર્ય</td><td>' + escHtml(evalStr) + '</td></tr>' +
                 '<tr class="lb-zebra-even"><td class="num" style="text-align:center; font-weight:700;">12</td><td style="font-weight:700;">શિક્ષણકાર્ય દરમિયાન ધ્યાનમાં રાખવા જેવી બાબતો</td><td>' + escHtml(watchStr) + '</td></tr>' +
                 '<tr style="background:' + tc.SUB_BG + '; font-weight:700; border-top:2px solid #0F172A;"><td class="num" style="text-align:center;">13</td><td>એકંદરે આચાર્યનો અભિપ્રાય</td><td>' + escHtml(ovStr) + '</td></tr>' +
-              '</table>';
+              '</table>' + sigBlock1 + '</div>';
             }
 
             if (perPage === 2) {
-              return '<table class="lb-tbl-2">' +
+              return '<div class="lb-single-block"><table class="lb-tbl-2">' +
                 '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700; border-bottom:1.5px solid #0F172A;">' +
-                  '<td colspan="4" style="padding:5px 8px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' &nbsp;|&nbsp; 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) &nbsp;|&nbsp; 3. વિષય: ' + escHtml(ent.subject || '-') + escHtml(entryDateNote) + '</td>' +
+                  '<td colspan="4" style="padding:4px 8px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' &nbsp;|&nbsp; 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) &nbsp;|&nbsp; 3. વિષય: ' + escHtml(ent.subject || '-') + escHtml(entryDateNote) + '</td>' +
                 '</tr>' +
                 '<tr class="lb-zebra-odd">' +
                   '<td style="width:24%; font-weight:700;">રજી. / હાજર સંખ્યા</td><td style="width:26%;"><span class="num">' + escHtml(regStr) + '</span> / <span class="num">' + escHtml(presStr) + '</span></td>' +
@@ -9537,12 +9728,12 @@ const DEFAULT_SYLLABUS_CATALOG = {
                 '<tr style="background:' + tc.SUB_BG + '; font-weight:700; border-top:1.5px solid #0F172A;">' +
                   '<td>13. એકંદરે આચાર્યનો અભિપ્રાય</td><td colspan="3">' + escHtml(ovStr) + '</td>' +
                 '</tr>' +
-              '</table>';
+              '</table>' + sigBlock2 + '</div>';
             }
 
-            return '<table class="lb-tbl-3">' +
+            return '<div class="lb-single-block"><table class="lb-tbl-3">' +
               '<tr style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; font-weight:700; border-bottom:1.5px solid #0F172A;">' +
-                '<td colspan="4" style="padding:3.5px 7px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' | 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) | 3. વિષય: ' + escHtml(ent.subject || '-') + ' | રજી./હાજર: <span class="num">' + escHtml(regStr) + '/' + escHtml(presStr) + '</span>' + escHtml(entryDateNote) + '</td>' +
+                '<td colspan="4" style="padding:3px 6px;">#' + globalNum + ' • 1. શિક્ષક: ' + escHtml(ent.teacher || '-') + ' | 2. ધોરણ: ' + escHtml(ent.clsName || '-') + ' (તાસ <span class="num">' + escHtml(ent.pLabel || '') + '</span>) | 3. વિષય: ' + escHtml(ent.subject || '-') + ' | રજી./હાજર: <span class="num">' + escHtml(regStr) + '/' + escHtml(presStr) + '</span>' + escHtml(entryDateNote) + '</td>' +
               '</tr>' +
               '<tr class="lb-zebra-odd">' +
                 '<td style="width:22%; font-weight:700;">4-5. એકમ / મુદ્દા</td><td style="width:28%;">' + escHtml(unitStr) + ' — ' + escHtml(topicStr) + '</td>' +
@@ -9557,7 +9748,7 @@ const DEFAULT_SYLLABUS_CATALOG = {
               '<tr style="background:' + tc.SUB_BG + '; font-weight:700; border-top:1.5px solid #0F172A;">' +
                 '<td>13. એકંદરે આચાર્યનો અભિપ્રાય</td><td colspan="3">' + escHtml(ovStr) + '</td>' +
               '</tr>' +
-            '</table>';
+            '</table>' + sigBlock3 + '</div>';
           }).join('');
 
           return '<div class="lb-a4-page" style="border-color:#0F172A;">' +
@@ -9573,6 +9764,14 @@ const DEFAULT_SYLLABUS_CATALOG = {
               '<div style="background:' + tc.SUB_BG + '; color:' + tc.SUB_TXT + '; padding:5px 10px; font-size:13px; font-weight:700; display:flex; justify-content:space-between; border:1.5px solid #0F172A; border-top:none;">' +
                 '<span>' + (currentSession ? 'ડાયસ કોડ: <span class="num">' + escHtml(currentSession.dise) + '</span>' : 'વર્ગ નિરીક્ષણ નોંધ') + '</span>' +
                 '<span>તારીખ: <span class="num">' + escHtml(formatDdMmYyyy(pageDate)) + '</span> (' + escHtml(pageDay) + ') • પેજ <span class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
+          '</div>';
+        }).join('');
+      };
+      
+n class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
               '</div>' +
             '</div>' +
             '<div class="lb-entries-stack">' + cardsHtml + '</div>' +
