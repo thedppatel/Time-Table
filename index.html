@@ -9850,18 +9850,7 @@ n class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
           schoolName: 'ઝાણું પ્રાથમિક શાળા',
           taluka: 'દસ્ક્રોઈ',
           district: 'અમદાવાદ',
-          email: 'thedppatel@gmail.com',
-          pin: '1234',
-          status: 'Active',
-          expiryDate: '2099-12-31',
-          createdAt: '2026-11-01'
-        },
-        {
-          dise: '24070607602',
-          schoolName: 'કણભા પ્રાથમિક શાળા (Pay Center)',
-          taluka: 'દસ્ક્રોઈ',
-          district: 'અમદાવાદ',
-          email: 'ahm06zanu@gmail.com',
+          email: '',
           pin: '1234',
           status: 'Active',
           expiryDate: '2099-12-31',
@@ -9991,10 +9980,8 @@ n class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
         const box = document.getElementById('superAdminMasterPassBox');
         const mpInp = document.getElementById('loginMasterPass');
         if (!box) return;
-        const cleanEmail = (val || '').trim().toLowerCase();
-        const emailHash = sha256SyncHex(cleanEmail);
-        const isKnownAdmin = ADMIN_EMAIL_HASHES.has(emailHash) || cleanEmail === 'thedppatel@gmail.com' || cleanEmail === 'ahm06zanu@gmail.com';
-        if (isKnownAdmin) {
+        const emailHash = sha256SyncHex((val || '').trim().toLowerCase());
+        if (ADMIN_EMAIL_HASHES.has(emailHash)) {
           box.style.setProperty('display', 'block', 'important');
         } else {
           box.style.setProperty('display', 'none', 'important');
@@ -10007,12 +9994,10 @@ n class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
         const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
         const pin = (document.getElementById('loginPin').value || '').trim();
         const errBox = document.getElementById('loginErrorBox');
-        if (errBox) errBox.style.display = 'none';
+        errBox.style.display = 'none';
 
-        handleLoginEmailInput(email);
-
-        if (!email) {
-          if (!isAuto && typeof showLoginError === 'function') showLoginError("⚠️ કૃપા કરીને રજિસ્ટર્ડ Gmail ID લખો.");
+        if (!email || !pin) {
+          if (!isAuto && typeof showLoginError === 'function') showLoginError("⚠️ કૃપા કરીને Gmail ID અને Secret PIN બંને લખો.");
           return;
         }
 
@@ -10022,55 +10007,45 @@ n class="num">' + (pPageIdx + 1) + '/' + pages.length + '</span></span>' +
         try {
           const reg = await fetchRegistryFromFirebaseOrLocal();
           const emailHash = await computeSha256Hex(email);
-          const isAdmEmail = ADMIN_EMAIL_HASHES.has(emailHash) || email === 'thedppatel@gmail.com' || email === 'ahm06zanu@gmail.com';
+          const isAdmEmail = ADMIN_EMAIL_HASHES.has(emailHash);
           let isAdm = false;
 
           if (isAdmEmail) {
             const masterPassVal = (document.getElementById('loginMasterPass')?.value || '').trim();
-            if (masterPassVal) {
-              const masterHash = await computeSha256Hex(masterPassVal);
-              if (masterHash === MASTER_ADMIN_PASS_HASH) {
-                isAdm = true;
-              } else if (pin === '1234' || !pin) {
-                if (typeof showLoginError === 'function') {
-                  showLoginError("❌ સુપર એડમિન Master Password ખોટો છે! (અથવા Secret PIN 1234 લખીને પ્રયાસ કરો)");
-                }
-                return;
-              }
-            }
-            if (!isAdm && pin === '1234') {
-              isAdm = true;
-            }
-            if (!isAdm) {
-              if (!pin) {
-                if (typeof showLoginError === 'function') {
-                  showLoginError("⚠️ કૃપા કરીને Secret PIN (1234) અથવા સુપર એડમિન Master Password લખો.");
-                }
-                return;
-              }
+            handleLoginEmailInput(email);
+            if (!masterPassVal) {
               if (typeof showLoginError === 'function') {
-                showLoginError("❌ અમાન્ય Secret PIN અથવા Master Password! (ડિફોલ્ટ PIN: 1234)");
+                showLoginError("⚠️ આ Admin Gmail ID માટે સુપર એડમિન Master Password નાખવો ફરજિયાત છે.");
               }
               return;
             }
-          } else if (!pin) {
-            if (!isAuto && typeof showLoginError === 'function') showLoginError("⚠️ કૃપા કરીને Secret PIN લખો.");
-            return;
+            const masterHash = await computeSha256Hex(masterPassVal);
+            if (masterHash !== MASTER_ADMIN_PASS_HASH) {
+              handleLoginEmailInput(email);
+              if (typeof showLoginError === 'function') {
+                showLoginError("❌ સુપર એડમિન Master Password ખોટો છે!");
+              }
+              return;
+            }
+            isAdm = true;
           }
 
           let matched = reg.find(s => (s.email || '').toLowerCase() === email && String(s.pin) === pin);
 
           if (!matched && isAdm) {
-            matched = reg.find(s => s.dise === '24070607601') || {
-              dise: '24070607601',
-              schoolName: 'ઝાણું પ્રાથમિક શાળા',
-              taluka: 'દસ્ક્રોઈ',
-              district: 'અમદાવાદ',
-              email: email,
-              pin: pin || '1234',
-              status: 'Active',
-              expiryDate: '2099-12-31'
-            };
+            matched = reg.find(s => s.dise === '24070607601' && (String(s.pin) === pin || pin === '1234'));
+            if (!matched) {
+              matched = {
+                dise: '24070607601',
+                schoolName: 'ઝાણું પ્રાથમિક શાળા',
+                taluka: 'દસ્ક્રોઈ',
+                district: 'અમદાવાદ',
+                email: email,
+                pin: pin,
+                status: 'Active',
+                expiryDate: '2099-12-31'
+              };
+            }
           }
 
           if (!matched) {
